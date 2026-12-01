@@ -35,6 +35,7 @@ import Contacts from './_ecrans/Contacts';
 import Budget from './_ecrans/Budget';
 import Photos from './_ecrans/Photos';
 import { Pieces, PieceFiche } from './_ecrans/Pieces';
+import Mesures from './_ecrans/Mesures';
 
 // Registre des écrans : nom dans l'adresse → composant + tuile requise (null = toujours visible).
 const ECRANS: Record<string, { C: ComponentType<EcranProps>; tuile: string | null }> = {
@@ -45,6 +46,7 @@ const ECRANS: Record<string, { C: ComponentType<EcranProps>; tuile: string | nul
   moi: { C: Moi, tuile: null },
   pieces: { C: Pieces, tuile: 'pieces' },
   piece: { C: PieceFiche, tuile: 'pieces' },
+  mesures: { C: Mesures, tuile: 'pieces' },
   plans: { C: PlansCategories, tuile: 'plans' },
   planCat: { C: PlanCategorie, tuile: 'plans' },
   serie: { C: Serie, tuile: 'plans' },
@@ -70,7 +72,7 @@ const ONGLETS: Array<{ ecran: string; icone: string; libelle: string }> = [
 
 // Écran parent de chaque écran (bouton « retour » de l'en-tête). Absent = Accueil.
 const PARENT: Record<string, string> = {
-  piece: 'pieces', jalon: 'jalons', planCat: 'plans', serie: 'plans', lecteur: 'plans',
+  piece: 'pieces', jalon: 'jalons', planCat: 'plans', serie: 'plans', lecteur: 'plans', mesures: 'plans',
 };
 // Pile des écrans visités DANS l'app (sessionStorage). On ne touche pas à history.state :
 // Next.js recharge la page s'il y trouve une entrée qu'il ne connaît pas.

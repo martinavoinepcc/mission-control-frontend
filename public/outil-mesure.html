@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesures sur plan</title>
+<style>
+:root{--bg:#eef0f3;--panel:#fff;--ink:#1c2230;--mute:#6b7280;--line:#d9dde4;--accent:#2563eb;--accent-ink:#fff;--warn:#b45309;--warn-bg:#fef3c7;--stage:#d5d9e0}
+@media(prefers-color-scheme:dark){:root{--bg:#14171d;--panel:#1d2129;--ink:#e8eaee;--mute:#9aa1ad;--line:#2f3540;--accent:#5b8def;--accent-ink:#0b1020;--warn:#fbbf24;--warn-bg:#3a2e10;--stage:#0f1115}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:15px;margin:0 8px 0 0}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.on,button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+kbd{font:11px ui-monospace,monospace;opacity:.6;margin-left:4px}
+.tools{display:flex;gap:4px;flex-wrap:wrap}
+.sp{flex:1}
+.wrap{flex:1;min-height:0;display:flex}
+#stage{flex:1;position:relative;min-width:0;background:var(--stage);overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hint{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 120px);background:rgba(20,24,32,.82);color:#fff;padding:6px 10px;border-radius:6px;font-size:12.5px;pointer-events:none}
+#zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:4px;align-items:center}
+#zoom span{background:rgba(20,24,32,.82);color:#fff;padding:5px 8px;border-radius:6px;font-size:12px;min-width:48px;text-align:center}
+#zoom button{padding:4px 9px}
+#empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mute);cursor:pointer;padding:20px}
+#empty div{border:2px dashed var(--line);border-radius:12px;padding:36px 44px;background:var(--panel)}
+#empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:6px}
+#stage.drop #empty div{border-color:var(--accent)}
+aside{width:320px;flex:none;background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:14px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:0 0 6px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row>*{min-width:0}
+input[type=text],select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+#len{width:110px}
+.status{padding:8px 10px;border-radius:6px;background:var(--bg);margin-bottom:8px}
+.status.warn{background:var(--warn-bg);color:var(--warn)}
+#calForm{margin-top:8px;display:none}
+#calForm.show{display:block}
+#calForm label{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+li{border:1px solid var(--line);border-radius:8px;padding:6px 8px;cursor:pointer}
+li.on{border-color:#f59e0b;box-shadow:0 0 0 1px #f59e0b}
+li .r1{display:flex;gap:6px}
+li .nm{flex:1;min-width:0;border:1px solid transparent;background:transparent;padding:2px 4px;border-radius:4px;font-weight:600}
+li .nm:hover,li .nm:focus{border-color:var(--line);background:var(--bg)}
+li .x{padding:0 8px;border:none;background:none;color:var(--mute);font-size:17px}
+li .r2{padding:0 4px;display:flex;gap:8px;align-items:baseline}
+li .r2 b{font-size:15px}
+li .sub{color:var(--mute);font-size:12px}
+.muted{color:var(--mute);font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(max-width:760px){.wrap{flex-direction:column}aside{width:auto;max-height:45%;border-left:none;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mesures sur plan</h1>
+  <button id="bOpen">Ouvrir une image / PDF</button>
+  <input type="file" id="file" accept="image/*,.pdf,application/pdf" hidden>
+  <input type="file" id="fileProj" accept=".json,application/json" hidden>
+  <div class="tools" id="tools">
+    <button data-tool="select">Sélection<kbd>V</kbd></button>
+    <button data-tool="dist">Distance<kbd>D</kbd></button>
+    <button data-tool="poly">Polyligne<kbd>P</kbd></button>
+    <button data-tool="area">Surface<kbd>A</kbd></button>
+    <button data-tool="angle">Angle<kbd>G</kbd></button>
+  </div>
+  <span class="sp"></span>
+  <button id="bUndo" title="Ctrl+Z">Annuler</button>
+  <button id="bFit" title="F">Ajuster</button>
+</header>
+
+<div class="wrap">
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="empty"><div><b>Déposez un plan ici</b>glissez-déposez, collez (Ctrl+V) ou cliquez pour ouvrir une image ou un PDF</div></div>
+    <div id="hint"></div>
+    <div id="zoom"><button id="zOut">−</button><span id="zPct">100 %</span><button id="zIn">+</button></div>
+  </div>
+
+  <aside>
+    <section>
+      <h2>1 · Mesure de référence</h2>
+      <div class="status warn" id="status"></div>
+      <button id="bCalib" class="primary">Tracer la référence<kbd>R</kbd></button>
+      <div id="calForm">
+        <label id="calLabel">Longueur réelle du segment de référence</label>
+        <div class="row">
+          <input type="text" id="len" inputmode="decimal" placeholder="ex. 2,44">
+          <select id="cunit"></select>
+          <button id="calOk" class="primary">Appliquer</button>
+          <button id="calCancel">Annuler</button>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <div><label class="muted">Afficher en</label><br><select id="dunit" style="width:100%"></select></div>
+        <div><label class="muted">Décimales</label><br>
+          <select id="dec" style="width:100%"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2 · Mesures</h2>
+      <ul id="list"></ul>
+      <div class="row" style="margin-top:8px"><button id="bClear">Tout effacer</button></div>
+    </section>
+
+    <section>
+      <h2>Exporter / sauvegarder</h2>
+      <div class="grid2">
+        <button id="bPng">Image annotée (PNG)</button>
+        <button id="bCsv">Tableau (CSV)</button>
+        <button id="bSave">Sauver le projet</button>
+        <button id="bLoad">Ouvrir un projet</button>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), ctx = cv.getContext('2d'), stage = $('#stage');
+const TOM = {mm:.001, cm:.01, m:1, km:1000, po:.0254, pi:.3048, vg:.9144};
+const UNIT_LABEL = {mm:'mm', cm:'cm', m:'m', km:'km', po:'po (pouces)', pi:'pi (pieds)', vg:'vg (verges)'};
+const NAMES = {dist:'Distance', poly:'Polyligne', area:'Surface', angle:'Angle'};
+const COL = {meas:'#2563eb', calib:'#e11d48', sel:'#f59e0b'};
+
+const S = {img:null, src:'', fname:'', view:{k:1,x:0,y:0}, calib:null, pending:null, unit:'m', dec:2,
+  items:[], sel:null, tool:'select', cur:[], mouse:null, id:1, cnt:{}, hist:[], drag:null, space:false};
+
+/* ---------- utilitaires ---------- */
+const D = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toScr = p => [p[0]*S.view.k + S.view.x, p[1]*S.view.k + S.view.y];
+const toImg = s => [(s[0]-S.view.x)/S.view.k, (s[1]-S.view.y)/S.view.k];
+const scr = e => { const r = cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+const nf = d => new Intl.NumberFormat('fr-CA', {minimumFractionDigits:d, maximumFractionDigits:d});
+
+function imgPt(e){
+  let p = toImg(scr(e));
+  if (e.shiftKey && S.cur.length && S.tool !== 'select') {
+    const o = S.cur[S.cur.length-1], dx = p[0]-o[0], dy = p[1]-o[1], r = Math.hypot(dx,dy);
+    const a = Math.round(Math.atan2(dy,dx)/(Math.PI/4))*Math.PI/4;
+    p = [o[0]+r*Math.cos(a), o[1]+r*Math.sin(a)];
+  }
+  return p;
+}
+
+/* ---------- échelle et calculs ---------- */
+// pixels par unité d'affichage (null tant que non calibré)
+function ppu(){
+  const c = S.calib;
+  if (!c || !(c.length > 0)) return null;
+  return D(c.pts[0], c.pts[1]) / (c.length * TOM[c.unit] / TOM[S.unit]);
+}
+function calc(it){
+  const P = it.pts;
+  const per = closed => { let s = 0; for (let i=1;i<P.length;i++) s += D(P[i-1],P[i]); if (closed) s += D(P[P.length-1],P[0]); return s; };
+  if (it.type === 'dist' || it.type === 'poly') return {kind:'len', px:per(false)};
+  if (it.type === 'area') {
+    let a = 0;
+    for (let i=0;i<P.length;i++){ const j=(i+1)%P.length; a += P[i][0]*P[j][1] - P[j][0]*P[i][1]; }
+    return {kind:'area', px:Math.abs(a)/2, per:per(true)};
+  }
+  if (it.type === 'angle') return {kind:'angle', deg:angInfo(P).deg};
+}
+function angInfo(P){
+  const a = Math.atan2(P[0][1]-P[1][1], P[0][0]-P[1][0]);
+  const b = Math.atan2(P[2][1]-P[1][1], P[2][0]-P[1][0]);
+  let d = b - a;
+  while (d > Math.PI) d -= 2*Math.PI;
+  while (d < -Math.PI) d += 2*Math.PI;
+  return {a, b, d, deg:Math.abs(d)*180/Math.PI};
+}
+function fLen(px){ const p = ppu(); return p ? nf(S.dec).format(px/p)+' '+S.unit : nf(0).format(px)+' px'; }
+function fArea(px){ const p = ppu(); return p ? nf(S.dec).format(px/(p*p))+' '+S.unit+'²' : nf(0).format(px)+' px²'; }
+function text(c){
+  if (c.kind === 'len') return fLen(c.px);
+  if (c.kind === 'area') return fArea(c.px);
+  return nf(1).format(c.deg)+'°';
+}
+function minPts(t){ return {calib:2, dist:2, poly:2, area:3, angle:3}[t]; }
+
+/* ---------- dessin ---------- */
+function hexA(h,a){ const n = parseInt(h.slice(1),16); return `rgba(${n>>16},${n>>8&255},${n&255},${a})`; }
+function pill(c,t,x,y,col,ui){
+  c.font = `600 ${12*ui}px system-ui,sans-serif`;
+  const w = c.measureText(t).width + 10*ui, h = 18*ui;
+  c.beginPath(); c.roundRect(x-w/2, y-h/2, w, h, 4*ui);
+  c.fillStyle = 'rgba(255,255,255,.94)'; c.fill();
+  c.strokeStyle = col; c.lineWidth = 1.2*ui; c.stroke();
+  c.fillStyle = '#111'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(t, x, y + .5*ui);
+}
+function anchor(type, sp, ui){
+  if (type === 'angle' && sp.length >= 3) {
+    const g = angInfo(sp), m = g.a + g.d/2;
+    return [sp[1][0]+Math.cos(m)*44*ui, sp[1][1]+Math.sin(m)*44*ui];
+  }
+  if (type === 'area') {
+    return [sp.reduce((s,p)=>s+p[0],0)/sp.length, sp.reduce((s,p)=>s+p[1],0)/sp.length];
+  }
+  let best = -1, bi = 1;
+  for (let i=1;i<sp.length;i++){ const d = D(sp[i-1],sp[i]); if (d > best){ best = d; bi = i; } }
+  const a = sp[bi-1], b = sp[bi];
+  return [(a[0]+b[0])/2, (a[1]+b[1])/2];
+}
+function shape(c, type, sp, o){
+  const ui = o.ui, col = o.sel ? COL.sel : o.color;
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  c.beginPath();
+  sp.forEach((p,i) => i ? c.lineTo(p[0],p[1]) : c.moveTo(p[0],p[1]));
+  if (type === 'area' && sp.length > 2) {
+    if (!o.preview) c.closePath();
+    c.fillStyle = hexA(col,.18); c.fill();
+  }
+  c.lineWidth = (o.sel?3:2)*ui + 3*ui; c.strokeStyle = 'rgba(255,255,255,.85)'; c.stroke();
+  c.lineWidth = (o.sel?3:2)*ui; c.strokeStyle = col;
+  if (o.dash) c.setLineDash([6*ui,5*ui]);
+  c.stroke(); c.setLineDash([]);
+  if (type === 'angle' && sp.length >= 3) {
+    const g = angInfo(sp);
+    c.beginPath(); c.arc(sp[1][0], sp[1][1], 24*ui, g.a, g.b, g.d < 0);
+    c.lineWidth = 2*ui; c.strokeStyle = col; c.stroke();
+  }
+  for (const p of sp) {
+    c.beginPath();
+    if (o.sel && !o.ex) c.rect(p[0]-5*ui, p[1]-5*ui, 10*ui, 10*ui); else c.arc(p[0], p[1], 3.5*ui, 0, 7);
+    c.fillStyle = o.sel ? '#fff' : col; c.fill();
+    c.lineWidth = 1.5*ui; c.strokeStyle = o.sel ? COL.sel : '#fff'; c.stroke();
+  }
+  if (o.label && sp.length >= minPts(type)) { const a = anchor(type, sp, ui); pill(c, o.label, a[0], a[1], col, ui); }
+  c.restore();
+}
+function drawAnnotations(c, tf, ui, ex){
+  const P = p => [p[0]*tf.k+tf.x, p[1]*tf.k+tf.y];
+  for (const it of S.items)
+    shape(c, it.type, it.pts.map(P), {color:COL.meas, label:text(calc(it)), sel:!ex && S.sel===it.id, ui, ex});
+  if (S.calib) {
+    const cc = S.calib;
+    shape(c, 'calib', cc.pts.map(P), {color:COL.calib, label:'Réf. '+nf(S.dec).format(cc.length)+' '+cc.unit, sel:!ex && S.sel==='calib', ui, ex});
+  }
+  if (ex) return;
+  if (S.pending) shape(c, 'calib', S.pending.map(P), {color:COL.calib, dash:true, label:'Réf. ?', ui});
+  if (S.cur.length) {
+    const pts = S.cur.slice(); if (S.mouse) pts.push(S.mouse);
+    const t = S.tool, it = {type:t, pts};
+    const lbl = (t !== 'calib' && pts.length >= minPts(t)) ? text(calc(it)) : null;
+    shape(c, t, pts.map(P), {color:t==='calib'?COL.calib:COL.meas, dash:true, preview:true, label:lbl, ui});
+  }
+}
+function render(){
+  const dpr = devicePixelRatio || 1;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if (!S.img) return;
+  const v = S.view;
+  ctx.imageSmoothingEnabled = v.k < 3;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 12;
+  ctx.drawImage(S.img, v.x, v.y, S.img.width*v.k, S.img.height*v.k);
+  ctx.restore();
+  drawAnnotations(ctx, v, 1, false);
+  $('#zPct').textContent = Math.round(v.k*100) + ' %';
+}
+function resize(){
+  const dpr = devicePixelRatio || 1;
+  cv.width = stage.clientWidth*dpr; cv.height = stage.clientHeight*dpr;
+  render();
+}
+function fit(){
+  if (!S.img) return;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const k = Math.min(w/S.img.width, h/S.img.height)*.96;
+  S.view = {k, x:(w-S.img.width*k)/2, y:(h-S.img.height*k)/2};
+  render();
+}
+function zoomAt(f, s){
+  const v = S.view, k = Math.min(60, Math.max(.02, v.k*f)), r = k/v.k;
+  v.x = s[0] - (s[0]-v.x)*r; v.y = s[1] - (s[1]-v.y)*r; v.k = k;
+  render();
+}
+
+/* ---------- historique ---------- */
+function snap(){
+  S.hist.push(JSON.stringify({items:S.items, calib:S.calib, unit:S.unit, cnt:S.cnt, id:S.id}));
+  if (S.hist.length > 100) S.hist.shift();
+}
+function undo(){
+  const h = S.hist.pop(); if (!h) return;
+  Object.assign(S, JSON.parse(h), {sel:null, pending:null, cur:[]});
+  renderList(); syncUI(); render();
+}
+
+/* ---------- outils ---------- */
+function setTool(t){
+  S.cur = []; S.tool = t;
+  if (t === 'calib') S.sel = null;
+  syncUI(); render();
+}
+function addPoint(p){
+  const last = S.cur[S.cur.length-1];
+  if (last && D(toScr(last), toScr(p)) < 4) return;   // ignore le doublon d'un double-clic
+  S.cur.push(p);
+  if (S.cur.length === minPts(S.tool) && (S.tool === 'calib' || S.tool === 'dist' || S.tool === 'angle')) finishDraw();
+  else { syncUI(); render(); }
+}
+function finishDraw(){
+  const t = S.tool, pts = S.cur.slice();
+  S.cur = [];
+  if (pts.length < minPts(t)) { syncUI(); render(); return; }
+  if (t === 'calib') {
+    S.pending = pts; S.tool = 'select'; syncUI(); render();
+    $('#len').focus(); $('#len').select();
+    return;
+  }
+  snap();
+  S.cnt[t] = (S.cnt[t]||0) + 1;
+  const it = {id:S.id++, type:t, pts, name:NAMES[t]+' '+S.cnt[t]};
+  S.items.push(it); S.sel = it.id;
+  renderList(); syncUI(); render();
+}
+function deleteSel(){
+  if (S.sel == null) return;
+  snap();
+  if (S.sel === 'calib') S.calib = null;
+  else S.items = S.items.filter(i => i.id !== S.sel);
+  S.sel = null; renderList(); syncUI(); render();
+}
+function applyCalib(){
+  const L = parseFloat($('#len').value.replace(',','.').replace(/\s/g,''));
+  if (!(L > 0)) { $('#len').focus(); return; }
+  const pts = S.pending || (S.calib && S.calib.pts);
+  if (!pts || D(pts[0],pts[1]) < 1) return;
+  snap();
+  S.calib = {pts, length:L, unit:$('#cunit').value};
+  S.unit = S.calib.unit; S.pending = null;
+  renderList(); syncUI(); render();
+}
+
+/* ---------- sélection / hit-test ---------- */
+function cands(){
+  const a = S.items.map(i => ({id:i.id, type:i.type, pts:i.pts}));
+  if (S.calib) a.push({id:'calib', type:'calib', pts:S.calib.pts});
+  return a;
+}
+function dSeg(p,a,b){
+  const dx=b[0]-a[0], dy=b[1]-a[1], l2=dx*dx+dy*dy;
+  let t = l2 ? ((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l2 : 0; t = Math.max(0,Math.min(1,t));
+  return Math.hypot(p[0]-a[0]-t*dx, p[1]-a[1]-t*dy);
+}
+function inPoly(p, sp){
+  let in_ = false;
+  for (let i=0,j=sp.length-1;i<sp.length;j=i++)
+    if ((sp[i][1]>p[1]) !== (sp[j][1]>p[1]) && p[0] < (sp[j][0]-sp[i][0])*(p[1]-sp[i][1])/(sp[j][1]-sp[i][1])+sp[i][0]) in_ = !in_;
+  return in_;
+}
+function hitPoint(s){
+  const it = cands().find(c => c.id === S.sel); if (!it) return null;
+  for (let i=0;i<it.pts.length;i++) if (D(toScr(it.pts[i]), s) < 10) return {it, i};
+  return null;
+}
+function hitItem(s){
+  for (const c of cands().reverse()) {
+    const sp = c.pts.map(toScr), n = c.type === 'area' ? sp.length : sp.length-1;
+    for (let i=0;i<n;i++) if (dSeg(s, sp[i], sp[(i+1)%sp.length]) < 7) return c;
+    if (c.type === 'area' && inPoly(s, sp)) return c;
+  }
+  return null;
+}
+
+/* ---------- événements souris ---------- */
+cv.addEventListener('pointerdown', e => {
+  if (!S.img) { $('#file').click(); return; }
+  if (e.button === 2) return;
+  cv.setPointerCapture(e.pointerId);
+  const s = scr(e);
+  if (e.button === 1 || S.space) { S.drag = {mode:'pan', s}; return; }
+  if (e.button !== 0) return;
+  if (S.tool === 'select') {
+    const h = hitPoint(s);
+    if (h) { snap(); S.drag = {mode:'pt', it:h.it, i:h.i, moved:false}; return; }
+    const it = hitItem(s);
+    if (it) { S.sel = it.id; snap(); S.drag = {mode:'move', it, last:toImg(s), moved:false}; }
+    else { S.sel = null; S.drag = {mode:'pan', s}; }
+    syncUI(); render(); return;
+  }
+  addPoint(imgPt(e));
+});
+cv.addEventListener('pointermove', e => {
+  if (!S.img) return;
+  const s = scr(e), d = S.drag;
+  S.mouse = imgPt(e);
+  if (d) {
+    if (d.mode === 'pan') { S.view.x += s[0]-d.s[0]; S.view.y += s[1]-d.s[1]; d.s = s; }
+    else if (d.mode === 'pt') { d.it.pts[d.i] = toImg(s); d.moved = true; }
+    else if (d.mode === 'move') {
+      const p = toImg(s), dx = p[0]-d.last[0], dy = p[1]-d.last[1];
+      d.it.pts.forEach((q,j) => d.it.pts[j] = [q[0]+dx, q[1]+dy]);
+      d.last = p; d.moved = true;
+    }
+  }
+  render();
+});
+cv.addEventListener('pointerup', () => {
+  const d = S.drag; S.drag = null;
+  if (d && (d.mode === 'pt' || d.mode === 'move')) {
+    if (!d.moved) S.hist.pop(); else { renderList(); syncUI(); }
+  }
+});
+cv.addEventListener('pointerleave', () => { if (!S.drag) { S.mouse = null; render(); } });
+cv.addEventListener('dblclick', () => { if (S.cur.length && (S.tool === 'poly' || S.tool === 'area')) finishDraw(); });
+cv.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  if (!S.cur.length) return;
+  if (S.tool === 'poly' || S.tool === 'area') finishDraw(); else { S.cur = []; syncUI(); render(); }
+});
+cv.addEventListener('wheel', e => { e.preventDefault(); if (S.img) zoomAt(Math.exp(-e.deltaY*.0015), scr(e)); }, {passive:false});
+
+/* ---------- clavier ---------- */
+addEventListener('keydown', e => {
+  const typing = /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+  if (e.key === ' ' && !typing) { S.space = true; cv.style.cursor = 'grab'; e.preventDefault(); return; }
+  if (typing) return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undo(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tools = {v:'select', r:'calib', d:'dist', p:'poly', a:'area', g:'angle'};
+  if (tools[k] && S.img) setTool(tools[k]);
+  else if (k === 'f') fit();
+  else if (e.key === 'Enter') finishDraw();
+  else if (e.key === 'Escape') { if (S.cur.length) { S.cur = []; syncUI(); render(); } else setTool('select'); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') deleteSel();
+});
+addEventListener('keyup', e => { if (e.key === ' ') { S.space = false; syncUI(); } });
+
+/* ---------- interface ---------- */
+function hintText(){
+  if (!S.img) return '';
+  const n = S.cur.length, pre = (!S.calib && S.tool !== 'calib' && S.tool !== 'select') ? 'Pas encore d’échelle (mesures en pixels) — ' : '';
+  if (S.pending) return 'Entrez la longueur réelle du segment rouge dans le panneau de droite.';
+  switch (S.tool) {
+    case 'calib': return n ? 'Cliquez le 2ᵉ point de la mesure connue.' : 'Cliquez le 1ᵉʳ point d’une mesure connue du plan (cote, porte, règle…).';
+    case 'dist':  return pre + (n ? 'Cliquez le point d’arrivée.' : 'Cliquez le point de départ · Maj = angles de 45°');
+    case 'poly':  return pre + (n ? 'Clic = ajouter · double-clic, clic droit ou Entrée = terminer · Échap = annuler' : 'Cliquez pour commencer la polyligne.');
+    case 'area':  return pre + (n ? 'Clic = ajouter un sommet · double-clic, clic droit ou Entrée = fermer · Échap = annuler' : 'Cliquez les sommets de la surface.');
+    case 'angle': return pre + (n === 0 ? 'Cliquez le 1ᵉʳ point d’un bras de l’angle.' : n === 1 ? 'Cliquez le sommet de l’angle.' : 'Cliquez un point sur l’autre bras.');
+    default: return 'Cliquez une mesure pour la modifier · glissez les carrés pour ajuster · molette = zoom · Espace + glisser = déplacer · Suppr = effacer';
+  }
+}
+function syncUI(){
+  const has = !!S.img;
+  document.querySelectorAll('#tools button').forEach(b => { b.disabled = !has; b.classList.toggle('on', b.dataset.tool === S.tool); });
+  $('#bCalib').disabled = !has; $('#bCalib').classList.toggle('on', S.tool === 'calib');
+  $('#bCalib').firstChild.textContent = S.calib ? 'Retracer la référence' : 'Tracer la référence';
+  ['bFit','bPng','bCsv','bSave','bClear'].forEach(id => $('#'+id).disabled = !has);
+  $('#bUndo').disabled = !S.hist.length;
+  $('#empty').style.display = has ? 'none' : 'flex';
+  $('#zoom').style.display = has ? 'flex' : 'none';
+  $('#hint').style.display = has ? 'block' : 'none';
+  $('#hint').textContent = hintText();
+  cv.style.cursor = S.space ? 'grab' : (S.tool === 'select' ? 'default' : 'crosshair');
+
+  const st = $('#status'), c = S.calib;
+  if (c) {
+    const px = D(c.pts[0], c.pts[1]);
+    st.className = 'status';
+    st.innerHTML = `Échelle : <b>${nf(0).format(px)} px = ${nf(S.dec).format(c.length)} ${c.unit}</b><br><span class="muted">1 ${esc(S.unit)} = ${nf(2).format(ppu())} px</span>`;
+  } else {
+    st.className = 'status warn';
+    st.textContent = has ? 'Pas d’échelle : les mesures sont en pixels. Tracez un segment dont vous connaissez la longueur réelle.' : 'Ouvrez d’abord une image.';
+  }
+  const form = $('#calForm');
+  form.classList.toggle('show', !!(S.pending || c));
+  $('#calCancel').style.display = S.pending ? '' : 'none';
+  $('#calLabel').textContent = S.pending ? 'Longueur réelle du segment rouge tracé' : 'Longueur réelle de la référence';
+  if (!S.pending && c && document.activeElement !== $('#len')) { $('#len').value = String(c.length).replace('.', ','); $('#cunit').value = c.unit; }
+  $('#dunit').value = S.unit; $('#dec').value = S.dec;
+}
+function itemValues(it){
+  const c = calc(it);
+  if (c.kind === 'area') return {main:fArea(c.px), sub:'périm. '+fLen(c.per)};
+  if (it.type === 'poly') return {main:fLen(c.px), sub:(it.pts.length-1)+' segments'};
+  return {main:text(c), sub:''};
+}
+function renderList(){
+  const ul = $('#list');
+  if (!S.items.length) { ul.innerHTML = '<li style="cursor:default;border-style:dashed" class="muted">Aucune mesure. Choisissez un outil puis cliquez sur le plan.</li>'; return; }
+  ul.innerHTML = S.items.map(it => {
+    const v = itemValues(it);
+    return `<li data-id="${it.id}" class="${S.sel===it.id?'on':''}"><div class="r1"><input class="nm" value="${esc(it.name)}"><button class="x" title="Supprimer">×</button></div><div class="r2"><b>${esc(v.main)}</b><span class="sub">${esc(v.sub)}</span></div></li>`;
+  }).join('');
+}
+$('#list').addEventListener('click', e => {
+  const li = e.target.closest('li[data-id]'); if (!li) return;
+  S.sel = +li.dataset.id;
+  if (e.target.classList.contains('x')) { deleteSel(); return; }
+  if (S.tool !== 'select') S.tool = 'select', S.cur = [];
+  renderList(); syncUI(); render();
+});
+$('#list').addEventListener('change', e => {
+  if (!e.target.classList.contains('nm')) return;
+  const it = S.items.find(i => i.id === +e.target.closest('li').dataset.id);
+  if (it) it.name = e.target.value.trim() || it.name;
+});
+
+/* ---------- chargement d'images / projets ---------- */
+function setImage(src, name, after){
+  const img = new Image();
+  img.onload = () => {
+    S.img = img; S.src = src; S.fname = name || 'plan';
+    if (!after) Object.assign(S, {items:[], calib:null, pending:null, sel:null, cur:[], cnt:{}, id:1, hist:[], tool:'select'});
+    else after();
+    renderList(); syncUI(); resize(); fit();
+  };
+  img.onerror = () => alert('Impossible de lire cette image.');
+  img.src = src;
+}
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfReady = null;
+function loadPdfJs(){
+  return pdfReady ||= new Promise((ok, ko) => {
+    const s = document.createElement('script');
+    s.src = PDFJS + 'pdf.min.js';
+    s.onload = async () => {
+      try {   // le worker doit passer par un blob pour fonctionner depuis un fichier local
+        const code = await (await fetch(PDFJS + 'pdf.worker.min.js')).text();
+        pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([code], {type:'text/javascript'}));
+        ok(pdfjsLib);
+      } catch (e) { ko(e); }
+    };
+    s.onerror = () => ko(new Error('chargement'));
+    document.head.appendChild(s);
+  }).catch(e => { pdfReady = null; throw e; });
+}
+async function loadPdf(f){
+  const hint = $('#hint'); hint.style.display = 'block'; hint.textContent = 'Lecture du PDF…';
+  try {
+    const lib = await loadPdfJs();
+    const pdf = await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+    let n = 1;
+    if (pdf.numPages > 1) {
+      n = parseInt(prompt(`Ce PDF a ${pdf.numPages} pages. Quelle page ouvrir ?`, '1'), 10);
+      if (!(n >= 1 && n <= pdf.numPages)) { syncUI(); return; }
+    }
+    const page = await pdf.getPage(n), base = page.getViewport({scale:1});
+    const vp = page.getViewport({scale:Math.min(4, 3600/Math.max(base.width, base.height))});
+    const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    await page.render({canvasContext:x, viewport:vp}).promise;
+    setImage(c.toDataURL('image/png'), f.name.replace(/\.[^.]+$/, '') + (pdf.numPages > 1 ? '-p' + n : ''));
+  } catch (e) {
+    syncUI();
+    alert('Impossible d’ouvrir ce PDF. Une connexion internet est requise la première fois pour charger le lecteur PDF.\nAstuce : exportez la page en image (PNG/JPG).');
+  }
+}
+function loadFile(f){
+  if (!f) return;
+  if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+    if (S.items.length && !confirm('Remplacer le plan ? Les mesures actuelles seront perdues.')) return;
+    loadPdf(f);
+  } else if (f.type.startsWith('image/')) {
+    if (S.items.length && !confirm('Remplacer l’image ? Les mesures actuelles seront perdues.')) return;
+    const r = new FileReader(); r.onload = () => setImage(r.result, f.name.replace(/\.[^.]+$/, '')); r.readAsDataURL(f);
+  } else if (/\.json$/i.test(f.name)) {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const o = JSON.parse(r.result);
+        if (!o.src) throw 0;
+        setImage(o.src, o.fname, () => Object.assign(S, {items:o.items||[], calib:o.calib||null, unit:o.unit||'m', dec:o.dec??2, cnt:o.cnt||{}, id:o.id||1, pending:null, sel:null, cur:[], hist:[], tool:'select'}));
+      } catch { alert('Fichier de projet invalide.'); }
+    };
+    r.readAsText(f);
+  }
+}
+$('#bOpen').onclick = () => $('#file').click();
+$('#empty').onclick = () => $('#file').click();
+$('#file').onchange = e => { loadFile(e.target.files[0]); e.target.value = ''; };
+$('#bLoad').onclick = () => $('#fileProj').click();
+$('#fileProj').onchange = e => { loadFile(e.target.files[0]); e.target.value = ''; };
+addEventListener('paste', e => { const f = [...(e.clipboardData?.files||[])].find(f => f.type.startsWith('image/')); if (f) loadFile(f); });
+stage.addEventListener('dragover', e => { e.preventDefault(); stage.classList.add('drop'); });
+stage.addEventListener('dragleave', () => stage.classList.remove('drop'));
+stage.addEventListener('drop', e => { e.preventDefault(); stage.classList.remove('drop'); loadFile(e.dataTransfer.files[0]); });
+
+/* ---------- exports ---------- */
+function download(name, blob){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('#bPng').onclick = () => {
+  const c = document.createElement('canvas'); c.width = S.img.width; c.height = S.img.height;
+  const x = c.getContext('2d'); x.drawImage(S.img, 0, 0);
+  drawAnnotations(x, {k:1,x:0,y:0}, Math.max(1, S.img.width/1100), true);
+  c.toBlob(b => download(S.fname + '-mesures.png', b));
+};
+$('#bCsv').onclick = () => {
+  const num = n => String(+n.toFixed(4)).replace('.', ',');
+  const p = ppu(), rows = [['Nom','Type','Valeur','Unité','Périmètre','Unité du périmètre']];
+  if (S.calib) rows.push(['Référence','Référence',num(S.calib.length),S.calib.unit,'','']);
+  for (const it of S.items) {
+    const c = calc(it);
+    if (c.kind === 'len') rows.push([it.name, NAMES[it.type], num(p?c.px/p:c.px), p?S.unit:'px','','']);
+    else if (c.kind === 'area') rows.push([it.name, 'Surface', num(p?c.px/(p*p):c.px), p?S.unit+'²':'px²', num(p?c.per/p:c.per), p?S.unit:'px']);
+    else rows.push([it.name, 'Angle', num(c.deg), '°','','']);
+  }
+  const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+  download(S.fname + '-mesures.csv', new Blob([csv], {type:'text/csv;charset=utf-8'}));
+};
+$('#bSave').onclick = () => {
+  const o = {v:1, fname:S.fname, src:S.src, calib:S.calib, unit:S.unit, dec:S.dec, items:S.items, cnt:S.cnt, id:S.id};
+  download(S.fname + '-projet.json', new Blob([JSON.stringify(o)], {type:'application/json'}));
+};
+
+/* ---------- panneau ---------- */
+for (const u of Object.keys(TOM)) for (const sel of ['#cunit','#dunit']) $(sel).add(new Option(UNIT_LABEL[u], u));
+$('#cunit').value = 'm'; $('#dunit').value = 'm';
+$('#bCalib').onclick = () => setTool('calib');
+$('#calOk').onclick = applyCalib;
+$('#len').addEventListener('keydown', e => { if (e.key === 'Enter') applyCalib(); if (e.key === 'Escape') $('#calCancel').click(); });
+$('#calCancel').onclick = () => { S.pending = null; syncUI(); render(); };
+$('#dunit').onchange = e => { S.unit = e.target.value; renderList(); syncUI(); render(); };
+$('#dec').onchange = e => { S.dec = +e.target.value; renderList(); syncUI(); render(); };
+$('#bClear').onclick = () => { if (S.items.length && confirm('Effacer toutes les mesures (la référence est conservée) ?')) { snap(); S.items = []; S.sel = null; renderList(); syncUI(); render(); } };
+$('#bUndo').onclick = undo;
+$('#bFit').onclick = fit;
+$('#zIn').onclick = () => zoomAt(1.25, [stage.clientWidth/2, stage.clientHeight/2]);
+$('#zOut').onclick = () => zoomAt(.8, [stage.clientWidth/2, stage.clientHeight/2]);
+document.querySelectorAll('#tools button').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+
+new ResizeObserver(resize).observe(stage);
+renderList(); syncUI(); resize();
+</script>
+</body>
+</html>

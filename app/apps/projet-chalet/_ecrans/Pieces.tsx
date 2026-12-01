@@ -32,6 +32,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ProjetChaletAPI, PiecesAPI, type Piece, type PieceEntry, type PieceEntryKind } from '@/lib/projet-chalet-api';
 import { compressImage } from '@/lib/chantier-api';
+import { LignesMesures } from './Mesures';
 import { Icone, Entete, Chip, Vide, Erreur, Chargement, Feuille, Confirmer, Champ, useChalet, type EcranProps } from '../_kit/ui';
 
 // ---------- Constantes ----------
@@ -328,6 +329,10 @@ export function Pieces(_props: EcranProps) {
             <b className="pc-cote">{stats.faits} / {stats.tot}</b>
           </div>
 
+          <button className="pc-btn" style={{ marginBottom: 12 }} onClick={() => aller('mesures')}>
+            <Icone nom="ruler-combined" /> Mesures des pièces
+          </button>
+
           <div className="pc-segment" role="tablist" aria-label="Étage">
             {ETAGES.map((e) => (
               <button key={e.cle} role="tab" aria-selected={etage === e.cle} className={etage === e.cle ? 'on' : ''} onClick={() => setEtage(e.cle)}>
@@ -623,6 +628,16 @@ export function PieceFiche({ params }: EcranProps) {
             <span key={i} className="pc-chip pc-c-info pc-cote" style={{ whiteSpace: 'normal' }}>{c}</span>
           ))}
         </div>
+      )}
+
+      {!!piece.mesures?.length && (
+        <>
+          <div className="pc-section-titre">
+            <h3><Icone nom="ruler-combined" /> Mesuré sur le plan</h3>
+            <span className="pc-petit pc-muted">à vérifier sur place</span>
+          </div>
+          <LignesMesures mesures={piece.mesures} />
+        </>
       )}
 
       {/* ----- Requis ----- */}

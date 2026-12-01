@@ -189,7 +189,7 @@ function usePlans() {
 // 1. PlansCategories — #plans
 // =====================================================================
 export function PlansCategories(_props: EcranProps) {
-  const { aller, toast, proprio } = useChalet();
+  const { aller, toast, proprio, peutVoir } = useChalet();
   const { donnees, erreur, recharger } = usePlans();
   const [feuille, setFeuille] = useState<null | 'serie' | 'classer'>(null);
   const fermer = useCallback(() => setFeuille(null), []);
@@ -213,6 +213,20 @@ export function PlansCategories(_props: EcranProps) {
       <p className="pc-muted pc-petit" style={{ margin: '-8px 0 0' }}>
         Choisis une catégorie. Chaque document garde toutes ses versions.
       </p>
+
+      {/* Raccourci vers les dimensions (protégé par la tuile « pieces ») */}
+      {peutVoir('pieces') && (
+        <div className="pc-liste" style={{ marginTop: 14 }}>
+          <button className="pc-ligne" onClick={() => aller('mesures')}>
+            <span className="pc-pt pc-c-info"><Icone nom="ruler-combined" /></span>
+            <span className="pc-txt">
+              <b>Mesures des pièces</b>
+              <small>Dimensions par étage, plans annotés, outil de mesure</small>
+            </span>
+            <Icone nom="chevron-right" />
+          </button>
+        </div>
+      )}
 
       {tuiles.length === 0 ? (
         <Vide>Aucun document pour l&apos;instant.{proprio ? ' Crée un document (ex. « Plans d’architecture ») puis ajoutes-y les versions.' : ''}</Vide>

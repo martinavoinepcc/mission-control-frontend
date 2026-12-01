@@ -60,6 +60,9 @@ export type Accueil = {
   activite: Activite[];
 };
 
+// Dimension relevée sur plan, en pouces. p absent = une seule longueur.
+export type Mesure = { nom: string; l: number; p?: number };
+
 export type Piece = {
   id: number;
   slug: string;
@@ -69,6 +72,7 @@ export type Piece = {
   qui: string | null;
   icone: string | null;
   cotes: string[];
+  mesures?: Mesure[];
   image: string | null; // fichier dans /mockups/pieces-img/
   ordre: number;
   compte: { requisOuverts: number; total: number };
