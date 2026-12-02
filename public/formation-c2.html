@@ -110,6 +110,9 @@
   .duo,.tri{display:grid; gap:8px; grid-template-columns:1fr; margin:4px 0;}
   @media (min-width:640px){ .duo{grid-template-columns:1fr 1fr;} .tri{grid-template-columns:repeat(3,1fr);} }
   .fil{font-size:.8rem; font-weight:600; color:var(--accent-ink); text-transform:uppercase; letter-spacing:.05em; margin-bottom:2px;}
+  .langue{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden;}
+  .langue button{border:none; background:var(--surface); color:var(--muted); font:inherit; font-weight:700; font-size:.85rem; padding:8px 12px; min-height:40px; cursor:pointer;}
+  .langue button[aria-pressed="true"]{background:var(--accent); color:#fff;}
   dl.gloss{display:grid; grid-template-columns:minmax(90px,150px) 1fr; gap:6px 14px;}
   dl.gloss dt{font-weight:700; font-family:'IBM Plex Sans Condensed',sans-serif;}
   input.cherche{font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:9px; width:100%; background:var(--surface); color:var(--ink); min-height:44px;}
@@ -121,17 +124,22 @@
   <a class="backlink" href="/dashboard?realm=family">← Mission Control</a>
   <header class="top">
     <div>
-      <h1>Formation C2</h1>
-      <p>Commandement et contrôle, simulation, wargaming — préparation au poste « Spécialiste Simulation, Opérations militaires et C2 ».</p>
+      <h1 id="hTitre">Formation C2</h1>
+      <p id="hSous"></p>
     </div>
-    <div class="small muted" id="sync" aria-live="polite"></div>
+    <div class="row">
+      <span class="small muted" id="sync" aria-live="polite"></span>
+      <div class="langue" role="group" aria-label="Langue / Language">
+        <button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button>
+      </div>
+    </div>
   </header>
   <nav class="tabs" id="tabs">
-    <a href="#/" data-v="accueil">Modules</a>
-    <a href="#/exigences" data-v="exigences">Exigences de l’offre</a>
-    <a href="#/examen" data-v="examen">Examen final</a>
-    <a href="#/glossaire" data-v="glossaire">Glossaire</a>
-    <a href="#/sources" data-v="sources">Sources et limites</a>
+    <a href="#/" data-v="accueil"></a>
+    <a href="#/exigences" data-v="exigences"></a>
+    <a href="#/examen" data-v="examen"></a>
+    <a href="#/glossaire" data-v="glossaire"></a>
+    <a href="#/sources" data-v="sources"></a>
   </nav>
   <main id="vue"></main>
 </div>
@@ -139,8 +147,10 @@
 
 <script>
 'use strict';
-/* Registre des modules : chaque fichier formation-c2/mNN.js appelle FC2.mod({...}). */
-window.FC2 = { modules: [], mod(m){ this.modules.push(m); } };
+/* Registre des modules. Les fichiers formation-c2/mNN.js (français) sont chargés d'office;
+   les fichiers mNN.en.js (anglais, rédigés avec la terminologie OTAN / FAC, pas traduits mot à mot)
+   sont chargés au premier passage en anglais. Chaque fichier appelle FC2.mod({...}). */
+window.FC2 = { fr: [], en: [], cur: 'fr', mod(m){ this[this.cur].push(m); } };
 </script>
 <script src="/formation-c2/m01.js"></script>
 <script src="/formation-c2/m02.js"></script>
@@ -160,12 +170,14 @@ window.FC2 = { modules: [], mod(m){ this.modules.push(m); } };
 'use strict';
 /* ═══════════════ API Mission Control ═══════════════
    La progression est enregistrée dans le backend (/app-state/formation-c2), privée à chaque
-   utilisateur qui a accès à l'app. ?api=http://localhost:PORT permet un test local. */
+   utilisateur qui a accès à l'app. ?api=http://localhost:PORT permet un test local.
+   La progression est commune aux deux langues : un module complété en français l'est aussi en anglais. */
 const API_URL = new URLSearchParams(location.search).get('api') || 'https://api.my-mission-control.com';
 const SLUG = 'formation-c2';
 const SEUIL = 0.85;          // note de passage
 const NB_QUIZ = 14;          // questions tirées par module
 const NB_EXAMEN = 40;        // questions tirées pour l'examen final
+const NB_MODS = 14;
 function mcToken(){ return localStorage.getItem('mc_token'); }
 async function api(path, opts){
   const res = await fetch(API_URL + path, Object.assign({}, opts, {
@@ -177,13 +189,105 @@ async function api(path, opts){
   return data;
 }
 
+/* ═══════════════ Langue ═══════════════ */
+let LANG = 'fr';
+try { LANG = localStorage.getItem('fc2_lang') === 'en' ? 'en' : 'fr'; } catch(_){}
+const T = {
+  fr: {
+    sous: 'Commandement et contrôle, simulation, wargaming — préparation au poste « Spécialiste Simulation, Opérations militaires et C2 ».',
+    tabs: ['Modules', 'Exigences de l’offre', 'Examen final', 'Glossaire', 'Sources et limites'],
+    chargement: 'Chargement…', prive: 'Cette formation est privée. Demande l’accès à l’administrateur.',
+    enreg: 'Enregistrement…', enregOk: 'Progression enregistrée', horsLigne: 'Hors ligne : progression gardée sur cet appareil',
+    sync: 'Progression synchronisée', horsLigneLocal: 'Hors ligne : progression locale',
+    complete: 'Complété ✓', nonCommence: 'Non commencé', aReprendre: p => 'Questionnaire à reprendre (' + p + ' %)',
+    luAFaire: 'Leçon lue · questionnaire à faire', enCours: (a, b) => 'En cours · ' + a + ' / ' + b + ' sections',
+    progression: (a, b) => 'Progression : ' + a + ' / ' + b + ' modules complétés',
+    examReussi: 'Examen final réussi ✓', examEtat: d => 'Examen final : ' + (d ? 'débloqué' : 'verrouillé'),
+    regle: (s, n) => 'Un module est « Complété » quand toutes ses sections sont cochées comme lues <em>et</em> que son questionnaire est réussi à ' + s + ' % ou plus. Chaque tentative tire ' + n + ' questions au hasard dans la banque du module; une question à choix multiple ou de mise en ordre ne compte que si elle est entièrement juste.',
+    moduleXdeY: (a, b) => 'Module ' + a + ' de ' + b, lienOffre: 'Lien avec l’offre :', objectifs: 'À la fin de ce module, tu sauras',
+    fil: (i, titre, s, n) => 'Module ' + i + ' › ' + titre + ' — section ' + s + ' de ' + n,
+    luCoche: 'J’ai lu et compris cette section', retenir: 'À retenir', refs: 'Références du module',
+    pret: (a, b) => 'Leçon terminée. Le questionnaire tire ' + a + ' questions sur ' + b + '.', pasPret: 'Coche chaque section comme lue pour débloquer le questionnaire.',
+    prec: '← Précédent', suiv: 'Suivant →', refaire: 'Refaire le questionnaire', passer: 'Passer le questionnaire', verrou: 'Questionnaire verrouillé',
+    tentatives: 'Tes tentatives', reussi: 'réussi', echoue: 'échoué',
+    types: { u:'Une seule bonne réponse', m:'Plusieurs bonnes réponses — coche-les toutes', o:'Remets dans le bon ordre', n:'Calcul — entre un nombre' },
+    question: 'Question', monter: 'Monter', descendre: 'Descendre', taReponse: 'Ta réponse', juste: '✓ Juste', aRevoir: '✗ À revoir',
+    bonOrdre: 'Bon ordre :', attendue: 'Réponse attendue :', lisDabord: 'Lis d’abord toutes les sections du module.', retourLecon: 'Retour à la leçon',
+    examen: 'Examen final', questionnaire: 'Questionnaire — ', modReussi: 'Module réussi', examOk: 'Examen réussi', nonAtteint: 'Note de passage non atteinte',
+    fallait: (b, t, s) => 'Il fallait ' + b + ' bonnes réponses sur ' + t + ' (' + s + ' %).', relis: 'Relis les explications ci-dessous, retourne aux sections concernées, puis reprends : le prochain tirage sera différent.',
+    ameliorer: 'Refaire pour améliorer ma note', reprendre: 'Reprendre le questionnaire', tous: 'Tous les modules',
+    intro: (t, b) => t + ' questions. Note de passage : ' + b + ' / ' + t + '. Aucune limite de temps; les explications apparaissent après la remise.',
+    remettre: 'Remettre mes réponses', repondues: (a, b) => a + ' / ' + b + ' questions répondues',
+    examVerrou: (n, m, s) => 'L’examen final (' + n + ' questions tirées dans tous les modules, note de passage ' + s + ' %) se débloque quand les ' + m + ' modules sont complétés.',
+    completes: (a, b) => a + ' / ' + b + ' modules complétés.', examDesc: (n, m, s) => n + ' questions tirées au hasard dans les ' + m + ' modules. Note de passage : ' + s + ' %.',
+    repasser: 'Repasser l’examen', commencer: 'Commencer l’examen',
+    exigTitre: 'Ce que l’offre demande, et où tu l’apprends', exigSous: 'Offre Thales R0342412 — équipe cortAIx, Québec / Montréal. Le texte intégral récupéré est conservé dans le dossier du projet.',
+    exigCols: ['Exigence', 'Poids', 'Modules', 'État'], maitrise: 'Maîtrisé ✓', aFaire: 'À faire',
+    poids: { e:'Exigé', a:'Atout', c:'Condition d’emploi', x:'Contexte' },
+    exig: ['Systèmes de C2', 'Planification, conduite et synchronisation des opérations', 'Simulation, modélisation et expérimentation', 'Outils de simulation « tels que MAK et MASA »', 'Mesures d’efficacité et de performance (MOE / MOP)', 'Traduire un besoin opérationnel en exigences fonctionnelles; cas d’utilisation', 'IA générative et agentique en aide à la décision', 'Doctrine de l’OTAN', 'Opérations multidomaines (MDO)', 'Wargaming et expérimentation opérationnelle', 'C4ISR', 'Notions de programmation et d’intégration', 'Programme des marchandises contrôlées, ITAR / EAR, cote OTAN Secret', 'Contexte du MDN et des FAC, histoire et études de cas'],
+    glossaire: n => 'Glossaire (' + n + ' termes)', chercher: 'Chercher un sigle ou un mot…',
+    srcTitre: 'Sources et limites',
+    src1: 'Le contenu s’appuie uniquement sur des sources publiques : doctrine interalliée de l’OTAN (AJP), normes IEEE et SISO, publications canadiennes et américaines non classifiées, sites des éditeurs. Les éditions et dates ont été vérifiées en ligne le 2 décembre 2026.',
+    src2: '<strong>Ce qui n’a pas pu être confirmé n’est pas présenté comme un fait.</strong> Exemples : les lettres de révision des normes de liaisons de données tactiques, et les produits exacts utilisés par l’équipe (l’offre dit seulement « des systèmes tels que MAK et MASA »; VR-Forces et SWORD sont une déduction raisonnable, pas une information de Thales).',
+    src3: 'Les doctrines et les normes sont révisées régulièrement. Avant une entrevue, revérifie l’édition en vigueur des documents que tu comptes citer.',
+    srcParMod: 'Références par module',
+    quitter: 'Quitter le questionnaire? Tes réponses en cours seront perdues.', manque: n => 'Il reste des questions sans réponse (question ' + n + ').',
+    ordreIntact: n => 'Tu n’as pas déplacé les éléments de la question ' + n + ' (mise en ordre). Remettre quand même?',
+    erreurEn: 'Impossible de charger la version anglaise.'
+  },
+  en: {
+    sous: 'Command and control, modelling and simulation, wargaming — preparation for the “Simulation, Military Operations and C2 Specialist” position.',
+    tabs: ['Modules', 'Job requirements', 'Final exam', 'Glossary', 'Sources and limits'],
+    chargement: 'Loading…', prive: 'This course is private. Ask the administrator for access.',
+    enreg: 'Saving…', enregOk: 'Progress saved', horsLigne: 'Offline: progress kept on this device',
+    sync: 'Progress synchronized', horsLigneLocal: 'Offline: local progress',
+    complete: 'Completed ✓', nonCommence: 'Not started', aReprendre: p => 'Quiz to retake (' + p + '%)',
+    luAFaire: 'Lesson read · quiz pending', enCours: (a, b) => 'In progress · ' + a + ' / ' + b + ' sections',
+    progression: (a, b) => 'Progress: ' + a + ' / ' + b + ' modules completed',
+    examReussi: 'Final exam passed ✓', examEtat: d => 'Final exam: ' + (d ? 'unlocked' : 'locked'),
+    regle: (s, n) => 'A module is “Completed” when every section is checked as read <em>and</em> its quiz is passed at ' + s + '% or higher. Each attempt draws ' + n + ' random questions from the module’s bank; a multiple-answer or ordering question only counts if it is entirely correct.',
+    moduleXdeY: (a, b) => 'Module ' + a + ' of ' + b, lienOffre: 'Link to the job posting:', objectifs: 'By the end of this module, you will be able to',
+    fil: (i, titre, s, n) => 'Module ' + i + ' › ' + titre + ' — section ' + s + ' of ' + n,
+    luCoche: 'I have read and understood this section', retenir: 'Key takeaways', refs: 'Module references',
+    pret: (a, b) => 'Lesson complete. The quiz draws ' + a + ' of ' + b + ' questions.', pasPret: 'Check every section as read to unlock the quiz.',
+    prec: '← Previous', suiv: 'Next →', refaire: 'Retake the quiz', passer: 'Take the quiz', verrou: 'Quiz locked',
+    tentatives: 'Your attempts', reussi: 'passed', echoue: 'failed',
+    types: { u:'Single answer', m:'Multiple answers — select all that apply', o:'Put in the correct order', n:'Calculation — enter a number' },
+    question: 'Question', monter: 'Move up', descendre: 'Move down', taReponse: 'Your answer', juste: '✓ Correct', aRevoir: '✗ Review',
+    bonOrdre: 'Correct order:', attendue: 'Expected answer:', lisDabord: 'Read every section of the module first.', retourLecon: 'Back to the lesson',
+    examen: 'Final exam', questionnaire: 'Quiz — ', modReussi: 'Module passed', examOk: 'Exam passed', nonAtteint: 'Pass mark not reached',
+    fallait: (b, t, s) => b + ' correct answers out of ' + t + ' were required (' + s + '%).', relis: 'Read the explanations below, go back to the relevant sections, then try again: the next draw will be different.',
+    ameliorer: 'Retake to improve my score', reprendre: 'Retake the quiz', tous: 'All modules',
+    intro: (t, b) => t + ' questions. Pass mark: ' + b + ' / ' + t + '. No time limit; explanations appear after you submit.',
+    remettre: 'Submit my answers', repondues: (a, b) => a + ' / ' + b + ' questions answered',
+    examVerrou: (n, m, s) => 'The final exam (' + n + ' questions drawn from all modules, pass mark ' + s + '%) unlocks once all ' + m + ' modules are completed.',
+    completes: (a, b) => a + ' / ' + b + ' modules completed.', examDesc: (n, m, s) => n + ' questions drawn at random from the ' + m + ' modules. Pass mark: ' + s + '%.',
+    repasser: 'Retake the exam', commencer: 'Start the exam',
+    exigTitre: 'What the posting requires, and where you learn it', exigSous: 'Thales posting R0342412 — cortAIx team, Québec City / Montréal. The full recovered text is kept in the project folder.',
+    exigCols: ['Requirement', 'Weight', 'Modules', 'Status'], maitrise: 'Mastered ✓', aFaire: 'To do',
+    poids: { e:'Required', a:'Asset', c:'Condition of employment', x:'Context' },
+    exig: ['C2 systems', 'Planning, conduct and synchronization of operations', 'Modelling, simulation and experimentation', 'Simulation tools “such as MAK and MASA”', 'Measures of effectiveness and performance (MOE / MOP)', 'Translating operational needs into functional requirements; use cases', 'Generative and agentic AI for decision support', 'NATO doctrine', 'Multi-domain operations (MDO)', 'Wargaming and operational experimentation', 'C4ISR', 'Programming and integration knowledge', 'Controlled Goods Program, ITAR / EAR, NATO Secret clearance', 'DND / CAF context, history and case studies'],
+    glossaire: n => 'Glossary (' + n + ' terms)', chercher: 'Search an acronym or term…',
+    srcTitre: 'Sources and limits',
+    src1: 'Content relies only on public sources: NATO Allied Joint Publications (AJP), IEEE and SISO standards, unclassified Canadian and US publications, vendor websites. Editions and dates were checked online on 2 December 2026.',
+    src2: '<strong>What could not be confirmed is not presented as fact.</strong> Examples: the revision letters of tactical data link standards, and the exact products used by the team (the posting only says “systems such as MAK and MASA”; VR-Forces and SWORD are a reasonable inference, not Thales information).',
+    src3: 'Doctrine and standards are revised regularly. Before an interview, re-check the edition in force of any document you plan to cite.',
+    srcParMod: 'References by module',
+    quitter: 'Leave the quiz? Your current answers will be lost.', manque: n => 'Some questions are unanswered (question ' + n + ').',
+    ordreIntact: n => 'You did not move the items in question ' + n + ' (ordering). Submit anyway?',
+    erreurEn: 'Could not load the English version.'
+  }
+};
+const L = () => T[LANG];
+
 /* ═══════════════ État ═══════════════ */
-const MODS = window.FC2.modules.slice().sort((a, b) => a.id.localeCompare(b.id));
+let MODS = FC2.fr.slice().sort((a, b) => a.id.localeCompare(b.id));
 let etat = { v: 1, modules: {}, examen: { tentatives: [] } };
 let quiz = null;             // questionnaire en cours (non persistant)
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
-const dateFr = iso => new Date(iso).toLocaleDateString('fr-CA', { year:'numeric', month:'long', day:'numeric' });
+const dateFr = iso => new Date(iso).toLocaleDateString(LANG === 'en' ? 'en-CA' : 'fr-CA', { year:'numeric', month:'long', day:'numeric' });
+const pct = x => LANG === 'en' ? x + '%' : x + ' %';
 function em(id){ return etat.modules[id] || (etat.modules[id] = { lu: {}, tentatives: [] }); }
 function toutLu(m){ const e = em(m.id); return m.sections.every((_, i) => e.lu[i]); }
 function meilleure(e){ return e.tentatives.reduce((mx, t) => Math.max(mx, t.bonnes / t.total), 0); }
@@ -196,11 +300,11 @@ function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = fals
 function marque(msg){ $('#sync').textContent = msg; }
 function sauver(){
   try { localStorage.setItem('fc2_etat', JSON.stringify(etat)); } catch(_){}
-  marque('Enregistrement…');
+  marque(L().enreg);
   clearTimeout(syncTimer);
   syncTimer = setTimeout(async () => {
-    try { await api('/app-state/' + SLUG + '/progression', { method:'PUT', body: JSON.stringify({ data: etat }) }); marque('Progression enregistrée'); }
-    catch(e){ if(e.message !== 'auth') marque('Hors ligne : progression gardée sur cet appareil'); }
+    try { await api('/app-state/' + SLUG + '/progression', { method:'PUT', body: JSON.stringify({ data: etat }) }); marque(L().enregOk); }
+    catch(e){ if(e.message !== 'auth') marque(L().horsLigne); }
   }, 600);
 }
 async function charger(){
@@ -210,19 +314,50 @@ async function charger(){
     const r = await api('/app-state/' + SLUG + '/progression');
     if(r.data && r.data.modules) etat = r.data;
     else if(local && local.modules){ etat = local; sauver(); }
-    marque('Progression synchronisée');
+    marque(L().sync);
   } catch(e){
     if(e.message === 'auth') return;
-    if(e.status === 403){ $('#vue').innerHTML = '<div class="card">Cette formation est privée. Demande l’accès à l’administrateur.</div>'; throw e; }
+    if(e.status === 403){ $('#vue').innerHTML = '<div class="card">' + L().prive + '</div>'; throw e; }
     if(local && local.modules) etat = local;
-    marque('Hors ligne : progression locale');
+    marque(L().horsLigneLocal);
   }
   if(!etat.examen) etat.examen = { tentatives: [] };
 }
 
+/* Chargement paresseux des modules anglais. */
+let enPromesse = null;
+function chargerEn(){
+  if(FC2.en.length >= NB_MODS) return Promise.resolve();
+  if(enPromesse) return enPromesse;
+  FC2.cur = 'en';
+  enPromesse = (async () => {
+    for(let i = 1; i <= NB_MODS; i++){
+      await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = '/formation-c2/m' + String(i).padStart(2, '0') + '.en.js'; s.onload = ok; s.onerror = ko; document.body.appendChild(s); });
+    }
+  })();
+  return enPromesse;
+}
+async function choisirLangue(l){
+  if(l === 'en'){ try { await chargerEn(); } catch(_){ toast(L().erreurEn); return; } }
+  LANG = l;
+  try { localStorage.setItem('fc2_lang', l); } catch(_){}
+  MODS = (l === 'en' ? FC2.en : FC2.fr).slice().sort((a, b) => a.id.localeCompare(b.id));
+  quiz = null;
+  habiller();
+  rendre();
+}
+function habiller(){
+  document.documentElement.lang = LANG === 'en' ? 'en-CA' : 'fr-CA';
+  document.title = (LANG === 'en' ? 'C2 Training' : 'Formation C2') + ' — Mission Control';
+  $('#hTitre').textContent = LANG === 'en' ? 'C2 Training' : 'Formation C2';
+  $('#hSous').textContent = L().sous;
+  document.querySelectorAll('#tabs a').forEach((a, i) => { a.textContent = L().tabs[i]; });
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+}
+
 /* ═══════════════ Tirage et correction ═══════════════ */
 function melange(a){ const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
-/* Format des questions (fichiers mNN.js) :
+/* Format des questions (fichiers mNN.js et mNN.en.js) :
    u : choix unique   { t:'u', q, ok:'bonne réponse', ko:[distracteurs], e }
    m : choix multiple { t:'m', q, ok:[bonnes], ko:[mauvaises], e }  (toutes les bonnes, aucune mauvaise)
    o : mise en ordre  { t:'o', q, o:[éléments dans le bon ordre], e }
@@ -266,50 +401,49 @@ function nouveauQuiz(modId){
 function statut(m){
   const e = em(m.id);
   if(complet(m)){ const t = e.tentatives.filter(x => x.reussi).sort((a, b) => b.bonnes / b.total - a.bonnes / a.total)[0];
-    return '<span class="pill p-ok">Complété ✓ ' + Math.round(100 * t.bonnes / t.total) + ' % · ' + dateFr(e.complete || t.date) + '</span>'; }
+    return '<span class="pill p-ok">' + L().complete + ' ' + pct(Math.round(100 * t.bonnes / t.total)) + ' · ' + dateFr(e.complete || t.date) + '</span>'; }
   const lus = m.sections.filter((_, i) => e.lu[i]).length;
-  if(lus === 0 && !e.tentatives.length) return '<span class="pill">Non commencé</span>';
-  if(toutLu(m) && e.tentatives.length) return '<span class="pill p-bad">Questionnaire à reprendre (' + Math.round(100 * meilleure(e)) + ' %)</span>';
-  if(toutLu(m)) return '<span class="pill p-warn">Leçon lue · questionnaire à faire</span>';
-  return '<span class="pill p-acc">En cours · ' + lus + ' / ' + m.sections.length + ' sections</span>';
+  if(lus === 0 && !e.tentatives.length) return '<span class="pill">' + L().nonCommence + '</span>';
+  if(toutLu(m) && e.tentatives.length) return '<span class="pill p-bad">' + L().aReprendre(Math.round(100 * meilleure(e))) + '</span>';
+  if(toutLu(m)) return '<span class="pill p-warn">' + L().luAFaire + '</span>';
+  return '<span class="pill p-acc">' + L().enCours(lus, m.sections.length) + '</span>';
 }
 function vueAccueil(){
   const n = nbComplets(), ex = etat.examen.tentatives.some(t => t.reussi);
-  let h = '<div class="card stack"><div class="row" style="justify-content:space-between"><strong class="cond" style="font-size:1.15rem">Progression : ' + n + ' / ' + MODS.length + ' modules complétés</strong>'
-    + (ex ? '<span class="pill p-ok">Examen final réussi ✓</span>' : '<span class="pill">Examen final : ' + (n === MODS.length ? 'débloqué' : 'verrouillé') + '</span>') + '</div>'
+  let h = '<div class="card stack"><div class="row" style="justify-content:space-between"><strong class="cond" style="font-size:1.15rem">' + L().progression(n, MODS.length) + '</strong>'
+    + (ex ? '<span class="pill p-ok">' + L().examReussi + '</span>' : '<span class="pill">' + L().examEtat(n === MODS.length) + '</span>') + '</div>'
     + '<div class="bar ok"><i style="width:' + (100 * n / MODS.length) + '%"></i></div>'
-    + '<p class="small muted">Un module est « Complété » quand toutes ses sections sont cochées comme lues <em>et</em> que son questionnaire est réussi à ' + Math.round(SEUIL * 100) + ' % ou plus. Chaque tentative tire ' + NB_QUIZ + ' questions au hasard dans la banque du module; une question à choix multiple ou de mise en ordre ne compte que si elle est entièrement juste.</p></div>';
+    + '<p class="small muted">' + L().regle(Math.round(SEUIL * 100), NB_QUIZ) + '</p></div>';
   h += '<div class="stack" style="margin-top:12px">' + MODS.map((m, i) =>
     '<a class="card mod' + (complet(m) ? ' done' : '') + '" href="#/m/' + m.id + '"><div class="n">' + (complet(m) ? '✓' : (i + 1)) + '</div><div><h3>' + esc(m.titre) + '</h3><div class="req">' + esc(m.requis) + ' · ' + esc(m.duree) + '</div></div><div class="st">' + statut(m) + '</div></a>').join('') + '</div>';
   return h;
 }
 function vueModule(m){
   const e = em(m.id), idx = MODS.indexOf(m);
-  let h = '<div class="card stack lecon"><div class="row" style="justify-content:space-between"><span class="pill p-acc">Module ' + (idx + 1) + ' de ' + MODS.length + '</span>' + statut(m) + '</div>'
-    + '<h2 style="font-size:1.6rem">' + esc(m.titre) + '</h2><p class="muted"><strong>Lien avec l’offre :</strong> ' + esc(m.requis) + '</p>'
-    + '<h4>À la fin de ce module, tu sauras</h4><ul>' + m.objectifs.map(o => '<li>' + o + '</li>').join('') + '</ul>'
+  let h = '<div class="card stack lecon"><div class="row" style="justify-content:space-between"><span class="pill p-acc">' + L().moduleXdeY(idx + 1, MODS.length) + '</span>' + statut(m) + '</div>'
+    + '<h2 style="font-size:1.6rem">' + esc(m.titre) + '</h2><p class="muted"><strong>' + L().lienOffre + '</strong> ' + esc(m.requis) + '</p>'
+    + '<h4>' + L().objectifs + '</h4><ul>' + m.objectifs.map(o => '<li>' + o + '</li>').join('') + '</ul>'
     + '<div class="sommaire">' + m.sections.map((s, i) => '<a href="#s' + i + '" data-anc="s' + i + '" class="' + (e.lu[i] ? 'on' : '') + '">' + (i + 1) + '. ' + esc(s.t) + '</a>').join('') + '</div></div>';
   m.sections.forEach((s, i) => {
-    h += '<section class="card lecon" id="s' + i + '" style="margin-top:12px; scroll-margin-top:70px"><div class="fil">Module ' + (idx + 1) + ' › ' + esc(m.titre) + ' — section ' + (i + 1) + ' de ' + m.sections.length + '</div><h2>' + (i + 1) + '. ' + esc(s.t) + '</h2>' + s.h
-      + '<label class="lu' + (e.lu[i] ? ' on' : '') + '"><input type="checkbox" data-lu="' + i + '"' + (e.lu[i] ? ' checked' : '') + '> J’ai lu et compris cette section</label></section>';
+    h += '<section class="card lecon" id="s' + i + '" style="margin-top:12px; scroll-margin-top:70px"><div class="fil">' + esc(L().fil(idx + 1, m.titre, i + 1, m.sections.length)) + '</div><h2>' + (i + 1) + '. ' + esc(s.t) + '</h2>' + s.h
+      + '<label class="lu' + (e.lu[i] ? ' on' : '') + '"><input type="checkbox" data-lu="' + i + '"' + (e.lu[i] ? ' checked' : '') + '> ' + L().luCoche + '</label></section>';
   });
-  h += '<section class="card lecon" style="margin-top:12px"><h2>À retenir</h2><ul>' + m.retenir.map(x => '<li>' + x + '</li>').join('') + '</ul>'
-    + (m.sources ? '<h4>Références du module</h4><ul class="small">' + m.sources.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '') + '</section>';
+  h += '<section class="card lecon" style="margin-top:12px"><h2>' + L().retenir + '</h2><ul>' + m.retenir.map(x => '<li>' + x + '</li>').join('') + '</ul>'
+    + (m.sources ? '<h4>' + L().refs + '</h4><ul class="small">' + m.sources.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '') + '</section>';
   const pret = toutLu(m);
-  h += '<div class="sticky-foot"><span class="small muted">' + (pret ? 'Leçon terminée. Le questionnaire tire ' + Math.min(NB_QUIZ, m.q.length) + ' questions sur ' + m.q.length + '.' : 'Coche chaque section comme lue pour débloquer le questionnaire.') + '</span>'
-    + '<span class="row">' + (idx > 0 ? '<a class="btn btn-ghost btn-sm" href="#/m/' + MODS[idx - 1].id + '">← Précédent</a>' : '')
-    + (pret ? '<a class="btn btn-primary" href="#/q/' + m.id + '">' + (e.tentatives.length ? 'Refaire le questionnaire' : 'Passer le questionnaire') + '</a>' : '<button class="btn btn-primary" disabled>Questionnaire verrouillé</button>')
-    + (idx < MODS.length - 1 ? '<a class="btn btn-ghost btn-sm" href="#/m/' + MODS[idx + 1].id + '">Suivant →</a>' : '') + '</span></div>';
+  h += '<div class="sticky-foot"><span class="small muted">' + (pret ? L().pret(Math.min(NB_QUIZ, m.q.length), m.q.length) : L().pasPret) + '</span>'
+    + '<span class="row">' + (idx > 0 ? '<a class="btn btn-ghost btn-sm" href="#/m/' + MODS[idx - 1].id + '">' + L().prec + '</a>' : '')
+    + (pret ? '<a class="btn btn-primary" href="#/q/' + m.id + '">' + (e.tentatives.length ? L().refaire : L().passer) + '</a>' : '<button class="btn btn-primary" disabled>' + L().verrou + '</button>')
+    + (idx < MODS.length - 1 ? '<a class="btn btn-ghost btn-sm" href="#/m/' + MODS[idx + 1].id + '">' + L().suiv + '</a>' : '') + '</span></div>';
   if(e.tentatives.length){
-    h += '<section class="card" style="margin-top:12px"><h3>Tes tentatives</h3><ul class="small" style="margin:8px 0 0 20px">' + e.tentatives.slice().reverse().map(t =>
-      '<li>' + dateFr(t.date) + ' — ' + t.bonnes + ' / ' + t.total + ' (' + Math.round(100 * t.bonnes / t.total) + ' %) ' + (t.reussi ? '<span class="pill p-ok">réussi</span>' : '<span class="pill p-bad">échoué</span>') + '</li>').join('') + '</ul></section>';
+    h += '<section class="card" style="margin-top:12px"><h3>' + L().tentatives + '</h3><ul class="small" style="margin:8px 0 0 20px">' + e.tentatives.slice().reverse().map(t =>
+      '<li>' + dateFr(t.date) + ' — ' + t.bonnes + ' / ' + t.total + ' (' + pct(Math.round(100 * t.bonnes / t.total)) + ') ' + (t.reussi ? '<span class="pill p-ok">' + L().reussi + '</span>' : '<span class="pill p-bad">' + L().echoue + '</span>') + '</li>').join('') + '</ul></section>';
   }
   return h;
 }
-const TYPES = { u:'Une seule bonne réponse', m:'Plusieurs bonnes réponses — coche-les toutes', o:'Remets dans le bon ordre', n:'Calcul — entre un nombre' };
 function htmlQuestion(p, k){
   const c = quiz.corrige, ok = c && juste(p);
-  let h = '<section class="card q" id="q' + k + '" style="margin-top:12px"><div class="type">Question ' + (k + 1) + ' · ' + TYPES[p.t]
+  let h = '<section class="card q" id="q' + k + '" style="margin-top:12px"><div class="type">' + L().question + ' ' + (k + 1) + ' · ' + L().types[p.t]
     + (quiz.modId === 'examen' ? ' · ' + esc(MODS.find(m => m.id === p.modId).titre) : '') + '</div><h3>' + p.src.q + '</h3>';
   if(p.t === 'u' || p.t === 'm'){
     p.opts.forEach((o, i) => {
@@ -320,87 +454,70 @@ function htmlQuestion(p, k){
   } else if(p.t === 'o'){
     p.ordre.forEach((it, i) => {
       h += '<div class="ordre"><span class="rang">' + (i + 1) + '</span><span class="tx">' + it.x + '</span>'
-        + (c ? '' : '<button type="button" data-q="' + k + '" data-up="' + i + '" aria-label="Monter"' + (i === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-q="' + k + '" data-down="' + i + '" aria-label="Descendre"' + (i === p.ordre.length - 1 ? ' disabled' : '') + '>↓</button>') + '</div>';
+        + (c ? '' : '<button type="button" data-q="' + k + '" data-up="' + i + '" aria-label="' + L().monter + '"' + (i === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-q="' + k + '" data-down="' + i + '" aria-label="' + L().descendre + '"' + (i === p.ordre.length - 1 ? ' disabled' : '') + '>↓</button>') + '</div>';
     });
   } else {
-    h += '<input class="nombre" inputmode="decimal" data-q="' + k + '" data-n="1" value="' + esc(p.rep) + '"' + (c ? ' disabled' : '') + ' placeholder="Ta réponse"> <span class="muted">' + esc(p.src.u || '') + '</span>';
+    h += '<input class="nombre" inputmode="decimal" data-q="' + k + '" data-n="1" value="' + esc(p.rep) + '"' + (c ? ' disabled' : '') + ' placeholder="' + L().taReponse + '"> <span class="muted">' + esc(p.src.u || '') + '</span>';
   }
   if(c){
-    h += '<div class="expl"><span class="verdict ' + (ok ? 'ok">✓ Juste' : 'ko">✗ À revoir') + '</span>';
-    if(p.t === 'o') h += '<div><strong>Bon ordre :</strong> ' + p.src.o.join(' → ') + '</div>';
-    if(p.t === 'n') h += '<div><strong>Réponse attendue :</strong> ' + String(p.src.r).replace('.', ',') + ' ' + esc(p.src.u || '') + '</div>';
+    h += '<div class="expl"><span class="verdict ' + (ok ? 'ok">' + L().juste : 'ko">' + L().aRevoir) + '</span>';
+    if(p.t === 'o') h += '<div><strong>' + L().bonOrdre + '</strong> ' + p.src.o.join(' → ') + '</div>';
+    if(p.t === 'n') h += '<div><strong>' + L().attendue + '</strong> ' + (LANG === 'en' ? String(p.src.r) : String(p.src.r).replace('.', ',')) + ' ' + esc(p.src.u || '') + '</div>';
     h += '<div>' + p.src.e + '</div></div>';
   }
   return h + '</section>';
 }
 function vueQuiz(modId){
   const exam = modId === 'examen', m = exam ? null : MODS.find(x => x.id === modId);
-  if(!exam && !toutLu(m)) return '<div class="card">Lis d’abord toutes les sections du module. <a href="#/m/' + m.id + '">Retour à la leçon</a></div>';
+  if(!exam && !toutLu(m)) return '<div class="card">' + L().lisDabord + ' <a href="#/m/' + m.id + '">' + L().retourLecon + '</a></div>';
   if(exam && nbComplets() < MODS.length) return vueExamenVerrou();
   if(!quiz || quiz.modId !== modId) nouveauQuiz(modId);
   const total = quiz.qs.length, besoin = Math.ceil(total * SEUIL - 1e-9);
-  let h = '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">' + (exam ? 'Examen final' : 'Questionnaire — ' + esc(m.titre)) + '</h2>';
+  let h = '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">' + (exam ? L().examen : L().questionnaire + esc(m.titre)) + '</h2>';
   if(quiz.corrige){
     const b = quiz.qs.filter(juste).length, r = b >= besoin;
-    h += '<div class="row"><div class="score" style="color:var(--' + (r ? 'ok' : 'bad') + ')">' + b + ' / ' + total + '</div><div><div class="verdict ' + (r ? 'ok' : 'ko') + '">' + (r ? (exam ? 'Examen réussi' : 'Module réussi') : 'Note de passage non atteinte') + ' — ' + Math.round(100 * b / total) + ' %</div>'
-      + '<div class="small muted">Il fallait ' + besoin + ' bonnes réponses sur ' + total + ' (' + Math.round(SEUIL * 100) + ' %).</div></div></div>'
-      + (r ? '' : '<p>Relis les explications ci-dessous, retourne aux sections concernées, puis reprends : le prochain tirage sera différent.</p>')
-      + '<div class="row"><button class="btn btn-primary" data-act="refaire">' + (r ? 'Refaire pour améliorer ma note' : 'Reprendre le questionnaire') + '</button>'
-      + (exam ? '' : '<a class="btn btn-ghost" href="#/m/' + m.id + '">Retour à la leçon</a>') + '<a class="btn btn-ghost" href="#/">Tous les modules</a></div>';
+    h += '<div class="row"><div class="score" style="color:var(--' + (r ? 'ok' : 'bad') + ')">' + b + ' / ' + total + '</div><div><div class="verdict ' + (r ? 'ok' : 'ko') + '">' + (r ? (exam ? L().examOk : L().modReussi) : L().nonAtteint) + ' — ' + pct(Math.round(100 * b / total)) + '</div>'
+      + '<div class="small muted">' + L().fallait(besoin, total, Math.round(SEUIL * 100)) + '</div></div></div>'
+      + (r ? '' : '<p>' + L().relis + '</p>')
+      + '<div class="row"><button class="btn btn-primary" data-act="refaire">' + (r ? L().ameliorer : L().reprendre) + '</button>'
+      + (exam ? '' : '<a class="btn btn-ghost" href="#/m/' + m.id + '">' + L().retourLecon + '</a>') + '<a class="btn btn-ghost" href="#/">' + L().tous + '</a></div>';
   } else {
-    h += '<p class="muted">' + total + ' questions. Note de passage : ' + besoin + ' / ' + total + '. Aucune limite de temps; les explications apparaissent après la remise.</p>';
+    h += '<p class="muted">' + L().intro(total, besoin) + '</p>';
   }
   h += '</div>' + quiz.qs.map(htmlQuestion).join('');
-  if(!quiz.corrige) h += '<div class="sticky-foot"><span class="small muted" id="compte"></span><button class="btn btn-primary" data-act="remettre">Remettre mes réponses</button></div>';
+  if(!quiz.corrige) h += '<div class="sticky-foot"><span class="small muted" id="compte"></span><button class="btn btn-primary" data-act="remettre">' + L().remettre + '</button></div>';
   return h;
 }
-function majCompte(){ const c = $('#compte'); if(c && quiz) c.textContent = quiz.qs.filter(repondu).length + ' / ' + quiz.qs.length + ' questions répondues'; }
+function majCompte(){ const c = $('#compte'); if(c && quiz) c.textContent = L().repondues(quiz.qs.filter(repondu).length, quiz.qs.length); }
 function vueExamenVerrou(){
-  return '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">Examen final</h2><p>L’examen final (' + NB_EXAMEN + ' questions tirées dans tous les modules, note de passage ' + Math.round(SEUIL * 100) + ' %) se débloque quand les ' + MODS.length + ' modules sont complétés.</p>'
-    + '<div class="bar ok"><i style="width:' + (100 * nbComplets() / MODS.length) + '%"></i></div><p class="muted">' + nbComplets() + ' / ' + MODS.length + ' modules complétés.</p></div>';
+  return '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">' + L().examen + '</h2><p>' + L().examVerrou(NB_EXAMEN, MODS.length, Math.round(SEUIL * 100)) + '</p>'
+    + '<div class="bar ok"><i style="width:' + (100 * nbComplets() / MODS.length) + '%"></i></div><p class="muted">' + L().completes(nbComplets(), MODS.length) + '</p></div>';
 }
 function vueExamen(){
   if(nbComplets() < MODS.length) return vueExamenVerrou();
   const t = etat.examen.tentatives;
-  let h = '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">Examen final</h2><p>' + NB_EXAMEN + ' questions tirées au hasard dans les ' + MODS.length + ' modules. Note de passage : ' + Math.round(SEUIL * 100) + ' %.</p>'
-    + '<div class="row"><a class="btn btn-primary" href="#/q/examen">' + (t.length ? 'Repasser l’examen' : 'Commencer l’examen') + '</a></div>';
-  if(t.length) h += '<ul class="small" style="margin-left:20px">' + t.slice().reverse().map(x => '<li>' + dateFr(x.date) + ' — ' + x.bonnes + ' / ' + x.total + ' (' + Math.round(100 * x.bonnes / x.total) + ' %) ' + (x.reussi ? '<span class="pill p-ok">réussi</span>' : '<span class="pill p-bad">échoué</span>') + '</li>').join('') + '</ul>';
+  let h = '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">' + L().examen + '</h2><p>' + L().examDesc(NB_EXAMEN, MODS.length, Math.round(SEUIL * 100)) + '</p>'
+    + '<div class="row"><a class="btn btn-primary" href="#/q/examen">' + (t.length ? L().repasser : L().commencer) + '</a></div>';
+  if(t.length) h += '<ul class="small" style="margin-left:20px">' + t.slice().reverse().map(x => '<li>' + dateFr(x.date) + ' — ' + x.bonnes + ' / ' + x.total + ' (' + pct(Math.round(100 * x.bonnes / x.total)) + ') ' + (x.reussi ? '<span class="pill p-ok">' + L().reussi + '</span>' : '<span class="pill p-bad">' + L().echoue + '</span>') + '</li>').join('') + '</ul>';
   return h + '</div>';
 }
+const EXIG = [['e',['m01','m03']],['e',['m02','m01']],['e',['m05','m06','m09']],['e',['m07','m06']],['e',['m09']],['e',['m11']],['e',['m12']],['a',['m04','m02']],['a',['m04']],['a',['m08','m09','m10']],['a',['m03']],['a',['m06','m07']],['c',['m13']],['x',['m13','m14']]];
 function vueExigences(){
-  const lignes = [
-    ['Systèmes de C2', 'Exigé', ['m01','m03']],
-    ['Planification, conduite et synchronisation des opérations', 'Exigé', ['m02','m01']],
-    ['Simulation, modélisation et expérimentation', 'Exigé', ['m05','m06','m09']],
-    ['Outils de simulation « tels que MAK et MASA »', 'Exigé', ['m07','m06']],
-    ['Mesures d’efficacité et de performance (MOE / MOP)', 'Exigé', ['m09']],
-    ['Traduire un besoin opérationnel en exigences fonctionnelles; cas d’utilisation', 'Exigé', ['m11']],
-    ['IA générative et agentique en aide à la décision', 'Exigé', ['m12']],
-    ['Doctrine de l’OTAN', 'Atout', ['m04','m02']],
-    ['Opérations multidomaines (MDO)', 'Atout', ['m04']],
-    ['Wargaming et expérimentation opérationnelle', 'Atout', ['m08','m09','m10']],
-    ['C4ISR', 'Atout', ['m03']],
-    ['Notions de programmation et d’intégration', 'Atout', ['m06','m07']],
-    ['Programme des marchandises contrôlées, ITAR / EAR, cote OTAN Secret', 'Condition d’emploi', ['m13']],
-    ['Contexte du MDN et des FAC, histoire et études de cas', 'Contexte', ['m13','m14']]
-  ];
-  return '<div class="card lecon"><h2>Ce que l’offre demande, et où tu l’apprends</h2><p class="muted">Offre Thales R0342412 — équipe cortAIx, Québec / Montréal. Le texte intégral récupéré est conservé dans le dossier du projet.</p><div class="tw"><table><thead><tr><th>Exigence</th><th>Poids</th><th>Modules</th><th>État</th></tr></thead><tbody>'
-    + lignes.map(l => { const ms = l[2].map(id => MODS.find(m => m.id === id)).filter(Boolean); const ok = ms.length && ms.every(complet);
-        return '<tr><td>' + l[0] + '</td><td>' + l[1] + '</td><td>' + ms.map(m => '<a href="#/m/' + m.id + '">' + (MODS.indexOf(m) + 1) + '. ' + esc(m.titre) + '</a>').join('<br>') + '</td><td>' + (ok ? '<span class="pill p-ok">Maîtrisé ✓</span>' : '<span class="pill">À faire</span>') + '</td></tr>'; }).join('')
+  const c = L().exigCols;
+  return '<div class="card lecon"><h2>' + L().exigTitre + '</h2><p class="muted">' + L().exigSous + '</p><div class="tw"><table><thead><tr>' + c.map(x => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>'
+    + EXIG.map((l, k) => { const ms = l[1].map(id => MODS.find(m => m.id === id)).filter(Boolean); const ok = ms.length && ms.every(complet);
+        return '<tr><td>' + L().exig[k] + '</td><td>' + L().poids[l[0]] + '</td><td>' + ms.map(m => '<a href="#/m/' + m.id + '">' + (MODS.indexOf(m) + 1) + '. ' + esc(m.titre) + '</a>').join('<br>') + '</td><td>' + (ok ? '<span class="pill p-ok">' + L().maitrise + '</span>' : '<span class="pill">' + L().aFaire + '</span>') + '</td></tr>'; }).join('')
     + '</tbody></table></div></div>';
 }
 function vueGlossaire(){
   const g = {}; MODS.forEach(m => Object.keys(m.gloss || {}).forEach(k => { g[k] = m.gloss[k]; }));
-  const cles = Object.keys(g).sort((a, b) => a.localeCompare(b, 'fr'));
-  return '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">Glossaire (' + cles.length + ' termes)</h2><input class="cherche" id="cherche" placeholder="Chercher un sigle ou un mot…" autocomplete="off">'
+  const cles = Object.keys(g).sort((a, b) => a.localeCompare(b, LANG));
+  return '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">' + L().glossaire(cles.length) + '</h2><input class="cherche" id="cherche" placeholder="' + L().chercher + '" autocomplete="off">'
     + '<dl class="gloss" id="gloss">' + cles.map(k => '<dt data-k="' + esc((k + ' ' + g[k]).toLowerCase()) + '">' + esc(k) + '</dt><dd>' + g[k] + '</dd>').join('') + '</dl></div>';
 }
 function vueSources(){
-  return '<div class="card lecon"><h2>Sources et limites</h2>'
-    + '<p>Le contenu s’appuie uniquement sur des sources publiques : doctrine interalliée de l’OTAN (AJP), normes IEEE et SISO, publications canadiennes et américaines non classifiées, sites des éditeurs. Les éditions et dates ont été vérifiées en ligne le 2 décembre 2026.</p>'
-    + '<div class="note warn"><strong>Ce qui n’a pas pu être confirmé n’est pas présenté comme un fait.</strong> Exemples : les lettres de révision des normes de liaisons de données tactiques, et les produits exacts utilisés par l’équipe (l’offre dit seulement « des systèmes tels que MAK et MASA »; VR-Forces et SWORD sont une déduction raisonnable, pas une information de Thales).</div>'
-    + '<p>Les doctrines et les normes sont révisées régulièrement. Avant une entrevue, revérifie l’édition en vigueur des documents que tu comptes citer.</p>'
-    + '<h4>Références par module</h4>' + MODS.map((m, i) => '<p><strong>' + (i + 1) + '. ' + esc(m.titre) + '</strong></p><ul class="small">' + (m.sources || []).map(s => '<li>' + s + '</li>').join('') + '</ul>').join('') + '</div>';
+  return '<div class="card lecon"><h2>' + L().srcTitre + '</h2><p>' + L().src1 + '</p><div class="note warn">' + L().src2 + '</div><p>' + L().src3 + '</p>'
+    + '<h4>' + L().srcParMod + '</h4>' + MODS.map((m, i) => '<p><strong>' + (i + 1) + '. ' + esc(m.titre) + '</strong></p><ul class="small">' + (m.sources || []).map(s => '<li>' + s + '</li>').join('') + '</ul>').join('') + '</div>';
 }
 
 /* ═══════════════ Routage et événements ═══════════════ */
@@ -423,11 +540,17 @@ let routeCourante = '';
 window.addEventListener('hashchange', () => {
   if(/^s\d+$/.test(location.hash.slice(1))) return;            // ancres internes d'une leçon
   if(quiz && !quiz.corrige && quiz.qs.some(repondu) && !/^#\/q\//.test(location.hash)){
-    if(!confirm('Quitter le questionnaire? Tes réponses en cours seront perdues.')){ history.replaceState(null, '', routeCourante); return; }
+    if(!confirm(L().quitter)){ history.replaceState(null, '', routeCourante); return; }
   }
   routeCourante = location.hash; rendre(); window.scrollTo(0, 0);
 });
 document.addEventListener('click', ev => {
+  const lg = ev.target.closest('[data-lang]');
+  if(lg){
+    if(lg.dataset.lang === LANG) return;
+    if(quiz && !quiz.corrige && quiz.qs.some(repondu) && !confirm(L().quitter)) return;
+    choisirLangue(lg.dataset.lang); return;
+  }
   const anc = ev.target.closest('[data-anc]');
   if(anc){ ev.preventDefault(); document.getElementById(anc.dataset.anc).scrollIntoView(); return; }
   const b = ev.target.closest('button'); if(!b) return;
@@ -461,19 +584,25 @@ document.addEventListener('input', ev => {
 });
 function remettre(){
   const manque = quiz.qs.findIndex(p => !repondu(p));
-  if(manque >= 0){ toast('Il reste des questions sans réponse (question ' + (manque + 1) + ').'); document.getElementById('q' + manque).scrollIntoView(); return; }
+  if(manque >= 0){ toast(L().manque(manque + 1)); document.getElementById('q' + manque).scrollIntoView(); return; }
   const ordreIntact = quiz.qs.findIndex(p => p.t === 'o' && !p.touche);
-  if(ordreIntact >= 0 && !confirm('Tu n’as pas déplacé les éléments de la question ' + (ordreIntact + 1) + ' (mise en ordre). Remettre quand même?')) return;
+  if(ordreIntact >= 0 && !confirm(L().ordreIntact(ordreIntact + 1))) return;
   quiz.corrige = true;
   const total = quiz.qs.length, bonnes = quiz.qs.filter(juste).length, ok = bonnes >= Math.ceil(total * SEUIL - 1e-9);
-  const tent = { date: new Date().toISOString(), bonnes, total, reussi: ok, duree: Math.round((Date.now() - quiz.debut) / 1000) };
+  const tent = { date: new Date().toISOString(), bonnes, total, reussi: ok, duree: Math.round((Date.now() - quiz.debut) / 1000), langue: LANG };
   if(quiz.modId === 'examen') etat.examen.tentatives.push(tent);
   else { const m = MODS.find(x => x.id === quiz.modId), e = em(m.id); e.tentatives.push(tent); if(complet(m) && !e.complete) e.complete = tent.date; }
   sauver(); rendre(); window.scrollTo(0, 0);
 }
 
 if(!mcToken()) window.location.href = '/';
-else charger().then(() => { routeCourante = location.hash; rendre(); }).catch(() => {});
+else (async () => {
+  habiller();
+  $('#vue').innerHTML = '<div class="card">' + L().chargement + '</div>';
+  if(LANG === 'en'){ try { await chargerEn(); MODS = FC2.en.slice().sort((a, b) => a.id.localeCompare(b.id)); } catch(_){ LANG = 'fr'; habiller(); } }
+  await charger();
+  routeCourante = location.hash; rendre();
+})().catch(() => {});
 </script>
 </body>
 </html>

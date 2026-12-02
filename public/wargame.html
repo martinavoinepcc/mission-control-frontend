@@ -89,6 +89,9 @@
   .msg pre{white-space:pre-wrap; font:inherit; margin-top:4px;}
   .ent{color:var(--accent-ink); font-weight:600;}
   .toast{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:10px; font-size:.9rem; z-index:30; max-width:92vw;}
+  .langue{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden;}
+  .langue button{border:none; background:var(--surface); color:var(--muted); font:inherit; font-weight:700; font-size:.85rem; padding:7px 11px; min-height:38px; cursor:pointer;}
+  .langue button[aria-pressed="true"]{background:var(--accent); color:#fff;}
   .note{background:var(--accent-soft); border-left:4px solid var(--accent); border-radius:8px; padding:10px 12px; font-size:.92rem;}
   @media print{ nav.tabs,.backlink,.btn,header.top .row{display:none !important;} body{background:#fff;} .card{box-shadow:none; break-inside:avoid;} }
 </style>
@@ -101,7 +104,7 @@
       <h1 id="titre">Wargame</h1>
       <p id="soustitre">Atelier de conception et de conduite d’exercices, de wargames et d’expériences.</p>
     </div>
-    <div class="row"><span class="small muted" id="sync" aria-live="polite"></span><button class="btn btn-ghost btn-sm" data-act="liste" id="btnListe" hidden>Tous les exercices</button></div>
+    <div class="row"><span class="small muted" id="sync" aria-live="polite"></span><button class="btn btn-ghost btn-sm" data-act="liste" id="btnListe" hidden>Tous les exercices</button><div class="langue" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></div></div>
   </header>
   <nav class="tabs" id="tabs" hidden></nav>
   <main id="vue"><div class="card">Chargement…</div></main>
@@ -132,11 +135,193 @@ async function api(path, opts){
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const uid = p => p + Math.random().toString(36).slice(2, 8);
-function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 3500); }
-function marque(m){ $('#sync').textContent = m; }
+function toast(msg){ const t = $('#toast'); t.textContent = tr(msg); t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 3500); }
+function marque(m){ $('#sync').textContent = tr(m); }
 function telecharger(nom, contenu, mime){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenu], { type: mime || 'text/plain' })); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 /* Générateur pseudo-aléatoire à graine : les jeux de données de capteurs sont reproductibles. */
 function prng(graine){ let a = graine >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+
+/* ═══════════════ Langue (FR / EN) ═══════════════
+   L'atelier est écrit en français. En anglais, une couche de traduction remplace les libellés
+   à l'affichage (dictionnaire exact + règles pour les textes composés). Les données saisies par
+   l'utilisateur ne sont pas traduites. Terminologie anglaise : usage OTAN / FAC (training audience,
+   EXCON, MEL/MIL, inject, expected response, adjudication…). */
+let LANG = 'fr';
+try { LANG = localStorage.getItem('wg_lang') === 'en' ? 'en' : 'fr'; } catch(_){}
+const EN = {
+  'Wargame':'Wargame', 'Atelier de conception et de conduite d’exercices, de wargames et d’expériences.':'Workshop for designing, conducting and evaluating exercises, wargames and experiments.',
+  'Tous les exercices':'All exercises', 'Chargement…':'Loading…', 'Mes exercices':'My exercises', 'Importer (JSON)':'Import (JSON)', 'Charger l’exemple fictif':'Load the fictional example', 'Nouvel exercice':'New exercise',
+  'Nom':'Name', 'Type':'Type', 'Modifié':'Modified', 'Aucun exercice. Charge l’exemple fictif pour voir l’atelier rempli, ou crée le tien.':'No exercises yet. Load the fictional example to see the workshop populated, or create your own.',
+  'Ce que fait l’atelier':'What the workshop does', 'Créer':'Create', 'Scénariser':'Script', 'Générer':'Generate', 'Conduire':'Conduct', 'Jouer':'Play', 'Suivre et évaluer':'Monitor and evaluate',
+  'Entités (personnes, lieux, organisations, équipements, unités, capteurs) à partir de gabarits, avec leurs relations, placées sur une carte.':'Entities (people, places, organizations, equipment, units, sensors) built from templates, with their relationships, placed on a map.',
+  'Objectifs, trames et liste d’événements : chaque intrant a une heure ou une condition, un canal, un objectif et une action attendue. Les entités se relient par [[Nom]].':'Objectives, storylines and an events list (MEL/MIL): every inject has a time or trigger condition, a delivery method, a training objective and an expected response. Entities are linked with [[Name]].',
+  'Rapports sur gabarits et jeux de données de capteurs synthétiques, reproductibles, exportables en CSV.':'Template-based reports and synthetic, reproducible sensor data sets, exportable to CSV.',
+  'Horloge d’exercice, déplacement des entités, détections par les capteurs, déclenchement des intrants conditionnels.':'Exercise clock, entity movement, sensor detections, release of conditional injects.',
+  'Tours de wargame matriciel : action, arguments pour et contre, probabilité, arbitrage enregistré.':'Matrix wargame turns: action, arguments for and against, probability, recorded adjudication.',
+  'Ce que l’audience sait, liens entités–intrants, observations de plusieurs évaluateurs, mesures, rapport.':'What the training audience knows, entity–inject links, observations from multiple evaluators, measures, report.',
+  'Limite voulue : l’atelier ne simule pas le combat. Il conçoit, conduit et évalue l’exercice; le résultat des actions vient de l’arbitrage humain.':'Deliberate limit: the workshop does not simulate combat. It designs, conducts and evaluates the exercise; outcomes come from human adjudication.',
+  'Aperçu':'Overview', 'Entités':'Entities', 'Carte':'Map', 'Scénario':'Scenario', 'Générateur':'Generator', 'Conduite':'Conduct', 'Tours de jeu':'Game turns', 'Suivi':'Monitoring', 'Évaluation':'Evaluation', 'Rapport':'Report',
+  'Exercice sur table (TTX)':'Tabletop exercise (TTX)', 'Exercice de poste de commandement (CPX)':'Command post exercise (CPX)', 'Wargame matriciel':'Matrix wargame', 'Wargame de type séminaire':'Seminar wargame', 'Expérience':'Experiment',
+  'Personne':'Person', 'Lieu':'Place', 'Organisation':'Organization', 'Équipement':'Equipment', 'Unité':'Unit', 'Capteur':'Sensor',
+  'Ami':'Friend', 'Hostile':'Hostile', 'Neutre':'Neutral', 'Inconnu':'Unknown', 'ami':'friend', 'hostile':'hostile', 'neutre':'neutral', 'inconnu':'unknown',
+  'Rapport de renseignement':'Intelligence report', 'Rapport de capteur':'Sensor report', 'Compte rendu radio':'Radio report', 'Courriel':'Email', 'Message formaté':'Formatted message', 'Média':'Media', 'Média social':'Social media', 'Appel téléphonique':'Phone call',
+  'Brouillon':'Draft', 'Prêt':'Ready', 'Diffusé':'Released', 'Observé':'Observed', 'brouillon':'draft',
+  'Exécuté sans difficulté':'Performed without challenges', 'Quelques difficultés':'Some challenges', 'Difficultés majeures':'Major challenges', 'Non exécuté':'Unable to be performed',
+  'dirige':'leads', 'appartient à':'belongs to', 'finance':'funds', 'fréquente':'frequents', 'approvisionne':'supplies', 'communique avec':'communicates with', 'est situé à':'is located at', 'utilise':'uses', 'est allié de':'is allied with', 'est opposé à':'opposes',
+  'Résumé de renseignement':'Intelligence summary (INTSUM)', 'Rapport d’observation':'Observation report', 'Dépêche média':'Media dispatch', 'Courriel d’un partenaire':'Email from a partner', 'Message de l’échelon supérieur':'Message from higher headquarters',
+  'Cadre de l’exercice':'Exercise framework', 'Modifier':'Edit', 'But':'Aim', 'À définir.':'To be defined.', 'objectifs':'objectives', 'entités':'entities', 'intrants':'injects', 'diffusés':'released', 'tours joués':'turns played', 'observations':'observations',
+  'Objectifs d’entraînement':'Training objectives', 'Ajouter un objectif':'Add an objective', 'Code':'Code', 'Tâche':'Task', 'Conditions':'Conditions', 'Norme':'Standard', 'Intrants':'Injects',
+  'Un objectif = une tâche, des conditions, une norme. Tout le reste en découle.':'An objective = a task, conditions, a standard. Everything else flows from it.',
+  'Cellules':'Cells', 'Ajouter une cellule':'Add a cell', 'Cellule':'Cell', 'Rôle':'Role',
+  'Bleue':'Blue', 'Rouge':'Red', 'Blanche':'White', 'Verte':'Green',
+  'Audience d’entraînement / forces amies':'Training audience / friendly forces', 'Adversaire':'Adversary', 'Contrôle et arbitrage':'Control and adjudication (EXCON)', 'Alliés, partenaires, acteurs civils':'Allies, partners, civilian actors',
+  'Affiliation':'Standard identity', 'Relations':'Relationships', 'Audience':'Audience', 'connue':'known', 'inconnue':'unknown',
+  'Crée d’abord le réseau d’entités : c’est la vérité terrain que les intrants révéleront par fragments.':'Build the entity network first: it is the ground truth that injects will reveal piece by piece.',
+  'Dans un intrant, écris [[Nom de l’entité]] pour créer le lien. « Audience : connue » signifie qu’un intrant diffusé la mentionne.':'In an inject, write [[Entity name]] to create the link. “Audience: known” means a released inject mentions it.',
+  'Glisse un symbole pour le déplacer.':'Drag a symbol to move it.', '· cercle pointillé : portée d’un capteur · ligne pointillée : route':'· dotted circle: sensor range · dashed line: route',
+  'Sélection':'Selection', 'Fiche':'Record', 'Tracer une route':'Draw a route', 'Terminer la route':'Finish the route', 'Effacer la route':'Clear the route', 'Retirer de la carte':'Remove from map',
+  'Clique sur la carte pour ajouter des points de passage. La vitesse et l’heure de départ se règlent dans la fiche.':'Click on the map to add waypoints. Speed and start time are set in the record.',
+  'vitesse à définir dans la fiche':'speed to be set in the record', 'Clique sur un symbole pour le sélectionner.':'Click a symbol to select it.', 'Pas encore sur la carte':'Not yet on the map',
+  'Trames':'Storylines', 'Ajouter une trame':'Add a storyline', 'Une trame est un fil narratif relié à un ou plusieurs objectifs.':'A storyline is a narrative thread tied to one or more objectives.',
+  'Exporter en CSV':'Export to CSV', 'Ajouter un intrant':'Add an inject', 'Chaque intrant doit servir un objectif et dire quelle action on attend de l’audience.':'Every inject must serve an objective and state the expected response from the audience.',
+  'Heure':'Time', 'Intrant':'Inject', 'Objectifs':'Objectives', 'État':'Status', 'condition':'conditional', 'manuel':'manual', 'aucun':'none', 'Sans trame':'No storyline',
+  'Jeu de données de capteurs synthétique':'Synthetic sensor data set',
+  'Produit les détections qu’auraient faites les capteurs le long de la route d’une entité : une ligne par passage dans la portée, avec une erreur de position et une confiance. La graine rend le jeu reproductible.':'Produces the detections the sensors would have made along an entity’s route: one line per pass within range, with a position error and a confidence. The seed makes the data set reproducible.',
+  'Il faut au moins une entité avec une route et une vitesse, et au moins un capteur avec une portée, placés sur la carte.':'You need at least one entity with a route and a speed, and at least one sensor with a range, placed on the map.',
+  'Entité suivie':'Tracked entity', 'Pas d’échantillonnage (min)':'Sampling interval (min)', 'Erreur de position (km)':'Position error (km)', 'Probabilité de détection par passage (%)':'Probability of detection per pass (%)', 'Graine':'Seed',
+  'Créer un intrant « rapport de capteur »':'Create a “sensor report” inject', 'X (km)':'X (km)', 'Y (km)':'Y (km)', 'Confiance':'Confidence',
+  'Gabarits de rapports':'Report templates', 'Crée un intrant prérempli; complète-le en reliant les entités par [[Nom]].':'Create a pre-filled inject; complete it by linking entities with [[Name]].',
+  'La rédaction assistée par IA n’est pas incluse dans cette version : les rapports se rédigent à partir des gabarits.':'AI-assisted drafting is not included in this version: reports are written from the templates.',
+  'Aucune détection : la route ne passe dans la portée d’aucun capteur.':'No detection: the route does not pass within range of any sensor.',
+  'Démarrer':'Start', 'Pause':'Pause', '+5 min':'+5 min', '+1 h':'+1 h', 'Vitesse':'Speed', 'diffusion automatique':'automatic release', 'Remettre à zéro':'Reset',
+  'Journal du contrôle':'EXCON log', 'Le journal consigne les détections, les diffusions et tes notes.':'The log records detections, releases and your notes.', 'Ajouter une note':'Add a note',
+  'Diffuser':'Release', 'Plus rien à diffuser.':'Nothing left to release.', 'Marquer « observé »':'Mark “observed”', 'Noter une observation':'Record an observation', 'Rien n’a encore été diffusé.':'Nothing has been released yet.',
+  'Tours de jeu — arbitrage matriciel':'Game turns — matrix adjudication', 'Nouveau tour':'New turn',
+  'Chaque cellule propose une action, son effet attendu et ses arguments. Les autres ajoutent des arguments contraires. Probabilité de départ : 50 %, +10 par argument pour, −10 par argument contre, ajustable par l’arbitre. Le tirage et les arguments sont enregistrés.':'Each cell proposes an action, its intended effect and its arguments. The others add counter-arguments. Starting probability: 50%, +10 per argument for, −10 per argument against, adjustable by the umpire. The roll and the arguments are recorded.',
+  'Aucun tour joué.':'No turns played.', 'Ajouter une action':'Add an action', 'à arbitrer':'to adjudicate', 'Pour':'For', 'Contre':'Against', 'Résultat arbitré :':'Adjudicated outcome:', 'Tirer (1 à 100)':'Roll (1–100)', 'Aucune action proposée.':'No action proposed.',
+  'Ce que l’audience sait':'What the training audience knows', 'Une entité est « connue » dès qu’un intrant diffusé la mentionne.':'An entity is “known” as soon as a released inject mentions it.',
+  'Entité':'Entity', 'Révélée par':'Revealed by', 'à venir':'pending', 'jamais mentionnée':'never mentioned', 'Aucune entité.':'No entities.',
+  'Couverture des objectifs':'Objective coverage', 'Objectif':'Objective', 'Diffusés':'Released', 'Observés':'Observed', 'Observations':'Observations', 'Aucun objectif.':'No objectives.',
+  'Liens entités ↔ intrants':'Entity ↔ inject links', 'Aucun lien : relie les entités dans les intrants avec [[Nom]].':'No links: link entities in injects with [[Name]].', 'Vert : intrant diffusé. Gris : pas encore diffusé.':'Green: released inject. Grey: not yet released.',
+  'Ajouter une observation':'Add an observation', 'Cote':'Rating', 'Observation':'Observation', 'Évaluateur':'Evaluator',
+  'P : sans difficulté · S : quelques difficultés · M : difficultés majeures · U : non exécuté.':'P: without challenges · S: some challenges · M: major challenges · U: unable to be performed.',
+  'Synthèse par objectif':'Summary by objective', 'Évaluateurs':'Evaluators', 'Tendance':'Trend', 'non observé':'not observed',
+  'Mesures (MOE / MOP)':'Measures (MOE / MOP)', 'Ajouter une mesure':'Add a measure', 'Mesure':'Measure', 'Définition':'Definition', 'Seuil':'Threshold', 'Objectif visé':'Objective value', 'Valeur':'Value', 'Verdict':'Verdict',
+  'Une mesure a une définition, une unité, un seuil et une valeur visée.':'A measure has a definition, a unit, a threshold and an objective value.',
+  'à mesurer':'to be measured', 'objectif atteint':'objective met', 'seuil atteint':'threshold met', 'sous le seuil':'below threshold',
+  'Rapport d’exercice':'Exercise report', 'Imprimer / PDF':'Print / PDF', 'Exporter (Markdown)':'Export (Markdown)', 'Exporter l’exercice (JSON)':'Export exercise (JSON)', 'Supprimer l’exercice':'Delete exercise',
+  'Supprimer':'Delete', 'Annuler':'Cancel', 'Enregistrer':'Save', 'Aucun élément à relier pour l’instant.':'Nothing to link yet.',
+  'Nouvel exercice':'New exercise', 'Cadre de l’exercice':'Exercise framework', 'Scénario (cadre et situation)':'Scenario (setting and situation)', 'Heure de début (J1)':'Start time (D1)',
+  'Objectif d’entraînement':'Training objective', 'Code (ex. OE-1)':'Code (e.g. TO-1)', 'Couleur':'Colour', 'Bleu':'Blue', 'Vert':'Green', 'Jaune':'Yellow',
+  'Description courte':'Short description', 'Attributs (un par ligne, « Champ : valeur »)':'Attributes (one per line, “Field: value”)', 'Relations (une par ligne, « type > Nom de l’entité »)':'Relationships (one per line, “type > Entity name”)',
+  'Portée de détection en km (capteurs; laisser vide sinon)':'Detection range in km (sensors; leave blank otherwise)', 'Vitesse le long de la route (km/h)':'Speed along the route (km/h)', 'Départ (minutes après le début de l’exercice)':'Start (minutes after exercise start)',
+  'Nouvel intrant':'New inject', 'Modifier l’intrant':'Edit inject', 'Titre':'Title', 'Trame':'Storyline', '— sans trame —':'— no storyline —', 'Déclenchement':'Trigger', 'À heure fixe':'At a fixed time', 'Sur condition (détection par un capteur)':'On condition (sensor detection)', 'Manuel':'Manual',
+  'Heure : minutes après le début de l’exercice':'Time: minutes after exercise start', 'Condition — entité détectée':'Condition — entity detected', 'Condition — par le capteur':'Condition — by sensor', 'n’importe quel capteur':'any sensor',
+  'De (source simulée)':'From (simulated source)', 'À (cellule destinataire)':'To (recipient cell)', 'Canal':'Delivery method', 'Contenu':'Content', 'Objectifs servis':'Objectives served', 'Action attendue de l’audience':'Expected response from the audience',
+  'Nouvelle observation':'New observation', 'Modifier l’observation':'Edit observation', 'Ce qui a été observé (fait, heure, conséquence)':'What was observed (fact, time, consequence)', 'Intrant lié':'Related inject', 'Heure (minutes après le début)':'Time (minutes after start)',
+  'Modifier l’action':'Edit action', 'Action proposée':'Proposed action', 'Effet attendu':'Intended effect', 'Arguments pour (un par ligne)':'Arguments for (one per line)', 'Arguments contre (un par ligne)':'Arguments against (one per line)',
+  'Ajustement de l’arbitre (en points de %, positif ou négatif)':'Umpire adjustment (percentage points, positive or negative)', 'Ou : issue décidée par jugement d’expert (sans tirage)':'Or: outcome decided by expert judgement (no roll)', 'Résultat arbitré et conséquences':'Adjudicated outcome and consequences',
+  'Titre du tour':'Turn title', 'Situation présentée aux cellules':'Situation presented to the cells', 'Nouveau tour':'New turn',
+  'Mesure':'Measure', 'Définition opérationnelle':'Operational definition', 'Unité':'Unit', 'Sens':'Direction', 'Plus haut = mieux':'Higher is better', 'Plus bas = mieux':'Lower is better', 'Seuil (minimum acceptable)':'Threshold (minimum acceptable)', 'Valeur visée':'Objective value', 'Valeur mesurée':'Measured value', 'Indicateur':'Indicator',
+  'Évaluateurs':'Evaluators', 'Un nom par ligne':'One name per line', 'Note au journal':'Log entry', 'Note':'Note', 'Description':'Description',
+  'Enregistrement…':'Saving…', 'Enregistré':'Saved', 'Une entité porte déjà ce nom.':'An entity already has that name.', 'Aucune détection.':'No detection.', 'Fichier non reconnu.':'File not recognized.', 'Exercice introuvable.':'Exercise not found.',
+  'Cet atelier est privé. Demande l’accès à l’administrateur.':'This workshop is private. Ask the administrator for access.', 'Supprimer définitivement?':'Delete permanently?',
+  'Remettre l’horloge à zéro, vider le journal et repasser les intrants diffusés à « prêt »? Les observations sont conservées.':'Reset the clock, clear the log and set released injects back to “ready”? Observations are kept.',
+  'Évaluateur 1':'Evaluator 1', 'heure prévue':'scheduled time', 'condition remplie':'condition met', 'par le contrôle':'by EXCON', 'un capteur':'a sensor'
+};
+const TYPES_ENT_EN = { personne:'Person', lieu:'Place', organisation:'Organization', equipement:'Equipment', unite:'Unit', capteur:'Sensor' };
+const RULES = [
+  [/^Entités \((\d+)\)$/, m => 'Entities (' + m[1] + ')'],
+  [/^\+ (.+)$/, m => '+ ' + tr(m[1])],
+  [/^Carte schématique \((.+)\)$/, m => 'Schematic map (' + m[1] + ')'],
+  [/^(.+?) · (.+?) · position (.+) ; (.+) km$/, m => tr(m[1]) + ' · ' + tr(m[2]) + ' · position ' + m[3] + ', ' + m[4] + ' km'],
+  [/^Route : (\d+) points, (.+) km(.*)$/, m => 'Route: ' + m[1] + ' waypoints, ' + m[2] + ' km' + m[3].replace(' · départ ', ' · start ').replace(' · arrivée ', ' · arrival ')],
+  [/^Liste d’événements \((\d+) intrants\)$/, m => 'Events list — MEL/MIL (' + m[1] + ' injects)'],
+  [/^(\d+) intrant\(s\) sans objectif\.\s*(Objectif\(s\) sans intrant : (.+)\.)?$/, m => m[1] + ' inject(s) without an objective.' + (m[3] ? ' Objective(s) without an inject: ' + m[3] + '.' : '')],
+  [/^Objectif\(s\) sans intrant : (.+)\.$/, m => 'Objective(s) without an inject: ' + m[1] + '.'],
+  [/^(\d+) détections — (.+)$/, m => m[1] + ' detections — ' + m[2]],
+  [/^Temps d’exercice écoulé : (\d+) h (\d+)$/, m => 'Exercise time elapsed: ' + m[1] + ' h ' + m[2]],
+  [/^Situation à (.+)$/, m => 'Situation at ' + m[1]],
+  [/^À venir \((\d+)\)$/, m => 'Upcoming (' + m[1] + ')'],
+  [/^Reçu par l’audience \((\d+)\)$/, m => 'Received by the audience (' + m[1] + ')'],
+  [/^si (.+) détecte (.+)$/, m => 'if ' + tr(m[1]) + ' detects ' + m[2]],
+  [/^de (.+)$/, m => 'from ' + m[1]],
+  [/^(.+) · de (.+) → (.+)$/, m => tr(m[1]) + ' · from ' + m[2] + ' → ' + tr(m[3])],
+  [/^Action attendue : (.+)$/s, m => 'Expected response: ' + m[1]],
+  [/^Effet attendu : (.+)$/s, m => 'Intended effect: ' + m[1]],
+  [/^Tour (\d+)( — (.+))?$/, m => 'Turn ' + m[1] + (m[3] ? ' — ' + m[3] : '')],
+  [/^Nouvelle action — tour (\d+)$/, m => 'New action — turn ' + m[1]],
+  [/^probabilité (\d+) %$/, m => 'probability ' + m[1] + '%'],
+  [/^réussite \(tirage (\d+)\)$/, m => 'success (roll ' + m[1] + ')'],
+  [/^échec \(tirage (\d+)\)$/, m => 'failure (roll ' + m[1] + ')'],
+  [/^jugé : (.+)$/, m => 'judged: ' + m[1]],
+  [/^Observations \((\d+)\)$/, m => 'Observations (' + m[1] + ')'],
+  [/^Évaluateurs \((\d+)\)$/, m => 'Evaluators (' + m[1] + ')'],
+  [/^majorité ([PSMU])$/, m => 'majority ' + m[1]],
+  [/^pire ([PSMU])$/, m => 'worst ' + m[1]],
+  [/^([PSMU]) — (.+)$/, m => m[1] + ' — ' + tr(m[2])],
+  [/^Modifier — (.+)$/, m => 'Edit — ' + tr(m[1])],
+  [/^Nouvelle entité — (.+)$/, m => 'New entity — ' + tr(m[1])],
+  [/^Types suggérés : (.+)\.$/, m => 'Suggested types: ' + m[1].split(', ').map(tr).join(', ') + '.'],
+  [/^Relie une entité en écrivant \[\[Nom\]\]\. Entités : (.+)\.$/, m => 'Link an entity by writing [[Name]]. Entities: ' + (m[1] === 'aucune' ? 'none' : m[1]) + '.'],
+  [/^Début de l’exercice : (.+)$/, m => 'Exercise start: ' + m[1]],
+  [/^Erreur d’enregistrement : (.+)$/, m => 'Save error: ' + m[1]],
+  [/^Impossible de joindre le serveur : (.+)$/, m => 'Cannot reach the server: ' + m[1]],
+  [/^Supprimer définitivement « (.+) »\? Exporte-le d’abord si tu veux le garder\.$/s, m => 'Permanently delete “' + m[1] + '”? Export it first if you want to keep it.'],
+  [/^Détection : (.+) détecte (.+) \((.+) ; (.+) km\)\.$/, m => 'Detection: ' + m[1] + ' detects ' + m[2] + ' (' + m[3] + ', ' + m[4] + ' km).'],
+  [/^Perte de contact : (.+) ne détecte plus (.+)\.$/, m => 'Lost contact: ' + m[1] + ' no longer detects ' + m[2] + '.'],
+  [/^Intrant diffusé( \((.+?)\))? : « (.+) » → (.+)\.$/, m => 'Inject released' + (m[2] ? ' (' + tr(m[2]) + ')' : '') + ': “' + m[3] + '” → ' + tr(m[4]) + '.'],
+  [/^À diffuser : « (.+) » \(heure prévue atteinte\)\.$/, m => 'To release: “' + m[1] + '” (scheduled time reached).'],
+  [/^Note : (.+)$/s, m => 'Note: ' + m[1]],
+  [/^Arbitrage, tour (\d+) : « (.+) » — tirage (\d+) pour (\d+) % : (réussite|échec)\.$/, m => 'Adjudication, turn ' + m[1] + ': “' + m[2] + '” — roll ' + m[3] + ' against ' + m[4] + '%: ' + (m[5] === 'réussite' ? 'success' : 'failure') + '.']
+];
+function tr(s){
+  if(LANG !== 'en' || s == null) return s;
+  const t = String(s);
+  if(Object.prototype.hasOwnProperty.call(EN, t)) return EN[t];
+  for(const [re, f] of RULES){ const m = t.match(re); if(m) return f(m); }
+  return t;
+}
+function traduire(root){
+  if(LANG !== 'en' || !root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => {
+    const p = n.parentNode; if(!p) return NodeFilter.FILTER_REJECT;
+    if(p.closest && p.closest('textarea, pre, script, style, [data-notr]')) return NodeFilter.FILTER_REJECT;
+    return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+  const ns = []; while(w.nextNode()) ns.push(w.currentNode);
+  ns.forEach(n => {
+    const v = n.nodeValue, lead = v.match(/^\s*/)[0], trail = v.match(/\s*$/)[0];
+    let core = v.trim(), pre = '';
+    if(core.startsWith('— ') && tr(core) === core){ pre = '— '; core = core.slice(2); }
+    const out = tr(core);
+    if(out !== core) n.nodeValue = lead + pre + out + trail;
+  });
+  root.querySelectorAll && root.querySelectorAll('[aria-label],[placeholder],[title]').forEach(el => {
+    ['aria-label', 'placeholder', 'title'].forEach(a => { if(el.hasAttribute(a)){ const v = el.getAttribute(a), o = tr(v); if(o !== v) el.setAttribute(a, o); } });
+  });
+}
+function habiller(){
+  document.documentElement.lang = LANG === 'en' ? 'en-CA' : 'fr-CA';
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+  traduire(document.querySelector('header.top'));
+}
+const GABARITS_INTRANT_EN = {
+  'Résumé de renseignement':'INTELLIGENCE SUMMARY (INTSUM)\nPeriod: \nGeneral situation: \nSignificant activity: \nAssessment: \nIntelligence gaps: \nSource reliability: ',
+  'Rapport d’observation':'OBSERVATION REPORT (SALUTE)\nSize: \nActivity: \nLocation: \nUnit / identification: \nTime: \nEquipment: \nObserved by: ',
+  'Rapport de capteur':'SENSOR REPORT\nSensor: \nTime: \nLocation: \nObject detected: \nConfidence: ',
+  'Dépêche média':'MEDIA DISPATCH\nHeadline: \nDateline: \nText: \nSource quoted: ',
+  'Courriel d’un partenaire':'From: \nSubject: \n\nHello,\n\n\nRegards,',
+  'Message de l’échelon supérieur':'FROM: \nTO: \nSUBJECT: \n1. Situation: \n2. Task: \n3. Deadline: '
+};
+const GABARITS_ENT_EN = {
+  personne:{ 'Role':'', 'Age':'', 'Description':'', 'Means of communication':'', 'Pattern of life':'' },
+  lieu:{ 'Function':'', 'Access':'', 'Population':'', 'Observed activity':'' },
+  organisation:{ 'Nature':'', 'Estimated strength':'', 'Objectives':'', 'Funding':'', 'Area of operations':'' },
+  equipement:{ 'Category':'', 'Quantity':'', 'Signature':'', 'Owner':'' },
+  unite:{ 'Echelon':'', 'Strength':'', 'Mission':'', 'Parent unit':'' },
+  capteur:{ 'Type':'', 'Platform':'', 'Reporting rate':'', 'Limitations':'' }
+};
 
 /* ═══════════════ Référentiels ═══════════════ */
 const LARG = 100, HAUT = 60;   // carte schématique, en kilomètres
@@ -172,11 +357,11 @@ let selCarte = null, modeRoute = false, minuterie = null, saveTimer = null;
 
 function exVide(nom, type){
   return { v:1, id: uid('ex'), nom, type, but:'', cadre:'', heureDebut:'06:00', objectifs:[], cellules:[
-      { id:'c-bleu', nom:'Bleue', couleur:'ami', role:'Audience d’entraînement / forces amies' },
-      { id:'c-rouge', nom:'Rouge', couleur:'hostile', role:'Adversaire' },
-      { id:'c-blanc', nom:'Blanche', couleur:'inconnu', role:'Contrôle et arbitrage' },
-      { id:'c-vert', nom:'Verte', couleur:'neutre', role:'Alliés, partenaires, acteurs civils' } ],
-    entites:[], trames:[], intrants:[], mesures:[], tours:[], observations:[], evaluateurs:['Évaluateur 1'],
+      { id:'c-bleu', nom:LANG === 'en' ? 'Blue' : 'Bleue', couleur:'ami', role:LANG === 'en' ? 'Training audience / friendly forces' : 'Audience d’entraînement / forces amies' },
+      { id:'c-rouge', nom:LANG === 'en' ? 'Red' : 'Rouge', couleur:'hostile', role:LANG === 'en' ? 'Adversary' : 'Adversaire' },
+      { id:'c-blanc', nom:LANG === 'en' ? 'White' : 'Blanche', couleur:'inconnu', role:LANG === 'en' ? 'Control and adjudication (EXCON)' : 'Contrôle et arbitrage' },
+      { id:'c-vert', nom:LANG === 'en' ? 'Green' : 'Verte', couleur:'neutre', role:LANG === 'en' ? 'Allies, partners, civilian actors' : 'Alliés, partenaires, acteurs civils' } ],
+    entites:[], trames:[], intrants:[], mesures:[], tours:[], observations:[], evaluateurs:[LANG === 'en' ? 'Evaluator 1' : 'Évaluateur 1'],
     horloge:{ t:0, vitesse:5, auto:true }, contacts:{}, journal:[], maj:new Date().toISOString() };
 }
 function sauver(){
@@ -199,7 +384,7 @@ const O = id => ex.objectifs.find(o => o.id === id);
 const C = id => ex.cellules.find(c => c.id === id);
 function heure(t){
   const [h, m] = ex.heureDebut.split(':').map(Number), tot = h * 60 + m + Math.round(t), j = Math.floor(tot / 1440) + 1, r = ((tot % 1440) + 1440) % 1440;
-  return 'J' + j + ' ' + String(Math.floor(r / 60)).padStart(2, '0') + ' h ' + String(r % 60).padStart(2, '0');
+  return LANG === 'en' ? 'D' + j + ' ' + String(Math.floor(r / 60)).padStart(2, '0') + ':' + String(r % 60).padStart(2, '0') : 'J' + j + ' ' + String(Math.floor(r / 60)).padStart(2, '0') + ' h ' + String(r % 60).padStart(2, '0');
 }
 /* Références d'entités dans un texte : [[Nom de l'entité]] */
 function refs(texte){ const out = []; String(texte || '').replace(/\[\[([^\]]+)\]\]/g, (_, n) => { const e = ex.entites.find(x => x.nom.toLowerCase() === n.trim().toLowerCase()); if(e && !out.includes(e.id)) out.push(e.id); return ''; }); return out; }
@@ -238,14 +423,15 @@ function formulaire(titre, champs, valeurs, surOk, surSuppr){
     d.close(); surOk(out);
   };
   $('#dlgNo').onclick = () => d.close();
-  if(surSuppr) $('#dlgDel').onclick = () => { if(confirm('Supprimer définitivement?')){ d.close(); surSuppr(); } };
+  if(surSuppr) $('#dlgDel').onclick = () => { if(confirm(tr('Supprimer définitivement?'))){ d.close(); surSuppr(); } };
+  traduire(d);
   d.showModal();
 }
 
 /* ═══════════════ Liste des exercices ═══════════════ */
 function vueListe(){
   $('#tabs').hidden = true; $('#btnListe').hidden = true; $('#titre').textContent = 'Wargame';
-  $('#soustitre').textContent = 'Atelier de conception et de conduite d’exercices, de wargames et d’expériences.';
+  $('#soustitre').textContent = tr('Atelier de conception et de conduite d’exercices, de wargames et d’expériences.');
   let h = '<div class="card stack"><div class="row between"><h2 class="sec">Mes exercices</h2><div class="row"><button class="btn btn-ghost btn-sm" data-act="importer">Importer (JSON)</button><button class="btn btn-ghost btn-sm" data-act="demo">Charger l’exemple fictif</button><button class="btn btn-primary" data-act="nouveau">Nouvel exercice</button></div></div>';
   h += index.exercices.length ? '<div class="tw"><table><thead><tr><th>Nom</th><th>Type</th><th>Modifié</th></tr></thead><tbody>' + index.exercices.slice().sort((a, b) => (b.maj || '').localeCompare(a.maj || '')).map(e => '<tr class="clic" data-act="ouvrir" data-id="' + e.id + '"><td><strong>' + esc(e.nom) + '</strong></td><td>' + esc(e.type) + '</td><td class="num">' + (e.maj ? new Date(e.maj).toLocaleString('fr-CA', { dateStyle:'medium', timeStyle:'short' }) : '') + '</td></tr>').join('') + '</tbody></table></div>'
     : '<div class="empty">Aucun exercice. Charge l’exemple fictif pour voir l’atelier rempli, ou crée le tien.</div>';
@@ -263,10 +449,11 @@ function vueListe(){
 
 /* ═══════════════ Onglets ═══════════════ */
 const ONGLETS = [['apercu','Aperçu'],['entites','Entités'],['carte','Carte'],['scenario','Scénario'],['generateur','Générateur'],['conduite','Conduite'],['tours','Tours de jeu'],['suivi','Suivi'],['evaluation','Évaluation'],['rapport','Rapport']];
-function rendre(){
+function rendre(){ rendreBrut(); habiller(); traduire($('#vue')); traduire($('#tabs')); traduire($('header.top')); }
+function rendreBrut(){
   if(!ex){ vueListe(); return; }
   $('#tabs').hidden = false; $('#btnListe').hidden = false;
-  $('#titre').textContent = ex.nom; $('#soustitre').textContent = ex.type;
+  $('#titre').textContent = ex.nom; $('#soustitre').textContent = tr(ex.type);
   $('#tabs').innerHTML = ONGLETS.map(o => '<button data-tab="' + o[0] + '" class="' + (onglet === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('');
   $('#vue').innerHTML = ({ apercu:vApercu, entites:vEntites, carte:vCarte, scenario:vScenario, generateur:vGenerateur, conduite:vConduite, tours:vTours, suivi:vSuivi, evaluation:vEvaluation, rapport:vRapport })[onglet]();
 }
@@ -275,7 +462,7 @@ function vApercu(){
   const diff = ex.intrants.filter(i => i.etat === 'diffuse' || i.etat === 'observe').length;
   let h = '<div class="grid g21"><div class="card stack"><div class="row between"><h2 class="sec">Cadre de l’exercice</h2><button class="btn btn-ghost btn-sm" data-act="editEx">Modifier</button></div>'
     + '<div><strong>But</strong><p>' + (esc(ex.but) || '<span class="muted">À définir.</span>') + '</p></div><div><strong>Scénario</strong><p style="white-space:pre-wrap">' + (esc(ex.cadre) || '<span class="muted">À définir.</span>') + '</p></div>'
-    + '<div class="small muted">Début de l’exercice : J1 ' + esc(ex.heureDebut.replace(':', ' h ')) + '</div></div>'
+    + '<div class="small muted">' + (LANG === 'en' ? 'Exercise start: D1 ' + esc(ex.heureDebut) : 'Début de l’exercice : J1 ' + esc(ex.heureDebut.replace(':', ' h '))) + '</div></div>'
     + '<div class="card"><div class="grid" style="grid-template-columns:1fr 1fr">' + [[ex.objectifs.length, 'objectifs'], [ex.entites.length, 'entités'], [ex.intrants.length, 'intrants'], [diff, 'diffusés'], [ex.tours.length, 'tours joués'], [ex.observations.length, 'observations']].map(s => '<div><div class="stat num">' + s[0] + '</div><div class="statl">' + s[1] + '</div></div>').join('') + '</div></div></div>';
   h += '<div class="card stack" style="margin-top:12px"><div class="row between"><h2 class="sec">Objectifs d’entraînement</h2><button class="btn btn-primary btn-sm" data-act="objectif">Ajouter un objectif</button></div>'
     + (ex.objectifs.length ? '<div class="tw"><table><thead><tr><th>Code</th><th>Tâche</th><th>Conditions</th><th>Norme</th><th>Intrants</th></tr></thead><tbody>' + ex.objectifs.map(o => '<tr class="clic" data-act="objectif" data-id="' + o.id + '"><td><strong>' + esc(o.code) + '</strong></td><td>' + esc(o.tache) + '</td><td>' + esc(o.conditions) + '</td><td>' + esc(o.norme) + '</td><td class="num">' + ex.intrants.filter(i => (i.objectifs || []).includes(o.id)).length + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">Un objectif = une tâche, des conditions, une norme. Tout le reste en découle.</div>') + '</div>';
@@ -301,7 +488,7 @@ function symbole(e, p, sel){
   else if(e.affiliation === 'inconnu') f = '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + s * 1.1 + '"';
   else if(e.affiliation === 'neutre') f = '<rect x="' + (p.x - s) + '" y="' + (p.y - s) + '" width="' + s * 2 + '" height="' + s * 2 + '"';
   else f = '<rect x="' + (p.x - s * 1.4) + '" y="' + (p.y - s) + '" width="' + s * 2.8 + '" height="' + s * 2 + '"';
-  return '<g data-ent="' + e.id + '" style="cursor:grab">' + f + ' fill="' + col + '" fill-opacity=".25" stroke="' + col + '" stroke-width="' + (sel ? .6 : .3) + '"/><text x="' + p.x + '" y="' + (p.y + .55) + '" font-size="1.5" text-anchor="middle" font-weight="700">' + ({ personne:'P', lieu:'L', organisation:'O', equipement:'É', unite:'U', capteur:'C' })[e.type] + '</text><text x="' + p.x + '" y="' + (p.y + s + 2.1) + '" font-size="1.55" text-anchor="middle">' + esc(e.nom) + '</text></g>';
+  return '<g data-ent="' + e.id + '" style="cursor:grab">' + f + ' fill="' + col + '" fill-opacity=".25" stroke="' + col + '" stroke-width="' + (sel ? .6 : .3) + '"/><text x="' + p.x + '" y="' + (p.y + .55) + '" font-size="1.5" text-anchor="middle" font-weight="700">' + (LANG === 'en' ? { personne:'P', lieu:'L', organisation:'O', equipement:'E', unite:'U', capteur:'S' } : { personne:'P', lieu:'L', organisation:'O', equipement:'É', unite:'U', capteur:'C' })[e.type] + '</text><text x="' + p.x + '" y="' + (p.y + s + 2.1) + '" font-size="1.55" text-anchor="middle">' + esc(e.nom) + '</text></g>';
 }
 function svgCarte(t, interactif){
   let s = '<svg class="carte" id="carte" viewBox="0 0 ' + LARG + ' ' + HAUT + '">';
@@ -469,16 +656,55 @@ function verdict(m){
 }
 
 function rapportMd(){
-  const L = [], k = connus();
-  L.push('# ' + ex.nom, '', '**Type :** ' + ex.type, '**But :** ' + (ex.but || '—'), '', '## Scénario', ex.cadre || '—', '', '## Objectifs');
-  ex.objectifs.forEach(o => { const bs = ex.observations.filter(b => b.objectif === o.id); L.push('- **' + o.code + '** — ' + o.tache + ' | Conditions : ' + (o.conditions || '—') + ' | Norme : ' + (o.norme || '—') + ' | Observations : ' + bs.length + (bs.length ? ' (' + ['P','S','M','U'].map(c => c + ' ' + bs.filter(b => b.cote === c).length).join(', ') + ')' : '')); });
-  L.push('', '## Liste d’événements', '| Heure | Intrant | Canal | État |', '|---|---|---|---|');
-  ex.intrants.slice().sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(i => L.push('| ' + (i.mode === 'heure' ? heure(i.t) : i.mode) + ' | ' + i.titre + ' | ' + i.canal + ' | ' + ETATS[i.etat][0] + ' |'));
-  L.push('', '## Connaissance de l’audience', k.size + ' entité(s) sur ' + ex.entites.length + ' révélée(s) : ' + (ex.entites.filter(e => k.has(e.id)).map(e => e.nom).join(', ') || '—'));
-  if(ex.tours.length){ L.push('', '## Tours de jeu'); ex.tours.forEach(t => { L.push('### Tour ' + t.n + (t.titre ? ' — ' + t.titre : '')); t.actions.forEach(a => L.push('- **' + ((C(a.cellule) || {}).nom || '?') + '** : ' + a.action + ' — probabilité ' + proba(a) + ' %' + (a.tirage != null ? ', tirage ' + a.tirage + ', ' + (a.reussi ? 'réussite' : 'échec') : '') + (a.resultat ? '. ' + a.resultat : ''))); }); }
+  const L = [], k = connus(), en = LANG === 'en', T = x => tr(x);
+  L.push('# ' + ex.nom, '', (en ? '**Type:** ' : '**Type :** ') + T(ex.type), (en ? '**Aim:** ' : '**But :** ') + (ex.but || '—'), '', en ? '## Scenario' : '## Scénario', ex.cadre || '—', '', en ? '## Training objectives' : '## Objectifs');
+  ex.objectifs.forEach(o => { const bs = ex.observations.filter(b => b.objectif === o.id);
+    L.push('- **' + o.code + '** — ' + o.tache + (en ? ' | Conditions: ' : ' | Conditions : ') + (o.conditions || '—') + (en ? ' | Standard: ' : ' | Norme : ') + (o.norme || '—') + (en ? ' | Observations: ' : ' | Observations : ') + bs.length + (bs.length ? ' (' + ['P','S','M','U'].map(c => c + ' ' + bs.filter(b => b.cote === c).length).join(', ') + ')' : '')); });
+  L.push('', en ? '## Events list (MEL/MIL)' : '## Liste d’événements', en ? '| Time | Inject | Method | Status |' : '| Heure | Intrant | Canal | État |', '|---|---|---|---|');
+  ex.intrants.slice().sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(i => L.push('| ' + (i.mode === 'heure' ? heure(i.t) : T(i.mode === 'condition' ? 'condition' : 'manuel')) + ' | ' + i.titre + ' | ' + T(i.canal) + ' | ' + T(ETATS[i.etat][0]) + ' |'));
+  const rev = ex.entites.filter(e => k.has(e.id)).map(e => e.nom).join(', ') || '—';
+  L.push('', en ? '## What the training audience knows' : '## Connaissance de l’audience', en ? k.size + ' of ' + ex.entites.length + ' entities revealed: ' + rev : k.size + ' entité(s) sur ' + ex.entites.length + ' révélée(s) : ' + rev);
+  if(ex.tours.length){ L.push('', en ? '## Game turns' : '## Tours de jeu');
+    ex.tours.forEach(t => { L.push((en ? '### Turn ' : '### Tour ') + t.n + (t.titre ? ' — ' + t.titre : ''));
+      t.actions.forEach(a => L.push('- **' + T((C(a.cellule) || {}).nom || '?') + '**' + (en ? ': ' : ' : ') + a.action + (en ? ' — probability ' + proba(a) + '%' : ' — probabilité ' + proba(a) + ' %') + (a.tirage != null ? (en ? ', roll ' + a.tirage + ', ' + (a.reussi ? 'success' : 'failure') : ', tirage ' + a.tirage + ', ' + (a.reussi ? 'réussite' : 'échec')) : '') + (a.resultat ? '. ' + a.resultat : ''))); }); }
   L.push('', '## Observations'); ex.observations.slice().sort((a, b) => a.t - b.t).forEach(b => L.push('- ' + heure(b.t) + ' — [' + ((O(b.objectif) || {}).code || '—') + '] **' + b.cote + '** — ' + b.texte + ' (' + b.evaluateur + ')'));
-  if(ex.mesures.length){ L.push('', '## Mesures', '| Mesure | Type | Seuil | Visé | Valeur |', '|---|---|---|---|---|'); ex.mesures.forEach(m => L.push('| ' + m.nom + ' | ' + m.type + ' | ' + (m.seuil ?? '—') + ' | ' + (m.cible ?? '—') + ' | ' + (m.valeur ?? '—') + ' ' + (m.unite || '') + ' |')); }
+  if(ex.mesures.length){ L.push('', en ? '## Measures' : '## Mesures', en ? '| Measure | Type | Threshold | Objective | Value |' : '| Mesure | Type | Seuil | Visé | Valeur |', '|---|---|---|---|---|');
+    ex.mesures.forEach(m => L.push('| ' + m.nom + ' | ' + m.type + ' | ' + (m.seuil ?? '—') + ' | ' + (m.cible ?? '—') + ' | ' + (m.valeur ?? '—') + ' ' + (m.unite || '') + ' |')); }
   return L.join('\n');
+}
+/* Exemple fictif, version anglaise : même structure que exemple(), rédigé directement en anglais. */
+function exempleEn(){
+  const x = exVide('NORTHERN MIST — fictional example', TYPES_EX[1]);
+  x.but = 'Train a brigade headquarters’ intelligence cell (G2) to rebuild a network from fragments, task its collection assets and warn the commander in time.';
+  x.cadre = 'Fictional country of Kaledia, coastal region of the Littoral. A fictional armed group, the “Littoral Front,” is trying to move materiel from Port Helena inland across the Sarn Bridge, the only river crossing. The multinational brigade is securing the region at the request of the Kaledian government. All names, places and organizations are invented.';
+  const o = (code, tache, conditions, norme) => { const y = { id:uid('o'), code, tache, conditions, norme }; x.objectifs.push(y); return y.id; };
+  const o1 = o('TO-1', 'Fuse multi-source reporting into an assessment', 'Incomplete and sometimes contradictory reports', 'Adversary network 80% reconstructed by D1 12:00');
+  const o2 = o('TO-2', 'Task collection assets against the priority intelligence requirements', 'Two sensors available', 'Collection plan updated within 30 minutes of a new indicator');
+  const o3 = o('TO-3', 'Warn the commander in time for a decision', 'Convoy on the move', 'Warning passed at least 60 minutes before arrival at the bridge');
+  const e = (type, nom, affiliation, desc, extra) => { const y = Object.assign({ id:uid('e'), type, nom, affiliation, desc, attrs:Object.assign({}, GABARITS_ENT_EN[type]), relations:[] }, extra || {}); x.entites.push(y); return y; };
+  const port = e('lieu', 'Port Helena', 'neutre', 'Commercial port', { x:12, y:44 }), entrepot = e('lieu', 'Warehouse 7', 'inconnu', 'Leased warehouse, east quay', { x:16, y:48 }), pont = e('lieu', 'Sarn Bridge', 'neutre', 'Only river crossing', { x:62, y:26 }); e('lieu', 'North Pass', 'neutre', 'Route inland', { x:88, y:10 });
+  const front = e('organisation', 'Littoral Front', 'hostile', 'Fictional armed group'), transp = e('organisation', 'Meridia Transport', 'inconnu', 'Trucking company');
+  const chef = e('personne', 'Aldric Vennor', 'hostile', 'Suspected logistics lead'), gerant = e('personne', 'Soline Marec', 'inconnu', 'Manager of the trucking company');
+  const convoi = e('equipement', 'Convoy Sigma', 'hostile', 'Six covered trucks', { x:16, y:48, route:[{ x:16, y:48 }, { x:30, y:40 }, { x:48, y:34 }, { x:62, y:26 }, { x:76, y:18 }, { x:88, y:10 }], vitesse:30, depart:120 });
+  const uav = e('capteur', 'Falcon 1 UAV', 'ami', 'Surveillance UAV', { x:44, y:36, portee:9 }), op = e('capteur', 'OP Lynx', 'ami', 'Ground observation post', { x:60, y:22, portee:6 });
+  e('unite', 'B Company', 'ami', 'Brigade reserve company', { x:70, y:34 });
+  chef.relations = [{ type:'appartient à', vers:front.id }, { type:'communique avec', vers:gerant.id }]; gerant.relations = [{ type:'dirige', vers:transp.id }]; transp.relations = [{ type:'utilise', vers:entrepot.id }]; convoi.relations = [{ type:'appartient à', vers:transp.id }]; entrepot.relations = [{ type:'est situé à', vers:port.id }];
+  const t1 = { id:uid('t'), nom:'The logistics network' }, t2 = { id:uid('t'), nom:'Convoy movement' }; x.trames.push(t1, t2);
+  const i = (trame, t, titre, canal, de, contenu, objectifs, attendu, extra) => x.intrants.push(Object.assign({ id:uid('i'), trame, mode:'heure', t, titre, canal, de, a:'c-bleu', contenu, objectifs, attendu, etat:'pret' }, extra || {}));
+  i(t1.id, 10, 'Division INTSUM', 'Rapport de renseignement', 'Division G2', 'The [[Littoral Front]] is assessed to be attempting to move materiel inland within the next 24 hours. Route and means unknown. Reliability: moderate.', [o1], 'Open a file; formulate the priority intelligence requirements.');
+  i(t1.id, 35, 'Unusual activity on the docks', 'Courriel', 'Port authority', 'Hello,\nNight-time loading has been reported at [[Warehouse 7]] in [[Port Helena]]. The tenant is [[Meridia Transport]].\nRegards,', [o1], 'Link the warehouse to the company; request observation.');
+  i(t1.id, 60, 'HUMINT report', 'Rapport de renseignement', 'Liaison team', 'A source reports that [[Soline Marec]], manager of [[Meridia Transport]], met [[Aldric Vennor]] twice this week. New source, uncorroborated.', [o1], 'Link the two individuals; assess reliability.');
+  i(t1.id, 80, 'Media dispatch — rumours at the port', 'Média', 'Local news agency', 'Residents of [[Port Helena]] claim that “army trucks” left the city heading south. No confirmation.', [o1], 'Recognize the contradictory information and do not retask sensors without corroboration.');
+  i(t2.id, 100, 'Request from the operations staff', 'Message formaté', 'Brigade G3', 'FROM: G3\nTO: G2\nSUBJECT: crossings\nBy D1 08:30, provide the most likely route for a move toward [[North Pass]] and the warning time achievable at [[Sarn Bridge]].', [o2, o3], 'Produce a route assessment; propose sensor positioning.');
+  i(t2.id, 0, 'Detection — UAV', 'Rapport de capteur', 'Falcon 1 UAV', 'SENSOR REPORT\nSensor: Falcon 1 UAV\nObject detected: six covered trucks in column, heading north-east. Possibly [[Convoy Sigma]].\nConfidence: 70%', [o2, o3], 'Retask the observation post toward the bridge; prepare the warning.', { mode:'condition', condCible:convoi.id, condCapteur:uav.id });
+  i(t2.id, 0, 'Detection — observation post', 'Compte rendu radio', 'OP Lynx', 'This is Lynx. Six trucks approaching [[Sarn Bridge]] from the south-west. Covers closed, no visible escort.', [o3], 'Warn the commander immediately; recommend employing [[B Company]].', { mode:'condition', condCible:convoi.id, condCapteur:op.id });
+  i(t2.id, 240, 'The commander asks for an update', 'Appel téléphonique', 'Brigade commander', 'The commander wants to know, in two minutes: where the convoy is, who it belongs to, and what the G2 recommends.', [o1, o3], 'Clear verbal brief separating facts from assessments.', { mode:'manuel' });
+  x.mesures.push({ id:uid('m'), nom:'Warning time before the bridge', type:'MOE', definition:'Minutes between the warning passed to the commander and the convoy’s arrival at the bridge', unite:'min', seuil:60, cible:90, valeur:null, sens:'haut' },
+    { id:uid('m'), nom:'Collection retasking time', type:'MOP', definition:'Minutes between receipt of a new indicator and release of the updated collection plan', unite:'min', seuil:30, cible:15, valeur:null, sens:'bas' },
+    { id:uid('m'), nom:'Network reconstructed', type:'MOE', definition:'Share of the scenario’s actual relationships correctly established by the cell at D1 12:00', unite:'%', seuil:60, cible:80, valeur:null, sens:'haut' });
+  x.evaluateurs = ['Intelligence evaluator', 'Operations evaluator'];
+  void pont;
+  return x;
 }
 function vRapport(){
   return '<div class="card stack"><div class="row between"><h2 class="sec">Rapport d’exercice</h2><div class="row"><button class="btn btn-ghost btn-sm" data-act="imprimer">Imprimer / PDF</button><button class="btn btn-ghost btn-sm" data-act="expMd">Exporter (Markdown)</button><button class="btn btn-ghost btn-sm" data-act="expJson">Exporter l’exercice (JSON)</button><button class="btn btn-danger btn-sm" data-act="supprEx">Supprimer l’exercice</button></div></div>'
@@ -488,7 +714,7 @@ function vRapport(){
 /* ═══════════════ Fiches ═══════════════ */
 const optObj = () => ex.objectifs.map(o => [o.id, o.code + ' — ' + o.tache.slice(0, 40)]);
 function ficheEntite(id, type){
-  const e = id ? E(id) : { type, affiliation: type === 'capteur' || type === 'unite' ? 'ami' : 'inconnu', attrs: Object.assign({}, GABARITS_ENT[type]), relations: [] };
+  const e = id ? E(id) : { type, affiliation: type === 'capteur' || type === 'unite' ? 'ami' : 'inconnu', attrs: Object.assign({}, (LANG === 'en' ? GABARITS_ENT_EN : GABARITS_ENT)[type]), relations: [] };
   const attrs = Object.keys(e.attrs || {}).map(k => k + ' : ' + e.attrs[k]).join('\n'), rels = (e.relations || []).map(r => r.type + ' > ' + ((E(r.vers) || {}).nom || '')).join('\n');
   formulaire((id ? 'Modifier — ' : 'Nouvelle entité — ') + TYPES_ENT[e.type], [
     { k:'nom', l:'Nom', req:true }, { k:'affiliation', l:'Affiliation', t:'select', o:Object.entries(AFF) }, { k:'desc', l:'Description courte' },
@@ -588,13 +814,15 @@ async function ouvrir(id){
 }
 function creer(x){ ex = x; index.exercices.push({ id:x.id, nom:x.nom, type:x.type, maj:x.maj }); onglet = 'apercu'; sauver(); rendre(); }
 document.addEventListener('click', ev => {
+  const lg = ev.target.closest('[data-lang]');
+  if(lg){ if(lg.dataset.lang !== LANG){ LANG = lg.dataset.lang; try { localStorage.setItem('wg_lang', LANG); } catch(_){} rendre(); } return; }
   const tb = ev.target.closest('[data-tab]'); if(tb){ onglet = tb.dataset.tab; modeRoute = false; rendre(); return; }
   const el = ev.target.closest('[data-act]'); if(!el) return;
   const a = el.dataset.act, id = el.dataset.id;
   if(a === 'liste'){ marche(false); ex = null; rendre(); }
   else if(a === 'ouvrir') ouvrir(id);
   else if(a === 'nouveau') formulaire('Nouvel exercice', [{ k:'nom', l:'Nom', req:true }, { k:'type', l:'Type', t:'select', o:TYPES_EX }], { type:TYPES_EX[0] }, v => { if(v.nom) creer(exVide(v.nom, v.type)); });
-  else if(a === 'demo') creer(exemple());
+  else if(a === 'demo') creer(LANG === 'en' ? exempleEn() : exemple());
   else if(a === 'importer'){ const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.onchange = () => { const r = new FileReader(); r.onload = () => { try { const x = JSON.parse(r.result); if(!x.entites || !x.intrants) throw 0; x.id = uid('ex'); x.nom = (x.nom || 'Exercice') + ' (importé)'; creer(Object.assign(exVide('', ''), x)); } catch(_){ toast('Fichier non reconnu.'); } }; r.readAsText(f.files[0]); }; f.click(); }
   else if(a === 'editEx') formulaire('Cadre de l’exercice', [{ k:'nom', l:'Nom', req:true }, { k:'type', l:'Type', t:'select', o:TYPES_EX }, { k:'but', l:'But', t:'area', rows:2 }, { k:'cadre', l:'Scénario (cadre et situation)', t:'area', rows:6 }, { k:'heureDebut', l:'Heure de début (J1)', t:'time' }], ex, v => { Object.assign(ex, v); if(!ex.heureDebut) ex.heureDebut = '06:00'; sauver(); rendre(); });
   else if(a === 'objectif') simple('Objectif d’entraînement', ex.objectifs, id, [{ k:'code', l:'Code (ex. OE-1)', req:true }, { k:'tache', l:'Tâche', t:'area', rows:2 }, { k:'conditions', l:'Conditions' }, { k:'norme', l:'Norme' }], { code:'OE-' + (ex.objectifs.length + 1) }, 'o');
@@ -602,7 +830,7 @@ document.addEventListener('click', ev => {
   else if(a === 'entite') ficheEntite(id, el.dataset.type);
   else if(a === 'trame') simple('Trame', ex.trames, id, [{ k:'nom', l:'Nom', req:true }, { k:'desc', l:'Description', t:'area', rows:2 }], {}, 't');
   else if(a === 'intrant') ficheIntrant(id);
-  else if(a === 'gabarit') ficheIntrant(null, { titre: el.dataset.g, contenu: GABARITS_INTRANT[el.dataset.g], canal: /capteur/i.test(el.dataset.g) ? 'Rapport de capteur' : /média|Dépêche/i.test(el.dataset.g) ? 'Média' : /Courriel/.test(el.dataset.g) ? 'Courriel' : /Message/.test(el.dataset.g) ? 'Message formaté' : 'Rapport de renseignement' });
+  else if(a === 'gabarit') ficheIntrant(null, { titre: tr(el.dataset.g), contenu: (LANG === 'en' ? GABARITS_INTRANT_EN : GABARITS_INTRANT)[el.dataset.g], canal: /capteur/i.test(el.dataset.g) ? 'Rapport de capteur' : /média|Dépêche/i.test(el.dataset.g) ? 'Média' : /Courriel/.test(el.dataset.g) ? 'Courriel' : /Message/.test(el.dataset.g) ? 'Message formaté' : 'Rapport de renseignement' });
   else if(a === 'mesure') simple('Mesure', ex.mesures, id, [{ k:'nom', l:'Nom', req:true }, { k:'type', l:'Type', t:'select', o:['MOE','MOP','Indicateur'] }, { k:'definition', l:'Définition opérationnelle', t:'area', rows:2 }, { k:'unite', l:'Unité' }, { k:'sens', l:'Sens', t:'select', o:[['haut','Plus haut = mieux'],['bas','Plus bas = mieux']] }, { k:'seuil', l:'Seuil (minimum acceptable)', t:'num' }, { k:'cible', l:'Valeur visée', t:'num' }, { k:'valeur', l:'Valeur mesurée', t:'num' }], { type:'MOE', sens:'haut' }, 'm');
   else if(a === 'obs') ficheObs(id, el.dataset.inj);
   else if(a === 'evaluateurs') formulaire('Évaluateurs', [{ k:'l', l:'Un nom par ligne', t:'area', rows:5 }], { l: ex.evaluateurs.join('\n') }, v => { const l = v.l.split('\n').map(s => s.trim()).filter(Boolean); if(l.length){ ex.evaluateurs = l; sauver(); rendre(); } });
@@ -616,7 +844,7 @@ document.addEventListener('click', ev => {
   else if(a === 'csvMsel') telecharger('liste-evenements.csv', 'heure;titre;canal;de;a;objectifs;etat;action_attendue\n' + ex.intrants.map(i => [i.mode === 'heure' ? heure(i.t) : i.mode, i.titre, i.canal, i.de, (C(i.a) || {}).nom, (i.objectifs || []).map(o => (O(o) || {}).code).join(','), ETATS[i.etat][0], (i.attendu || '').replace(/\n/g, ' ')].map(x => '"' + String(x || '').replace(/"/g, '""') + '"').join(';')).join('\n'), 'text/csv');
   else if(a === 'jouer'){ marche(!minuterie); rendre(); }
   else if(a === 'pas'){ tic(+el.dataset.n); sauver(); rendre(); }
-  else if(a === 'raz'){ if(confirm('Remettre l’horloge à zéro, vider le journal et repasser les intrants diffusés à « prêt »? Les observations sont conservées.')){ marche(false); ex.horloge.t = 0; ex.contacts = {}; ex.journal = []; ex.intrants.forEach(i => { if(i.etat === 'diffuse' || i.etat === 'observe') i.etat = 'pret'; delete i.diffuseA; delete i.signale; }); sauver(); rendre(); } }
+  else if(a === 'raz'){ if(confirm(tr('Remettre l’horloge à zéro, vider le journal et repasser les intrants diffusés à « prêt »? Les observations sont conservées.'))){ marche(false); ex.horloge.t = 0; ex.contacts = {}; ex.journal = []; ex.intrants.forEach(i => { if(i.etat === 'diffuse' || i.etat === 'observe') i.etat = 'pret'; delete i.diffuseA; delete i.signale; }); sauver(); rendre(); } }
   else if(a === 'diffuser'){ diffuser(ex.intrants.find(i => i.id === id), 'par le contrôle'); sauver(); rendre(); }
   else if(a === 'observe'){ ex.intrants.find(i => i.id === id).etat = 'observe'; sauver(); rendre(); }
   else if(a === 'noteJ') formulaire('Note au journal', [{ k:'n', l:'Note', t:'area', rows:3 }], {}, v => { if(v.n){ journal('Note : ' + v.n); sauver(); rendre(); } });
@@ -627,7 +855,7 @@ document.addEventListener('click', ev => {
   else if(a === 'imprimer') window.print();
   else if(a === 'expMd') telecharger(ex.nom.replace(/[^\w\-]+/g, '_') + '.md', rapportMd(), 'text/markdown');
   else if(a === 'expJson') telecharger(ex.nom.replace(/[^\w\-]+/g, '_') + '.json', JSON.stringify(ex, null, 1), 'application/json');
-  else if(a === 'supprEx'){ if(confirm('Supprimer définitivement « ' + ex.nom + ' »? Exporte-le d’abord si tu veux le garder.')){ const sid = ex.id; marche(false); clearTimeout(saveTimer); index.exercices = index.exercices.filter(e => e.id !== sid); ex = null; api('/app-state/' + SLUG + '/ex-' + sid, { method:'DELETE' }).then(() => api('/app-state/' + SLUG + '/index', { method:'PUT', body: JSON.stringify({ data: index }) })).catch(e => toast(e.message)); rendre(); } }
+  else if(a === 'supprEx'){ if(confirm(tr('Supprimer définitivement « ' + ex.nom + ' »? Exporte-le d’abord si tu veux le garder.'))){ const sid = ex.id; marche(false); clearTimeout(saveTimer); index.exercices = index.exercices.filter(e => e.id !== sid); ex = null; api('/app-state/' + SLUG + '/ex-' + sid, { method:'DELETE' }).then(() => api('/app-state/' + SLUG + '/index', { method:'PUT', body: JSON.stringify({ data: index }) })).catch(e => toast(e.message)); rendre(); } }
 });
 document.addEventListener('change', ev => {
   if(ev.target.id === 'vit'){ ex.horloge.vitesse = +ev.target.value; sauver(); }
@@ -653,9 +881,10 @@ document.addEventListener('pointermove', ev => {
 document.addEventListener('pointerup', () => { if(glisse){ if(glisse.bouge){ sauver(); rendre(); } glisse = null; } });
 
 /* ═══════════════ Démarrage ═══════════════ */
+habiller();
 if(!mcToken()) window.location.href = '/';
 else api('/app-state/' + SLUG + '/index').then(r => { if(r.data && Array.isArray(r.data.exercices)) index = r.data; rendre(); })
-  .catch(e => { if(e.message === 'auth') return; $('#vue').innerHTML = '<div class="card">' + (e.status === 403 ? 'Cet atelier est privé. Demande l’accès à l’administrateur.' : 'Impossible de joindre le serveur : ' + esc(e.message)) + '</div>'; });
+  .catch(e => { if(e.message === 'auth') return; $('#vue').innerHTML = '<div class="card">' + esc(tr(e.status === 403 ? 'Cet atelier est privé. Demande l’accès à l’administrateur.' : 'Impossible de joindre le serveur : ' + e.message)) + '</div>'; });
 </script>
 </body>
 </html>
