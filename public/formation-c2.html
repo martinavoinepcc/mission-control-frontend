@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Formation C2 — Mission Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F1F3F4; --surface:#FFFFFF; --surface-2:#F7F9FA; --ink:#17242C; --muted:#56646D; --faint:#87939A;
+    --line:#DCE2E5; --accent:#1F6F8B; --accent-ink:#17556B; --accent-soft:#E1EEF3;
+    --ok:#2F7A5B; --ok-soft:#E3F1EA; --warn:#A87515; --warn-soft:#FBF0D9; --bad:#A63D32; --bad-soft:#F7E4E1;
+    --radius:12px; --shadow:0 1px 2px rgba(23,36,44,.06),0 4px 14px rgba(23,36,44,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12181C; --surface:#1A2227; --surface-2:#1F282E; --ink:#E6EAEC; --muted:#A2ADB3; --faint:#7B878E;
+      --line:#2C373E; --accent:#5FB3D1; --accent-ink:#8CCDE5; --accent-soft:#1C3340;
+      --ok:#6CC49C; --ok-soft:#1F3229; --warn:#E0B157; --warn-soft:#352C1A; --bad:#E58377; --bad-soft:#3A2321; --shadow:none;
+    }
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  [hidden]{display:none !important;}
+  html{font-size:16px; overflow-x:clip; scroll-behavior:smooth;}
+  body{background:var(--bg); color:var(--ink); font-family:'IBM Plex Sans',system-ui,sans-serif; line-height:1.55;
+       padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right);}
+  .wrap{max-width:980px; margin:0 auto; padding:16px 16px 90px;}
+  h1,h2,h3,.cond{font-family:'IBM Plex Sans Condensed','IBM Plex Sans',sans-serif; line-height:1.2;}
+  a{color:var(--accent-ink);}
+  .num{font-variant-numeric:tabular-nums;}
+  .backlink{display:inline-flex; align-items:center; gap:6px; font-size:.88rem; font-weight:600; color:var(--muted); text-decoration:none; min-height:40px;}
+  header.top{display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:10px;}
+  header.top h1{font-size:1.9rem; font-weight:700;}
+  header.top p{color:var(--muted); font-size:.92rem;}
+  .btn{border:1px solid transparent; cursor:pointer; font:inherit; font-weight:600; font-size:.92rem; border-radius:9px; padding:10px 16px; min-height:44px; background:var(--surface); color:var(--ink); text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:6px;}
+  .btn-primary{background:var(--accent); color:#fff;}
+  @media (prefers-color-scheme: dark){ .btn-primary{color:#0D1A20;} }
+  .btn-ghost{background:transparent; border-color:var(--line);}
+  .btn-sm{min-height:36px; padding:6px 12px; font-size:.85rem;}
+  .btn:disabled{opacity:.5; cursor:default;}
+  nav.tabs{position:sticky; top:0; z-index:5; background:var(--bg); display:flex; gap:4px; overflow-x:auto; padding:8px 0; margin-bottom:14px; border-bottom:1px solid var(--line); scrollbar-width:none;}
+  nav.tabs a{flex:0 0 auto; text-decoration:none; font-weight:600; color:var(--muted); padding:10px 14px; border-radius:8px; min-height:44px; display:flex; align-items:center;}
+  nav.tabs a.on{background:var(--surface); color:var(--ink); box-shadow:var(--shadow);}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px;}
+  .stack{display:flex; flex-direction:column; gap:12px;}
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+  .muted{color:var(--muted);} .small{font-size:.86rem;}
+  .pill{display:inline-flex; align-items:center; gap:4px; font-size:.76rem; font-weight:600; padding:2px 9px; border-radius:999px; background:var(--surface-2); color:var(--muted); border:1px solid var(--line); white-space:nowrap;}
+  .p-ok{background:var(--ok-soft); color:var(--ok); border-color:transparent;}
+  .p-warn{background:var(--warn-soft); color:var(--warn); border-color:transparent;}
+  .p-bad{background:var(--bad-soft); color:var(--bad); border-color:transparent;}
+  .p-acc{background:var(--accent-soft); color:var(--accent-ink); border-color:transparent;}
+  .bar{height:10px; background:var(--line); border-radius:999px; overflow:hidden;}
+  .bar > i{display:block; height:100%; background:var(--accent); border-radius:999px; transition:width .3s;}
+  .bar.ok > i{background:var(--ok);}
+
+  .mod{display:grid; grid-template-columns:54px 1fr auto; gap:12px; align-items:center; text-decoration:none; color:inherit;}
+  .mod:hover{border-color:var(--accent);}
+  .mod .n{width:54px; height:54px; border-radius:12px; background:var(--accent-soft); color:var(--accent-ink); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.25rem; font-family:'IBM Plex Sans Condensed',sans-serif;}
+  .mod.done .n{background:var(--ok-soft); color:var(--ok);}
+  .mod h3{font-size:1.12rem;}
+  .mod .req{color:var(--muted); font-size:.86rem;}
+  @media (max-width:560px){ .mod{grid-template-columns:44px 1fr;} .mod .n{width:44px; height:44px;} .mod .st{grid-column:1 / -1;} }
+
+  .lecon h2{font-size:1.35rem; margin:4px 0 10px;}
+  .lecon h4{font-size:1rem; margin:14px 0 4px;}
+  .lecon p{margin:8px 0;}
+  .lecon ul,.lecon ol{margin:8px 0 8px 22px;}
+  .lecon li{margin:4px 0;}
+  .lecon table{border-collapse:collapse; width:100%; margin:10px 0; font-size:.92rem;}
+  .lecon th,.lecon td{border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top;}
+  .lecon th{background:var(--surface-2); font-weight:600;}
+  .tw{overflow-x:auto;}
+  .note{background:var(--accent-soft); border-left:4px solid var(--accent); border-radius:8px; padding:10px 12px; margin:10px 0; font-size:.94rem;}
+  .note.warn{background:var(--warn-soft); border-color:var(--warn);}
+  .lu{display:flex; align-items:center; gap:10px; margin-top:14px; padding:10px 12px; border:1px dashed var(--line); border-radius:10px; cursor:pointer; font-weight:600; min-height:44px;}
+  .lu input{width:20px; height:20px; accent-color:var(--ok);}
+  .lu.on{border-style:solid; border-color:var(--ok); background:var(--ok-soft); color:var(--ok);}
+  .sommaire{display:flex; flex-wrap:wrap; gap:6px;}
+  .sommaire a{font-size:.84rem; text-decoration:none; padding:4px 10px; border-radius:999px; border:1px solid var(--line); color:var(--muted); background:var(--surface);}
+  .sommaire a.on{border-color:transparent; background:var(--ok-soft); color:var(--ok);}
+
+  .q{scroll-margin-top:70px;}
+  .q h3{font-size:1.02rem; font-family:'IBM Plex Sans',sans-serif; font-weight:600; line-height:1.45;}
+  .q .type{font-size:.78rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px;}
+  .opt{display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--line); border-radius:10px; margin-top:8px; cursor:pointer; min-height:44px; background:var(--surface);}
+  .opt input{margin-top:3px; width:18px; height:18px; flex:0 0 auto; accent-color:var(--accent);}
+  .opt:hover{border-color:var(--accent);}
+  .opt.juste{border-color:var(--ok); background:var(--ok-soft);}
+  .opt.faux{border-color:var(--bad); background:var(--bad-soft);}
+  .ordre{display:flex; gap:8px; align-items:center; padding:8px 10px; border:1px solid var(--line); border-radius:10px; margin-top:8px; background:var(--surface);}
+  .ordre .rang{width:26px; height:26px; border-radius:50%; background:var(--accent-soft); color:var(--accent-ink); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.85rem; flex:0 0 auto;}
+  .ordre span.tx{flex:1;}
+  .ordre button{width:38px; height:38px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:8px; cursor:pointer; font-size:1rem;}
+  input.nombre{font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:9px; width:180px; background:var(--surface); color:var(--ink); min-height:44px; margin-top:8px;}
+  .expl{margin-top:10px; padding:10px 12px; border-radius:9px; background:var(--surface-2); border:1px solid var(--line); font-size:.93rem;}
+  .verdict{font-weight:700;}
+  .verdict.ok{color:var(--ok);} .verdict.ko{color:var(--bad);}
+  .score{font-family:'IBM Plex Sans Condensed',sans-serif; font-size:2.6rem; font-weight:700; line-height:1;}
+  .sticky-foot{position:sticky; bottom:0; background:var(--bg); padding:10px 0; border-top:1px solid var(--line); display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;}
+  .toast{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:10px; font-size:.9rem; z-index:20; max-width:92vw;}
+  .sch{display:flex; flex-direction:column; align-items:stretch; gap:4px; margin:12px 0;}
+  .bx{border:1.5px solid var(--line); border-radius:10px; padding:9px 12px; background:var(--surface-2); display:flex; flex-direction:column; gap:2px; flex:1;}
+  .bx strong{font-family:'IBM Plex Sans Condensed',sans-serif; font-size:1.02rem;}
+  .bx span{font-size:.88rem; color:var(--muted);}
+  .bx.acc{border-color:var(--accent); background:var(--accent-soft);}
+  .fl{text-align:center; color:var(--accent); line-height:1; font-size:.9rem;}
+  .duo,.tri{display:grid; gap:8px; grid-template-columns:1fr; margin:4px 0;}
+  @media (min-width:640px){ .duo{grid-template-columns:1fr 1fr;} .tri{grid-template-columns:repeat(3,1fr);} }
+  .fil{font-size:.8rem; font-weight:600; color:var(--accent-ink); text-transform:uppercase; letter-spacing:.05em; margin-bottom:2px;}
+  dl.gloss{display:grid; grid-template-columns:minmax(90px,150px) 1fr; gap:6px 14px;}
+  dl.gloss dt{font-weight:700; font-family:'IBM Plex Sans Condensed',sans-serif;}
+  input.cherche{font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:9px; width:100%; background:var(--surface); color:var(--ink); min-height:44px;}
+  @media print{ nav.tabs,.backlink,.sticky-foot,.btn{display:none !important;} body{background:#fff;} .card{box-shadow:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="/dashboard?realm=family">← Mission Control</a>
+  <header class="top">
+    <div>
+      <h1>Formation C2</h1>
+      <p>Commandement et contrôle, simulation, wargaming — préparation au poste « Spécialiste Simulation, Opérations militaires et C2 ».</p>
+    </div>
+    <div class="small muted" id="sync" aria-live="polite"></div>
+  </header>
+  <nav class="tabs" id="tabs">
+    <a href="#/" data-v="accueil">Modules</a>
+    <a href="#/exigences" data-v="exigences">Exigences de l’offre</a>
+    <a href="#/examen" data-v="examen">Examen final</a>
+    <a href="#/glossaire" data-v="glossaire">Glossaire</a>
+    <a href="#/sources" data-v="sources">Sources et limites</a>
+  </nav>
+  <main id="vue"></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+'use strict';
+/* Registre des modules : chaque fichier formation-c2/mNN.js appelle FC2.mod({...}). */
+window.FC2 = { modules: [], mod(m){ this.modules.push(m); } };
+</script>
+<script src="/formation-c2/m01.js"></script>
+<script src="/formation-c2/m02.js"></script>
+<script src="/formation-c2/m03.js"></script>
+<script src="/formation-c2/m04.js"></script>
+<script src="/formation-c2/m05.js"></script>
+<script src="/formation-c2/m06.js"></script>
+<script src="/formation-c2/m07.js"></script>
+<script src="/formation-c2/m08.js"></script>
+<script src="/formation-c2/m09.js"></script>
+<script src="/formation-c2/m10.js"></script>
+<script src="/formation-c2/m11.js"></script>
+<script src="/formation-c2/m12.js"></script>
+<script src="/formation-c2/m13.js"></script>
+<script src="/formation-c2/m14.js"></script>
+<script>
+'use strict';
+/* ═══════════════ API Mission Control ═══════════════
+   La progression est enregistrée dans le backend (/app-state/formation-c2), privée à chaque
+   utilisateur qui a accès à l'app. ?api=http://localhost:PORT permet un test local. */
+const API_URL = new URLSearchParams(location.search).get('api') || 'https://api.my-mission-control.com';
+const SLUG = 'formation-c2';
+const SEUIL = 0.85;          // note de passage
+const NB_QUIZ = 14;          // questions tirées par module
+const NB_EXAMEN = 40;        // questions tirées pour l'examen final
+function mcToken(){ return localStorage.getItem('mc_token'); }
+async function api(path, opts){
+  const res = await fetch(API_URL + path, Object.assign({}, opts, {
+    headers: Object.assign({ 'Content-Type':'application/json', 'Authorization':'Bearer ' + (mcToken() || '') }, (opts && opts.headers) || {})
+  }));
+  if(res.status === 401){ window.location.href = '/'; throw new Error('auth'); }
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok){ const e = new Error(data.erreur || ('Erreur ' + res.status)); e.status = res.status; throw e; }
+  return data;
+}
+
+/* ═══════════════ État ═══════════════ */
+const MODS = window.FC2.modules.slice().sort((a, b) => a.id.localeCompare(b.id));
+let etat = { v: 1, modules: {}, examen: { tentatives: [] } };
+let quiz = null;             // questionnaire en cours (non persistant)
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const dateFr = iso => new Date(iso).toLocaleDateString('fr-CA', { year:'numeric', month:'long', day:'numeric' });
+function em(id){ return etat.modules[id] || (etat.modules[id] = { lu: {}, tentatives: [] }); }
+function toutLu(m){ const e = em(m.id); return m.sections.every((_, i) => e.lu[i]); }
+function meilleure(e){ return e.tentatives.reduce((mx, t) => Math.max(mx, t.bonnes / t.total), 0); }
+function reussi(e){ return e.tentatives.some(t => t.reussi); }
+function complet(m){ const e = em(m.id); return toutLu(m) && reussi(e); }
+function nbComplets(){ return MODS.filter(complet).length; }
+
+let syncTimer = null;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 3500); }
+function marque(msg){ $('#sync').textContent = msg; }
+function sauver(){
+  try { localStorage.setItem('fc2_etat', JSON.stringify(etat)); } catch(_){}
+  marque('Enregistrement…');
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => {
+    try { await api('/app-state/' + SLUG + '/progression', { method:'PUT', body: JSON.stringify({ data: etat }) }); marque('Progression enregistrée'); }
+    catch(e){ if(e.message !== 'auth') marque('Hors ligne : progression gardée sur cet appareil'); }
+  }, 600);
+}
+async function charger(){
+  let local = null;
+  try { local = JSON.parse(localStorage.getItem('fc2_etat') || 'null'); } catch(_){}
+  try {
+    const r = await api('/app-state/' + SLUG + '/progression');
+    if(r.data && r.data.modules) etat = r.data;
+    else if(local && local.modules){ etat = local; sauver(); }
+    marque('Progression synchronisée');
+  } catch(e){
+    if(e.message === 'auth') return;
+    if(e.status === 403){ $('#vue').innerHTML = '<div class="card">Cette formation est privée. Demande l’accès à l’administrateur.</div>'; throw e; }
+    if(local && local.modules) etat = local;
+    marque('Hors ligne : progression locale');
+  }
+  if(!etat.examen) etat.examen = { tentatives: [] };
+}
+
+/* ═══════════════ Tirage et correction ═══════════════ */
+function melange(a){ const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+/* Format des questions (fichiers mNN.js) :
+   u : choix unique   { t:'u', q, ok:'bonne réponse', ko:[distracteurs], e }
+   m : choix multiple { t:'m', q, ok:[bonnes], ko:[mauvaises], e }  (toutes les bonnes, aucune mauvaise)
+   o : mise en ordre  { t:'o', q, o:[éléments dans le bon ordre], e }
+   n : calcul         { t:'n', q, r:nombre, tol:tolérance, u:'unité', e } */
+function prepare(q, modId){
+  const p = { src: q, modId, t: q.t };
+  if(q.t === 'u'){ p.opts = melange([{ x:q.ok, v:true }].concat(q.ko.map(x => ({ x, v:false })))); p.rep = null; }
+  else if(q.t === 'm'){ p.opts = melange(q.ok.map(x => ({ x, v:true })).concat(q.ko.map(x => ({ x, v:false })))); p.rep = []; }
+  else if(q.t === 'o'){ let o; do { o = melange(q.o.map((x, i) => ({ x, i }))); } while(o.every((it, k) => it.i === k)); p.ordre = o; p.touche = false; }
+  else if(q.t === 'n'){ p.rep = ''; }
+  return p;
+}
+function repondu(p){
+  if(p.t === 'u') return p.rep !== null;
+  if(p.t === 'm') return p.rep.length > 0;
+  if(p.t === 'o') return true;
+  return String(p.rep).trim() !== '' && !isNaN(parseFloat(String(p.rep).replace(',', '.')));
+}
+function juste(p){
+  if(p.t === 'u') return p.rep !== null && p.opts[p.rep].v;
+  if(p.t === 'm') return p.opts.every((o, i) => o.v === p.rep.includes(i));
+  if(p.t === 'o') return p.ordre.every((it, k) => it.i === k);
+  const v = parseFloat(String(p.rep).replace(',', '.').replace(/\s/g, ''));
+  return Math.abs(v - p.src.r) <= (p.src.tol || 0) + 1e-9;
+}
+function nouveauQuiz(modId){
+  let qs;
+  if(modId === 'examen'){
+    const par = Math.floor(NB_EXAMEN / MODS.length); let reste = NB_EXAMEN - par * MODS.length;
+    qs = [];
+    melange(MODS).forEach(m => { const n = par + (reste-- > 0 ? 1 : 0); melange(m.q).slice(0, n).forEach(q => qs.push(prepare(q, m.id))); });
+    qs = melange(qs);
+  } else {
+    const m = MODS.find(x => x.id === modId);
+    qs = melange(m.q).slice(0, Math.min(NB_QUIZ, m.q.length)).map(q => prepare(q, m.id));
+  }
+  quiz = { modId, qs, corrige: false, debut: Date.now() };
+}
+
+/* ═══════════════ Vues ═══════════════ */
+function statut(m){
+  const e = em(m.id);
+  if(complet(m)){ const t = e.tentatives.filter(x => x.reussi).sort((a, b) => b.bonnes / b.total - a.bonnes / a.total)[0];
+    return '<span class="pill p-ok">Complété ✓ ' + Math.round(100 * t.bonnes / t.total) + ' % · ' + dateFr(e.complete || t.date) + '</span>'; }
+  const lus = m.sections.filter((_, i) => e.lu[i]).length;
+  if(lus === 0 && !e.tentatives.length) return '<span class="pill">Non commencé</span>';
+  if(toutLu(m) && e.tentatives.length) return '<span class="pill p-bad">Questionnaire à reprendre (' + Math.round(100 * meilleure(e)) + ' %)</span>';
+  if(toutLu(m)) return '<span class="pill p-warn">Leçon lue · questionnaire à faire</span>';
+  return '<span class="pill p-acc">En cours · ' + lus + ' / ' + m.sections.length + ' sections</span>';
+}
+function vueAccueil(){
+  const n = nbComplets(), ex = etat.examen.tentatives.some(t => t.reussi);
+  let h = '<div class="card stack"><div class="row" style="justify-content:space-between"><strong class="cond" style="font-size:1.15rem">Progression : ' + n + ' / ' + MODS.length + ' modules complétés</strong>'
+    + (ex ? '<span class="pill p-ok">Examen final réussi ✓</span>' : '<span class="pill">Examen final : ' + (n === MODS.length ? 'débloqué' : 'verrouillé') + '</span>') + '</div>'
+    + '<div class="bar ok"><i style="width:' + (100 * n / MODS.length) + '%"></i></div>'
+    + '<p class="small muted">Un module est « Complété » quand toutes ses sections sont cochées comme lues <em>et</em> que son questionnaire est réussi à ' + Math.round(SEUIL * 100) + ' % ou plus. Chaque tentative tire ' + NB_QUIZ + ' questions au hasard dans la banque du module; une question à choix multiple ou de mise en ordre ne compte que si elle est entièrement juste.</p></div>';
+  h += '<div class="stack" style="margin-top:12px">' + MODS.map((m, i) =>
+    '<a class="card mod' + (complet(m) ? ' done' : '') + '" href="#/m/' + m.id + '"><div class="n">' + (complet(m) ? '✓' : (i + 1)) + '</div><div><h3>' + esc(m.titre) + '</h3><div class="req">' + esc(m.requis) + ' · ' + esc(m.duree) + '</div></div><div class="st">' + statut(m) + '</div></a>').join('') + '</div>';
+  return h;
+}
+function vueModule(m){
+  const e = em(m.id), idx = MODS.indexOf(m);
+  let h = '<div class="card stack lecon"><div class="row" style="justify-content:space-between"><span class="pill p-acc">Module ' + (idx + 1) + ' de ' + MODS.length + '</span>' + statut(m) + '</div>'
+    + '<h2 style="font-size:1.6rem">' + esc(m.titre) + '</h2><p class="muted"><strong>Lien avec l’offre :</strong> ' + esc(m.requis) + '</p>'
+    + '<h4>À la fin de ce module, tu sauras</h4><ul>' + m.objectifs.map(o => '<li>' + o + '</li>').join('') + '</ul>'
+    + '<div class="sommaire">' + m.sections.map((s, i) => '<a href="#s' + i + '" data-anc="s' + i + '" class="' + (e.lu[i] ? 'on' : '') + '">' + (i + 1) + '. ' + esc(s.t) + '</a>').join('') + '</div></div>';
+  m.sections.forEach((s, i) => {
+    h += '<section class="card lecon" id="s' + i + '" style="margin-top:12px; scroll-margin-top:70px"><div class="fil">Module ' + (idx + 1) + ' › ' + esc(m.titre) + ' — section ' + (i + 1) + ' de ' + m.sections.length + '</div><h2>' + (i + 1) + '. ' + esc(s.t) + '</h2>' + s.h
+      + '<label class="lu' + (e.lu[i] ? ' on' : '') + '"><input type="checkbox" data-lu="' + i + '"' + (e.lu[i] ? ' checked' : '') + '> J’ai lu et compris cette section</label></section>';
+  });
+  h += '<section class="card lecon" style="margin-top:12px"><h2>À retenir</h2><ul>' + m.retenir.map(x => '<li>' + x + '</li>').join('') + '</ul>'
+    + (m.sources ? '<h4>Références du module</h4><ul class="small">' + m.sources.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '') + '</section>';
+  const pret = toutLu(m);
+  h += '<div class="sticky-foot"><span class="small muted">' + (pret ? 'Leçon terminée. Le questionnaire tire ' + Math.min(NB_QUIZ, m.q.length) + ' questions sur ' + m.q.length + '.' : 'Coche chaque section comme lue pour débloquer le questionnaire.') + '</span>'
+    + '<span class="row">' + (idx > 0 ? '<a class="btn btn-ghost btn-sm" href="#/m/' + MODS[idx - 1].id + '">← Précédent</a>' : '')
+    + (pret ? '<a class="btn btn-primary" href="#/q/' + m.id + '">' + (e.tentatives.length ? 'Refaire le questionnaire' : 'Passer le questionnaire') + '</a>' : '<button class="btn btn-primary" disabled>Questionnaire verrouillé</button>')
+    + (idx < MODS.length - 1 ? '<a class="btn btn-ghost btn-sm" href="#/m/' + MODS[idx + 1].id + '">Suivant →</a>' : '') + '</span></div>';
+  if(e.tentatives.length){
+    h += '<section class="card" style="margin-top:12px"><h3>Tes tentatives</h3><ul class="small" style="margin:8px 0 0 20px">' + e.tentatives.slice().reverse().map(t =>
+      '<li>' + dateFr(t.date) + ' — ' + t.bonnes + ' / ' + t.total + ' (' + Math.round(100 * t.bonnes / t.total) + ' %) ' + (t.reussi ? '<span class="pill p-ok">réussi</span>' : '<span class="pill p-bad">échoué</span>') + '</li>').join('') + '</ul></section>';
+  }
+  return h;
+}
+const TYPES = { u:'Une seule bonne réponse', m:'Plusieurs bonnes réponses — coche-les toutes', o:'Remets dans le bon ordre', n:'Calcul — entre un nombre' };
+function htmlQuestion(p, k){
+  const c = quiz.corrige, ok = c && juste(p);
+  let h = '<section class="card q" id="q' + k + '" style="margin-top:12px"><div class="type">Question ' + (k + 1) + ' · ' + TYPES[p.t]
+    + (quiz.modId === 'examen' ? ' · ' + esc(MODS.find(m => m.id === p.modId).titre) : '') + '</div><h3>' + p.src.q + '</h3>';
+  if(p.t === 'u' || p.t === 'm'){
+    p.opts.forEach((o, i) => {
+      const coche = p.t === 'u' ? p.rep === i : p.rep.includes(i);
+      let cl = ''; if(c){ if(o.v) cl = ' juste'; else if(coche) cl = ' faux'; }
+      h += '<label class="opt' + cl + '"><input type="' + (p.t === 'u' ? 'radio' : 'checkbox') + '" name="q' + k + '" data-q="' + k + '" data-o="' + i + '"' + (coche ? ' checked' : '') + (c ? ' disabled' : '') + '><span>' + o.x + '</span></label>';
+    });
+  } else if(p.t === 'o'){
+    p.ordre.forEach((it, i) => {
+      h += '<div class="ordre"><span class="rang">' + (i + 1) + '</span><span class="tx">' + it.x + '</span>'
+        + (c ? '' : '<button type="button" data-q="' + k + '" data-up="' + i + '" aria-label="Monter"' + (i === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-q="' + k + '" data-down="' + i + '" aria-label="Descendre"' + (i === p.ordre.length - 1 ? ' disabled' : '') + '>↓</button>') + '</div>';
+    });
+  } else {
+    h += '<input class="nombre" inputmode="decimal" data-q="' + k + '" data-n="1" value="' + esc(p.rep) + '"' + (c ? ' disabled' : '') + ' placeholder="Ta réponse"> <span class="muted">' + esc(p.src.u || '') + '</span>';
+  }
+  if(c){
+    h += '<div class="expl"><span class="verdict ' + (ok ? 'ok">✓ Juste' : 'ko">✗ À revoir') + '</span>';
+    if(p.t === 'o') h += '<div><strong>Bon ordre :</strong> ' + p.src.o.join(' → ') + '</div>';
+    if(p.t === 'n') h += '<div><strong>Réponse attendue :</strong> ' + String(p.src.r).replace('.', ',') + ' ' + esc(p.src.u || '') + '</div>';
+    h += '<div>' + p.src.e + '</div></div>';
+  }
+  return h + '</section>';
+}
+function vueQuiz(modId){
+  const exam = modId === 'examen', m = exam ? null : MODS.find(x => x.id === modId);
+  if(!exam && !toutLu(m)) return '<div class="card">Lis d’abord toutes les sections du module. <a href="#/m/' + m.id + '">Retour à la leçon</a></div>';
+  if(exam && nbComplets() < MODS.length) return vueExamenVerrou();
+  if(!quiz || quiz.modId !== modId) nouveauQuiz(modId);
+  const total = quiz.qs.length, besoin = Math.ceil(total * SEUIL - 1e-9);
+  let h = '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">' + (exam ? 'Examen final' : 'Questionnaire — ' + esc(m.titre)) + '</h2>';
+  if(quiz.corrige){
+    const b = quiz.qs.filter(juste).length, r = b >= besoin;
+    h += '<div class="row"><div class="score" style="color:var(--' + (r ? 'ok' : 'bad') + ')">' + b + ' / ' + total + '</div><div><div class="verdict ' + (r ? 'ok' : 'ko') + '">' + (r ? (exam ? 'Examen réussi' : 'Module réussi') : 'Note de passage non atteinte') + ' — ' + Math.round(100 * b / total) + ' %</div>'
+      + '<div class="small muted">Il fallait ' + besoin + ' bonnes réponses sur ' + total + ' (' + Math.round(SEUIL * 100) + ' %).</div></div></div>'
+      + (r ? '' : '<p>Relis les explications ci-dessous, retourne aux sections concernées, puis reprends : le prochain tirage sera différent.</p>')
+      + '<div class="row"><button class="btn btn-primary" data-act="refaire">' + (r ? 'Refaire pour améliorer ma note' : 'Reprendre le questionnaire') + '</button>'
+      + (exam ? '' : '<a class="btn btn-ghost" href="#/m/' + m.id + '">Retour à la leçon</a>') + '<a class="btn btn-ghost" href="#/">Tous les modules</a></div>';
+  } else {
+    h += '<p class="muted">' + total + ' questions. Note de passage : ' + besoin + ' / ' + total + '. Aucune limite de temps; les explications apparaissent après la remise.</p>';
+  }
+  h += '</div>' + quiz.qs.map(htmlQuestion).join('');
+  if(!quiz.corrige) h += '<div class="sticky-foot"><span class="small muted" id="compte"></span><button class="btn btn-primary" data-act="remettre">Remettre mes réponses</button></div>';
+  return h;
+}
+function majCompte(){ const c = $('#compte'); if(c && quiz) c.textContent = quiz.qs.filter(repondu).length + ' / ' + quiz.qs.length + ' questions répondues'; }
+function vueExamenVerrou(){
+  return '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">Examen final</h2><p>L’examen final (' + NB_EXAMEN + ' questions tirées dans tous les modules, note de passage ' + Math.round(SEUIL * 100) + ' %) se débloque quand les ' + MODS.length + ' modules sont complétés.</p>'
+    + '<div class="bar ok"><i style="width:' + (100 * nbComplets() / MODS.length) + '%"></i></div><p class="muted">' + nbComplets() + ' / ' + MODS.length + ' modules complétés.</p></div>';
+}
+function vueExamen(){
+  if(nbComplets() < MODS.length) return vueExamenVerrou();
+  const t = etat.examen.tentatives;
+  let h = '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">Examen final</h2><p>' + NB_EXAMEN + ' questions tirées au hasard dans les ' + MODS.length + ' modules. Note de passage : ' + Math.round(SEUIL * 100) + ' %.</p>'
+    + '<div class="row"><a class="btn btn-primary" href="#/q/examen">' + (t.length ? 'Repasser l’examen' : 'Commencer l’examen') + '</a></div>';
+  if(t.length) h += '<ul class="small" style="margin-left:20px">' + t.slice().reverse().map(x => '<li>' + dateFr(x.date) + ' — ' + x.bonnes + ' / ' + x.total + ' (' + Math.round(100 * x.bonnes / x.total) + ' %) ' + (x.reussi ? '<span class="pill p-ok">réussi</span>' : '<span class="pill p-bad">échoué</span>') + '</li>').join('') + '</ul>';
+  return h + '</div>';
+}
+function vueExigences(){
+  const lignes = [
+    ['Systèmes de C2', 'Exigé', ['m01','m03']],
+    ['Planification, conduite et synchronisation des opérations', 'Exigé', ['m02','m01']],
+    ['Simulation, modélisation et expérimentation', 'Exigé', ['m05','m06','m09']],
+    ['Outils de simulation « tels que MAK et MASA »', 'Exigé', ['m07','m06']],
+    ['Mesures d’efficacité et de performance (MOE / MOP)', 'Exigé', ['m09']],
+    ['Traduire un besoin opérationnel en exigences fonctionnelles; cas d’utilisation', 'Exigé', ['m11']],
+    ['IA générative et agentique en aide à la décision', 'Exigé', ['m12']],
+    ['Doctrine de l’OTAN', 'Atout', ['m04','m02']],
+    ['Opérations multidomaines (MDO)', 'Atout', ['m04']],
+    ['Wargaming et expérimentation opérationnelle', 'Atout', ['m08','m09','m10']],
+    ['C4ISR', 'Atout', ['m03']],
+    ['Notions de programmation et d’intégration', 'Atout', ['m06','m07']],
+    ['Programme des marchandises contrôlées, ITAR / EAR, cote OTAN Secret', 'Condition d’emploi', ['m13']],
+    ['Contexte du MDN et des FAC, histoire et études de cas', 'Contexte', ['m13','m14']]
+  ];
+  return '<div class="card lecon"><h2>Ce que l’offre demande, et où tu l’apprends</h2><p class="muted">Offre Thales R0342412 — équipe cortAIx, Québec / Montréal. Le texte intégral récupéré est conservé dans le dossier du projet.</p><div class="tw"><table><thead><tr><th>Exigence</th><th>Poids</th><th>Modules</th><th>État</th></tr></thead><tbody>'
+    + lignes.map(l => { const ms = l[2].map(id => MODS.find(m => m.id === id)).filter(Boolean); const ok = ms.length && ms.every(complet);
+        return '<tr><td>' + l[0] + '</td><td>' + l[1] + '</td><td>' + ms.map(m => '<a href="#/m/' + m.id + '">' + (MODS.indexOf(m) + 1) + '. ' + esc(m.titre) + '</a>').join('<br>') + '</td><td>' + (ok ? '<span class="pill p-ok">Maîtrisé ✓</span>' : '<span class="pill">À faire</span>') + '</td></tr>'; }).join('')
+    + '</tbody></table></div></div>';
+}
+function vueGlossaire(){
+  const g = {}; MODS.forEach(m => Object.keys(m.gloss || {}).forEach(k => { g[k] = m.gloss[k]; }));
+  const cles = Object.keys(g).sort((a, b) => a.localeCompare(b, 'fr'));
+  return '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">Glossaire (' + cles.length + ' termes)</h2><input class="cherche" id="cherche" placeholder="Chercher un sigle ou un mot…" autocomplete="off">'
+    + '<dl class="gloss" id="gloss">' + cles.map(k => '<dt data-k="' + esc((k + ' ' + g[k]).toLowerCase()) + '">' + esc(k) + '</dt><dd>' + g[k] + '</dd>').join('') + '</dl></div>';
+}
+function vueSources(){
+  return '<div class="card lecon"><h2>Sources et limites</h2>'
+    + '<p>Le contenu s’appuie uniquement sur des sources publiques : doctrine interalliée de l’OTAN (AJP), normes IEEE et SISO, publications canadiennes et américaines non classifiées, sites des éditeurs. Les éditions et dates ont été vérifiées en ligne le 2 décembre 2026.</p>'
+    + '<div class="note warn"><strong>Ce qui n’a pas pu être confirmé n’est pas présenté comme un fait.</strong> Exemples : les lettres de révision des normes de liaisons de données tactiques, et les produits exacts utilisés par l’équipe (l’offre dit seulement « des systèmes tels que MAK et MASA »; VR-Forces et SWORD sont une déduction raisonnable, pas une information de Thales).</div>'
+    + '<p>Les doctrines et les normes sont révisées régulièrement. Avant une entrevue, revérifie l’édition en vigueur des documents que tu comptes citer.</p>'
+    + '<h4>Références par module</h4>' + MODS.map((m, i) => '<p><strong>' + (i + 1) + '. ' + esc(m.titre) + '</strong></p><ul class="small">' + (m.sources || []).map(s => '<li>' + s + '</li>').join('') + '</ul>').join('') + '</div>';
+}
+
+/* ═══════════════ Routage et événements ═══════════════ */
+function rendre(){
+  const h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
+  let v = 'accueil', html;
+  if(p[0] === 'm' && MODS.find(m => m.id === p[1])){ html = vueModule(MODS.find(m => m.id === p[1])); }
+  else if(p[0] === 'q' && (p[1] === 'examen' || MODS.find(m => m.id === p[1]))){ html = vueQuiz(p[1]); if(p[1] === 'examen') v = 'examen'; }
+  else if(p[0] === 'examen'){ v = 'examen'; html = vueExamen(); }
+  else if(p[0] === 'exigences'){ v = 'exigences'; html = vueExigences(); }
+  else if(p[0] === 'glossaire'){ v = 'glossaire'; html = vueGlossaire(); }
+  else if(p[0] === 'sources'){ v = 'sources'; html = vueSources(); }
+  else html = vueAccueil();
+  if(p[0] !== 'q') quiz = null;
+  $('#vue').innerHTML = html;
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  majCompte();
+}
+let routeCourante = '';
+window.addEventListener('hashchange', () => {
+  if(/^s\d+$/.test(location.hash.slice(1))) return;            // ancres internes d'une leçon
+  if(quiz && !quiz.corrige && quiz.qs.some(repondu) && !/^#\/q\//.test(location.hash)){
+    if(!confirm('Quitter le questionnaire? Tes réponses en cours seront perdues.')){ history.replaceState(null, '', routeCourante); return; }
+  }
+  routeCourante = location.hash; rendre(); window.scrollTo(0, 0);
+});
+document.addEventListener('click', ev => {
+  const anc = ev.target.closest('[data-anc]');
+  if(anc){ ev.preventDefault(); document.getElementById(anc.dataset.anc).scrollIntoView(); return; }
+  const b = ev.target.closest('button'); if(!b) return;
+  if(b.dataset.up !== undefined || b.dataset.down !== undefined){
+    const p = quiz.qs[+b.dataset.q], i = +(b.dataset.up !== undefined ? b.dataset.up : b.dataset.down), j = b.dataset.up !== undefined ? i - 1 : i + 1;
+    [p.ordre[i], p.ordre[j]] = [p.ordre[j], p.ordre[i]]; p.touche = true;
+    const y = window.scrollY; rendre(); window.scrollTo(0, y); return;
+  }
+  if(b.dataset.act === 'remettre') remettre();
+  if(b.dataset.act === 'refaire'){ nouveauQuiz(quiz.modId); rendre(); window.scrollTo(0, 0); }
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if(t.dataset.lu !== undefined){
+    const m = MODS.find(x => x.id === location.hash.split('/')[2]); if(!m) return;
+    const e = em(m.id); if(t.checked) e.lu[t.dataset.lu] = true; else delete e.lu[t.dataset.lu];
+    if(complet(m) && !e.complete) e.complete = new Date().toISOString();
+    sauver(); const y = window.scrollY; rendre(); window.scrollTo(0, y); return;
+  }
+  if(t.dataset.q !== undefined && quiz && !quiz.corrige){
+    const p = quiz.qs[+t.dataset.q];
+    if(p.t === 'u') p.rep = +t.dataset.o;
+    else if(p.t === 'm'){ const i = +t.dataset.o; if(t.checked){ if(!p.rep.includes(i)) p.rep.push(i); } else p.rep = p.rep.filter(x => x !== i); }
+    majCompte();
+  }
+});
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if(t.dataset.n && quiz && !quiz.corrige){ quiz.qs[+t.dataset.q].rep = t.value; majCompte(); }
+  if(t.id === 'cherche'){ const v = t.value.trim().toLowerCase(); document.querySelectorAll('#gloss dt').forEach(dt => { const on = !v || dt.dataset.k.includes(v); dt.hidden = !on; dt.nextElementSibling.hidden = !on; }); }
+});
+function remettre(){
+  const manque = quiz.qs.findIndex(p => !repondu(p));
+  if(manque >= 0){ toast('Il reste des questions sans réponse (question ' + (manque + 1) + ').'); document.getElementById('q' + manque).scrollIntoView(); return; }
+  const ordreIntact = quiz.qs.findIndex(p => p.t === 'o' && !p.touche);
+  if(ordreIntact >= 0 && !confirm('Tu n’as pas déplacé les éléments de la question ' + (ordreIntact + 1) + ' (mise en ordre). Remettre quand même?')) return;
+  quiz.corrige = true;
+  const total = quiz.qs.length, bonnes = quiz.qs.filter(juste).length, ok = bonnes >= Math.ceil(total * SEUIL - 1e-9);
+  const tent = { date: new Date().toISOString(), bonnes, total, reussi: ok, duree: Math.round((Date.now() - quiz.debut) / 1000) };
+  if(quiz.modId === 'examen') etat.examen.tentatives.push(tent);
+  else { const m = MODS.find(x => x.id === quiz.modId), e = em(m.id); e.tentatives.push(tent); if(complet(m) && !e.complete) e.complete = tent.date; }
+  sauver(); rendre(); window.scrollTo(0, 0);
+}
+
+if(!mcToken()) window.location.href = '/';
+else charger().then(() => { routeCourante = location.hash; rendre(); }).catch(() => {});
+</script>
+</body>
+</html>

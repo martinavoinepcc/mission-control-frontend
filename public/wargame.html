@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Wargame — Mission Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F2F3EF; --surface:#FFFFFF; --surface-2:#F8F9F5; --ink:#1C241B; --muted:#5B6657; --faint:#8A9486;
+    --line:#DDE1D7; --accent:#4B5D3A; --accent-ink:#3A4A2C; --accent-soft:#E6ECDD;
+    --ok:#2F7A5B; --ok-soft:#E3F1EA; --warn:#A87515; --warn-soft:#FBF0D9; --bad:#A63D32; --bad-soft:#F7E4E1;
+    --ami:#2F6FB3; --hostile:#C2473B; --neutre:#3E8E5A; --inconnu:#B8901C;
+    --radius:12px; --shadow:0 1px 2px rgba(28,36,27,.06),0 4px 14px rgba(28,36,27,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141813; --surface:#1C211B; --surface-2:#222821; --ink:#E6EAE2; --muted:#A5AEA0; --faint:#7D877A;
+      --line:#30382E; --accent:#9DB67F; --accent-ink:#BBD09F; --accent-soft:#2A3423;
+      --ok:#6CC49C; --ok-soft:#1F3229; --warn:#E0B157; --warn-soft:#352C1A; --bad:#E58377; --bad-soft:#3A2321;
+      --ami:#6FA8E0; --hostile:#E5786C; --neutre:#73C690; --inconnu:#E0BD55; --shadow:none;
+    }
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  [hidden]{display:none !important;}
+  html{font-size:16px; overflow-x:clip;}
+  body{background:var(--bg); color:var(--ink); font-family:'IBM Plex Sans',system-ui,sans-serif; line-height:1.5;
+       padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right);}
+  .wrap{max-width:1240px; margin:0 auto; padding:16px 16px 90px;}
+  h1,h2,h3,.cond{font-family:'IBM Plex Sans Condensed','IBM Plex Sans',sans-serif; line-height:1.2;}
+  a{color:var(--accent-ink);}
+  .num{font-variant-numeric:tabular-nums;}
+  .backlink{display:inline-flex; align-items:center; gap:6px; font-size:.88rem; font-weight:600; color:var(--muted); text-decoration:none; min-height:40px;}
+  header.top{display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:10px;}
+  header.top h1{font-size:1.9rem; font-weight:700;}
+  header.top p{color:var(--muted); font-size:.92rem;}
+  .btn{border:1px solid transparent; cursor:pointer; font:inherit; font-weight:600; font-size:.9rem; border-radius:9px; padding:9px 14px; min-height:42px; background:var(--surface); color:var(--ink); display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none;}
+  .btn-primary{background:var(--accent); color:#fff;}
+  @media (prefers-color-scheme: dark){ .btn-primary{color:#10160C;} }
+  .btn-ghost{background:transparent; border-color:var(--line);}
+  .btn-sm{min-height:34px; padding:5px 10px; font-size:.83rem;}
+  .btn-danger{color:var(--bad); border-color:var(--bad-soft); background:transparent;}
+  .btn:disabled{opacity:.5; cursor:default;}
+  nav.tabs{position:sticky; top:0; z-index:5; background:var(--bg); display:flex; gap:4px; overflow-x:auto; padding:8px 0; margin-bottom:14px; border-bottom:1px solid var(--line); scrollbar-width:none;}
+  nav.tabs button{flex:0 0 auto; border:none; background:transparent; font:inherit; font-weight:600; color:var(--muted); padding:9px 13px; border-radius:8px; min-height:42px; cursor:pointer;}
+  nav.tabs button.on{background:var(--surface); color:var(--ink); box-shadow:var(--shadow);}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:14px;}
+  .stack{display:flex; flex-direction:column; gap:12px;}
+  .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .between{justify-content:space-between;}
+  .grid{display:grid; gap:12px;}
+  @media (min-width:860px){ .g2{grid-template-columns:1fr 1fr;} .g3{grid-template-columns:repeat(3,1fr);} .g13{grid-template-columns:1fr 2fr;} .g21{grid-template-columns:2fr 1fr;} }
+  .muted{color:var(--muted);} .small{font-size:.85rem;}
+  h2.sec{font-size:1.15rem; margin:2px 0 6px;}
+  .pill{display:inline-flex; align-items:center; gap:4px; font-size:.75rem; font-weight:600; padding:2px 8px; border-radius:999px; background:var(--surface-2); color:var(--muted); border:1px solid var(--line); white-space:nowrap;}
+  .p-ok{background:var(--ok-soft); color:var(--ok); border-color:transparent;}
+  .p-warn{background:var(--warn-soft); color:var(--warn); border-color:transparent;}
+  .p-bad{background:var(--bad-soft); color:var(--bad); border-color:transparent;}
+  .p-acc{background:var(--accent-soft); color:var(--accent-ink); border-color:transparent;}
+  .tw{overflow-x:auto;}
+  table{border-collapse:collapse; width:100%; font-size:.9rem;}
+  th,td{border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:top;}
+  th{font-weight:600; color:var(--muted); font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap;}
+  tr.clic{cursor:pointer;} tr.clic:hover td{background:var(--surface-2);}
+  .empty{color:var(--muted); font-size:.92rem; padding:14px; border:1px dashed var(--line); border-radius:10px; text-align:center;}
+  .stat{font-family:'IBM Plex Sans Condensed',sans-serif; font-size:1.8rem; font-weight:700; line-height:1;}
+  .statl{font-size:.8rem; color:var(--muted);}
+  .aff{display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-1px; margin-right:5px;}
+  .a-ami{background:var(--ami);} .a-hostile{background:var(--hostile); transform:rotate(45deg); border-radius:0;} .a-neutre{background:var(--neutre);} .a-inconnu{background:var(--inconnu); border-radius:50%;}
+  dialog{border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink); padding:0; width:min(680px,94vw); max-height:90vh;}
+  dialog::backdrop{background:rgba(0,0,0,.45);}
+  dialog form{display:flex; flex-direction:column; max-height:90vh;}
+  dialog .dh{padding:14px 16px; border-bottom:1px solid var(--line); font-weight:700; font-size:1.1rem;}
+  dialog .db{padding:14px 16px; overflow-y:auto; display:flex; flex-direction:column; gap:10px;}
+  dialog .df{padding:12px 16px; border-top:1px solid var(--line); display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;}
+  label.f{display:flex; flex-direction:column; gap:4px; font-size:.85rem; font-weight:600; color:var(--muted);}
+  input[type=text],input[type=number],input[type=time],select,textarea{font:inherit; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); min-height:42px; width:100%;}
+  textarea{min-height:96px; resize:vertical;}
+  .checks{display:flex; flex-wrap:wrap; gap:6px;}
+  .checks label{display:inline-flex; gap:6px; align-items:center; padding:5px 9px; border:1px solid var(--line); border-radius:8px; font-weight:500; color:var(--ink); font-size:.85rem; cursor:pointer;}
+  svg.carte{width:100%; height:auto; background:var(--surface-2); border:1px solid var(--line); border-radius:10px; touch-action:none; user-select:none;}
+  svg text{font-family:'IBM Plex Sans',sans-serif; fill:var(--ink);}
+  .horloge{font-family:'IBM Plex Sans Condensed',sans-serif; font-size:2rem; font-weight:700;}
+  .flux{max-height:420px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;}
+  .msg{border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; padding:8px 10px; background:var(--surface-2);}
+  .msg .mh{display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:.8rem; color:var(--muted);}
+  .msg pre{white-space:pre-wrap; font:inherit; margin-top:4px;}
+  .ent{color:var(--accent-ink); font-weight:600;}
+  .toast{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:10px; font-size:.9rem; z-index:30; max-width:92vw;}
+  .note{background:var(--accent-soft); border-left:4px solid var(--accent); border-radius:8px; padding:10px 12px; font-size:.92rem;}
+  @media print{ nav.tabs,.backlink,.btn,header.top .row{display:none !important;} body{background:#fff;} .card{box-shadow:none; break-inside:avoid;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="/dashboard?realm=family">← Mission Control</a>
+  <header class="top">
+    <div>
+      <h1 id="titre">Wargame</h1>
+      <p id="soustitre">Atelier de conception et de conduite d’exercices, de wargames et d’expériences.</p>
+    </div>
+    <div class="row"><span class="small muted" id="sync" aria-live="polite"></span><button class="btn btn-ghost btn-sm" data-act="liste" id="btnListe" hidden>Tous les exercices</button></div>
+  </header>
+  <nav class="tabs" id="tabs" hidden></nav>
+  <main id="vue"><div class="card">Chargement…</div></main>
+</div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"><div class="dh" id="dlgT"></div><div class="db" id="dlgB"></div><div class="df" id="dlgF"></div></form></dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+'use strict';
+/* ═══════════════ API Mission Control ═══════════════
+   Les exercices sont enregistrés dans le backend (/app-state/wargame), privés à chaque utilisateur
+   qui a accès à l'app. Aucune donnée d'exercice n'est dans ce fichier, sauf l'exemple fictif
+   de démonstration. ?api=http://localhost:PORT permet un test local. */
+const API_URL = new URLSearchParams(location.search).get('api') || 'https://api.my-mission-control.com';
+const SLUG = 'wargame';
+function mcToken(){ return localStorage.getItem('mc_token'); }
+async function api(path, opts){
+  const res = await fetch(API_URL + path, Object.assign({}, opts, {
+    headers: Object.assign({ 'Content-Type':'application/json', 'Authorization':'Bearer ' + (mcToken() || '') }, (opts && opts.headers) || {})
+  }));
+  if(res.status === 401){ window.location.href = '/'; throw new Error('auth'); }
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok){ const e = new Error(data.erreur || ('Erreur ' + res.status)); e.status = res.status; throw e; }
+  return data;
+}
+
+/* ═══════════════ Outils ═══════════════ */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const uid = p => p + Math.random().toString(36).slice(2, 8);
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 3500); }
+function marque(m){ $('#sync').textContent = m; }
+function telecharger(nom, contenu, mime){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenu], { type: mime || 'text/plain' })); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+/* Générateur pseudo-aléatoire à graine : les jeux de données de capteurs sont reproductibles. */
+function prng(graine){ let a = graine >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ═══════════════ Référentiels ═══════════════ */
+const LARG = 100, HAUT = 60;   // carte schématique, en kilomètres
+const TYPES_EX = ['Exercice sur table (TTX)', 'Exercice de poste de commandement (CPX)', 'Wargame matriciel', 'Wargame de type séminaire', 'Expérience'];
+const TYPES_ENT = { personne:'Personne', lieu:'Lieu', organisation:'Organisation', equipement:'Équipement', unite:'Unité', capteur:'Capteur' };
+const AFF = { ami:'Ami', hostile:'Hostile', neutre:'Neutre', inconnu:'Inconnu' };
+const CANAUX = ['Rapport de renseignement', 'Rapport de capteur', 'Compte rendu radio', 'Courriel', 'Message formaté', 'Média', 'Média social', 'Appel téléphonique'];
+const ETATS = { brouillon:['Brouillon',''], pret:['Prêt','p-acc'], diffuse:['Diffusé','p-warn'], observe:['Observé','p-ok'] };
+const COTES = { P:['Exécuté sans difficulté','p-ok'], S:['Quelques difficultés','p-acc'], M:['Difficultés majeures','p-warn'], U:['Non exécuté','p-bad'] };
+const REL = ['dirige', 'appartient à', 'finance', 'fréquente', 'approvisionne', 'communique avec', 'est situé à', 'utilise', 'est allié de', 'est opposé à'];
+const GABARITS_ENT = {
+  personne:{ 'Rôle':'', 'Âge':'', 'Signalement':'', 'Moyens de communication':'', 'Habitudes':'' },
+  lieu:{ 'Fonction':'', 'Accès':'', 'Population':'', 'Activité observée':'' },
+  organisation:{ 'Nature':'', 'Effectif estimé':'', 'Objectifs':'', 'Financement':'', 'Zone d’activité':'' },
+  equipement:{ 'Catégorie':'', 'Quantité':'', 'Signature':'', 'Propriétaire':'' },
+  unite:{ 'Échelon':'', 'Effectif':'', 'Mission':'', 'Rattachement':'' },
+  capteur:{ 'Type':'', 'Plateforme':'', 'Cadence de rapport':'', 'Limites':'' }
+};
+const GABARITS_INTRANT = {
+  'Résumé de renseignement':'RÉSUMÉ DE RENSEIGNEMENT\nPériode : \nSituation générale : \nActivité notable : \nÉvaluation : \nLacunes : \nFiabilité de la source : ',
+  'Rapport d’observation':'RAPPORT D’OBSERVATION\nQuoi : \nOù : \nQuand : \nCombien : \nActivité : \nObservé par : ',
+  'Rapport de capteur':'RAPPORT DE CAPTEUR\nCapteur : \nHeure : \nPosition : \nObjet détecté : \nConfiance : ',
+  'Dépêche média':'DÉPÊCHE\nTitre : \nLieu : \nTexte : \nSource citée : ',
+  'Courriel d’un partenaire':'De : \nObjet : \n\nBonjour,\n\n\nCordialement,',
+  'Message de l’échelon supérieur':'DE : \nPOUR : \nOBJET : \n1. Situation : \n2. Tâche : \n3. Échéance : '
+};
+
+/* ═══════════════ État ═══════════════ */
+let index = { exercices: [] };   // [{id, nom, type, maj}]
+let ex = null;                   // exercice ouvert
+let onglet = 'apercu';
+let selCarte = null, modeRoute = false, minuterie = null, saveTimer = null;
+
+function exVide(nom, type){
+  return { v:1, id: uid('ex'), nom, type, but:'', cadre:'', heureDebut:'06:00', objectifs:[], cellules:[
+      { id:'c-bleu', nom:'Bleue', couleur:'ami', role:'Audience d’entraînement / forces amies' },
+      { id:'c-rouge', nom:'Rouge', couleur:'hostile', role:'Adversaire' },
+      { id:'c-blanc', nom:'Blanche', couleur:'inconnu', role:'Contrôle et arbitrage' },
+      { id:'c-vert', nom:'Verte', couleur:'neutre', role:'Alliés, partenaires, acteurs civils' } ],
+    entites:[], trames:[], intrants:[], mesures:[], tours:[], observations:[], evaluateurs:['Évaluateur 1'],
+    horloge:{ t:0, vitesse:5, auto:true }, contacts:{}, journal:[], maj:new Date().toISOString() };
+}
+function sauver(){
+  if(!ex) return;
+  ex.maj = new Date().toISOString();
+  const i = index.exercices.find(e => e.id === ex.id);
+  if(i){ i.nom = ex.nom; i.type = ex.type; i.maj = ex.maj; }
+  marque('Enregistrement…');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await api('/app-state/' + SLUG + '/ex-' + ex.id, { method:'PUT', body: JSON.stringify({ data: ex }) });
+      await api('/app-state/' + SLUG + '/index', { method:'PUT', body: JSON.stringify({ data: index }) });
+      marque('Enregistré');
+    } catch(e){ if(e.message !== 'auth') marque('Erreur d’enregistrement : ' + e.message); }
+  }, 700);
+}
+const E = id => ex.entites.find(e => e.id === id);
+const O = id => ex.objectifs.find(o => o.id === id);
+const C = id => ex.cellules.find(c => c.id === id);
+function heure(t){
+  const [h, m] = ex.heureDebut.split(':').map(Number), tot = h * 60 + m + Math.round(t), j = Math.floor(tot / 1440) + 1, r = ((tot % 1440) + 1440) % 1440;
+  return 'J' + j + ' ' + String(Math.floor(r / 60)).padStart(2, '0') + ' h ' + String(r % 60).padStart(2, '0');
+}
+/* Références d'entités dans un texte : [[Nom de l'entité]] */
+function refs(texte){ const out = []; String(texte || '').replace(/\[\[([^\]]+)\]\]/g, (_, n) => { const e = ex.entites.find(x => x.nom.toLowerCase() === n.trim().toLowerCase()); if(e && !out.includes(e.id)) out.push(e.id); return ''; }); return out; }
+function rendu(texte){ return esc(texte).replace(/\[\[([^\]]+)\]\]/g, (_, n) => { const e = ex.entites.find(x => x.nom.toLowerCase() === n.trim().toLowerCase()); return e ? '<span class="ent">' + esc(e.nom) + '</span>' : '<span class="pill p-bad">' + esc(n) + ' ?</span>'; }); }
+function intrantsDe(entId){ return ex.intrants.filter(i => refs(i.contenu + ' ' + i.titre).includes(entId)); }
+function connus(){ const s = new Set(); ex.intrants.filter(i => i.etat === 'diffuse' || i.etat === 'observe').forEach(i => refs(i.contenu + ' ' + i.titre).forEach(id => s.add(id))); return s; }
+/* Position d'une entité à l'instant t (minutes) : le long de sa route, à vitesse constante. */
+function position(e, t){
+  if(!e.route || e.route.length < 2 || !(e.vitesse > 0)) return { x:e.x, y:e.y };
+  let d = Math.max(0, (t - (e.depart || 0))) / 60 * e.vitesse;
+  for(let k = 0; k < e.route.length - 1; k++){
+    const a = e.route[k], b = e.route[k + 1], seg = Math.hypot(b.x - a.x, b.y - a.y);
+    if(d <= seg) return seg ? { x:a.x + (b.x - a.x) * d / seg, y:a.y + (b.y - a.y) * d / seg } : a;
+    d -= seg;
+  }
+  return e.route[e.route.length - 1];
+}
+function journal(texte){ ex.journal.push({ t: ex.horloge.t, texte }); if(ex.journal.length > 400) ex.journal.shift(); }
+
+/* ═══════════════ Formulaire générique ═══════════════ */
+function formulaire(titre, champs, valeurs, surOk, surSuppr){
+  $('#dlgT').textContent = titre;
+  $('#dlgB').innerHTML = champs.map(c => {
+    const v = valeurs[c.k];
+    if(c.t === 'area') return '<label class="f">' + esc(c.l) + '<textarea name="' + c.k + '"' + (c.rows ? ' style="min-height:' + c.rows * 24 + 'px"' : '') + '>' + esc(v || '') + '</textarea>' + (c.aide ? '<span class="small" style="font-weight:400">' + c.aide + '</span>' : '') + '</label>';
+    if(c.t === 'select') return '<label class="f">' + esc(c.l) + '<select name="' + c.k + '">' + c.o.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(val) + '"' + (String(v) === String(val) ? ' selected' : '') + '>' + esc(lab) + '</option>'; }).join('') + '</select></label>';
+    if(c.t === 'multi') return '<div class="f" style="display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600;color:var(--muted)">' + esc(c.l) + '<div class="checks">' + (c.o.length ? c.o.map(o => '<label><input type="checkbox" name="' + c.k + '" value="' + esc(o[0]) + '"' + ((v || []).includes(o[0]) ? ' checked' : '') + '> ' + esc(o[1]) + '</label>').join('') : '<span class="small" style="font-weight:400">Aucun élément à relier pour l’instant.</span>') + '</div></div>';
+    return '<label class="f">' + esc(c.l) + '<input type="' + (c.t === 'num' ? 'number' : c.t === 'time' ? 'time' : 'text') + '" name="' + c.k + '" value="' + esc(v == null ? '' : v) + '"' + (c.t === 'num' ? ' step="any"' : '') + (c.req ? ' required' : '') + '></label>';
+  }).join('');
+  $('#dlgF').innerHTML = (surSuppr ? '<button type="button" class="btn btn-danger" id="dlgDel" style="margin-right:auto">Supprimer</button>' : '') + '<button type="button" class="btn btn-ghost" id="dlgNo">Annuler</button><button type="submit" class="btn btn-primary">Enregistrer</button>';
+  const d = $('#dlg'), f = $('#dlgForm');
+  f.onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(f), out = {};
+    champs.forEach(c => { out[c.k] = c.t === 'multi' ? fd.getAll(c.k) : c.t === 'num' ? (fd.get(c.k) === '' ? null : parseFloat(fd.get(c.k))) : (fd.get(c.k) || '').toString().trim(); });
+    d.close(); surOk(out);
+  };
+  $('#dlgNo').onclick = () => d.close();
+  if(surSuppr) $('#dlgDel').onclick = () => { if(confirm('Supprimer définitivement?')){ d.close(); surSuppr(); } };
+  d.showModal();
+}
+
+/* ═══════════════ Liste des exercices ═══════════════ */
+function vueListe(){
+  $('#tabs').hidden = true; $('#btnListe').hidden = true; $('#titre').textContent = 'Wargame';
+  $('#soustitre').textContent = 'Atelier de conception et de conduite d’exercices, de wargames et d’expériences.';
+  let h = '<div class="card stack"><div class="row between"><h2 class="sec">Mes exercices</h2><div class="row"><button class="btn btn-ghost btn-sm" data-act="importer">Importer (JSON)</button><button class="btn btn-ghost btn-sm" data-act="demo">Charger l’exemple fictif</button><button class="btn btn-primary" data-act="nouveau">Nouvel exercice</button></div></div>';
+  h += index.exercices.length ? '<div class="tw"><table><thead><tr><th>Nom</th><th>Type</th><th>Modifié</th></tr></thead><tbody>' + index.exercices.slice().sort((a, b) => (b.maj || '').localeCompare(a.maj || '')).map(e => '<tr class="clic" data-act="ouvrir" data-id="' + e.id + '"><td><strong>' + esc(e.nom) + '</strong></td><td>' + esc(e.type) + '</td><td class="num">' + (e.maj ? new Date(e.maj).toLocaleString('fr-CA', { dateStyle:'medium', timeStyle:'short' }) : '') + '</td></tr>').join('') + '</tbody></table></div>'
+    : '<div class="empty">Aucun exercice. Charge l’exemple fictif pour voir l’atelier rempli, ou crée le tien.</div>';
+  h += '</div><div class="card stack" style="margin-top:12px"><h2 class="sec">Ce que fait l’atelier</h2><div class="grid g3">'
+    + [['Créer', 'Entités (personnes, lieux, organisations, équipements, unités, capteurs) à partir de gabarits, avec leurs relations, placées sur une carte.'],
+       ['Scénariser', 'Objectifs, trames et liste d’événements : chaque intrant a une heure ou une condition, un canal, un objectif et une action attendue. Les entités se relient par [[Nom]].'],
+       ['Générer', 'Rapports sur gabarits et jeux de données de capteurs synthétiques, reproductibles, exportables en CSV.'],
+       ['Conduire', 'Horloge d’exercice, déplacement des entités, détections par les capteurs, déclenchement des intrants conditionnels.'],
+       ['Jouer', 'Tours de wargame matriciel : action, arguments pour et contre, probabilité, arbitrage enregistré.'],
+       ['Suivre et évaluer', 'Ce que l’audience sait, liens entités–intrants, observations de plusieurs évaluateurs, mesures, rapport.']
+      ].map(x => '<div><strong>' + x[0] + '</strong><p class="small muted">' + x[1] + '</p></div>').join('') + '</div>'
+    + '<p class="small muted">Limite voulue : l’atelier ne simule pas le combat. Il conçoit, conduit et évalue l’exercice; le résultat des actions vient de l’arbitrage humain.</p></div>';
+  $('#vue').innerHTML = h;
+}
+
+/* ═══════════════ Onglets ═══════════════ */
+const ONGLETS = [['apercu','Aperçu'],['entites','Entités'],['carte','Carte'],['scenario','Scénario'],['generateur','Générateur'],['conduite','Conduite'],['tours','Tours de jeu'],['suivi','Suivi'],['evaluation','Évaluation'],['rapport','Rapport']];
+function rendre(){
+  if(!ex){ vueListe(); return; }
+  $('#tabs').hidden = false; $('#btnListe').hidden = false;
+  $('#titre').textContent = ex.nom; $('#soustitre').textContent = ex.type;
+  $('#tabs').innerHTML = ONGLETS.map(o => '<button data-tab="' + o[0] + '" class="' + (onglet === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('');
+  $('#vue').innerHTML = ({ apercu:vApercu, entites:vEntites, carte:vCarte, scenario:vScenario, generateur:vGenerateur, conduite:vConduite, tours:vTours, suivi:vSuivi, evaluation:vEvaluation, rapport:vRapport })[onglet]();
+}
+
+function vApercu(){
+  const diff = ex.intrants.filter(i => i.etat === 'diffuse' || i.etat === 'observe').length;
+  let h = '<div class="grid g21"><div class="card stack"><div class="row between"><h2 class="sec">Cadre de l’exercice</h2><button class="btn btn-ghost btn-sm" data-act="editEx">Modifier</button></div>'
+    + '<div><strong>But</strong><p>' + (esc(ex.but) || '<span class="muted">À définir.</span>') + '</p></div><div><strong>Scénario</strong><p style="white-space:pre-wrap">' + (esc(ex.cadre) || '<span class="muted">À définir.</span>') + '</p></div>'
+    + '<div class="small muted">Début de l’exercice : J1 ' + esc(ex.heureDebut.replace(':', ' h ')) + '</div></div>'
+    + '<div class="card"><div class="grid" style="grid-template-columns:1fr 1fr">' + [[ex.objectifs.length, 'objectifs'], [ex.entites.length, 'entités'], [ex.intrants.length, 'intrants'], [diff, 'diffusés'], [ex.tours.length, 'tours joués'], [ex.observations.length, 'observations']].map(s => '<div><div class="stat num">' + s[0] + '</div><div class="statl">' + s[1] + '</div></div>').join('') + '</div></div></div>';
+  h += '<div class="card stack" style="margin-top:12px"><div class="row between"><h2 class="sec">Objectifs d’entraînement</h2><button class="btn btn-primary btn-sm" data-act="objectif">Ajouter un objectif</button></div>'
+    + (ex.objectifs.length ? '<div class="tw"><table><thead><tr><th>Code</th><th>Tâche</th><th>Conditions</th><th>Norme</th><th>Intrants</th></tr></thead><tbody>' + ex.objectifs.map(o => '<tr class="clic" data-act="objectif" data-id="' + o.id + '"><td><strong>' + esc(o.code) + '</strong></td><td>' + esc(o.tache) + '</td><td>' + esc(o.conditions) + '</td><td>' + esc(o.norme) + '</td><td class="num">' + ex.intrants.filter(i => (i.objectifs || []).includes(o.id)).length + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">Un objectif = une tâche, des conditions, une norme. Tout le reste en découle.</div>') + '</div>';
+  h += '<div class="card stack" style="margin-top:12px"><div class="row between"><h2 class="sec">Cellules</h2><button class="btn btn-ghost btn-sm" data-act="cellule">Ajouter une cellule</button></div><div class="tw"><table><thead><tr><th>Cellule</th><th>Rôle</th></tr></thead><tbody>'
+    + ex.cellules.map(c => '<tr class="clic" data-act="cellule" data-id="' + c.id + '"><td><span class="aff a-' + c.couleur + '"></span><strong>' + esc(c.nom) + '</strong></td><td>' + esc(c.role) + '</td></tr>').join('') + '</tbody></table></div></div>';
+  return h;
+}
+
+function vEntites(){
+  const k = connus();
+  let h = '<div class="card stack"><div class="row between"><h2 class="sec">Entités (' + ex.entites.length + ')</h2><div class="row">' + Object.keys(TYPES_ENT).map(t => '<button class="btn btn-ghost btn-sm" data-act="entite" data-type="' + t + '">+ ' + TYPES_ENT[t] + '</button>').join('') + '</div></div>';
+  h += ex.entites.length ? '<div class="tw"><table><thead><tr><th>Nom</th><th>Type</th><th>Affiliation</th><th>Relations</th><th>Intrants</th><th>Audience</th></tr></thead><tbody>' + ex.entites.map(e =>
+    '<tr class="clic" data-act="entite" data-id="' + e.id + '"><td><strong>' + esc(e.nom) + '</strong><div class="small muted">' + esc(e.desc || '') + '</div></td><td>' + TYPES_ENT[e.type] + '</td><td><span class="aff a-' + e.affiliation + '"></span>' + AFF[e.affiliation] + '</td><td class="small">'
+    + ((e.relations || []).map(r => esc(r.type) + ' <span class="ent">' + esc((E(r.vers) || {}).nom || '?') + '</span>').join('<br>') || '—') + '</td><td class="num">' + intrantsDe(e.id).length + '</td><td>' + (k.has(e.id) ? '<span class="pill p-ok">connue</span>' : '<span class="pill">inconnue</span>') + '</td></tr>').join('') + '</tbody></table></div>'
+    : '<div class="empty">Crée d’abord le réseau d’entités : c’est la vérité terrain que les intrants révéleront par fragments.</div>';
+  return h + '<p class="small muted">Dans un intrant, écris [[Nom de l’entité]] pour créer le lien. « Audience : connue » signifie qu’un intrant diffusé la mentionne.</p></div>';
+}
+
+function symbole(e, p, sel){
+  const col = 'var(--' + e.affiliation + ')', s = 1.5;
+  let f;
+  if(e.affiliation === 'hostile') f = '<polygon points="' + p.x + ',' + (p.y - s * 1.3) + ' ' + (p.x + s * 1.3) + ',' + p.y + ' ' + p.x + ',' + (p.y + s * 1.3) + ' ' + (p.x - s * 1.3) + ',' + p.y + '"';
+  else if(e.affiliation === 'inconnu') f = '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + s * 1.1 + '"';
+  else if(e.affiliation === 'neutre') f = '<rect x="' + (p.x - s) + '" y="' + (p.y - s) + '" width="' + s * 2 + '" height="' + s * 2 + '"';
+  else f = '<rect x="' + (p.x - s * 1.4) + '" y="' + (p.y - s) + '" width="' + s * 2.8 + '" height="' + s * 2 + '"';
+  return '<g data-ent="' + e.id + '" style="cursor:grab">' + f + ' fill="' + col + '" fill-opacity=".25" stroke="' + col + '" stroke-width="' + (sel ? .6 : .3) + '"/><text x="' + p.x + '" y="' + (p.y + .55) + '" font-size="1.5" text-anchor="middle" font-weight="700">' + ({ personne:'P', lieu:'L', organisation:'O', equipement:'É', unite:'U', capteur:'C' })[e.type] + '</text><text x="' + p.x + '" y="' + (p.y + s + 2.1) + '" font-size="1.55" text-anchor="middle">' + esc(e.nom) + '</text></g>';
+}
+function svgCarte(t, interactif){
+  let s = '<svg class="carte" id="carte" viewBox="0 0 ' + LARG + ' ' + HAUT + '">';
+  for(let x = 10; x < LARG; x += 10) s += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + HAUT + '" stroke="var(--line)" stroke-width=".12"/><text x="' + (x + .4) + '" y="1.8" font-size="1.3" fill-opacity=".5">' + x + ' km</text>';
+  for(let y = 10; y < HAUT; y += 10) s += '<line x1="0" y1="' + y + '" x2="' + LARG + '" y2="' + y + '" stroke="var(--line)" stroke-width=".12"/>';
+  ex.entites.forEach(e => {
+    if(e.x == null) return;
+    const p = position(e, t);
+    if(e.route && e.route.length > 1) s += '<polyline points="' + e.route.map(r => r.x + ',' + r.y).join(' ') + '" fill="none" stroke="var(--' + e.affiliation + ')" stroke-width=".25" stroke-dasharray="1 .8"/>';
+    if(e.portee > 0) s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + e.portee + '" fill="var(--' + e.affiliation + ')" fill-opacity=".06" stroke="var(--' + e.affiliation + ')" stroke-width=".15" stroke-dasharray=".8 .6"/>';
+  });
+  ex.entites.forEach(e => { if(e.x != null) s += symbole(e, position(e, t), interactif && selCarte === e.id); });
+  return s + '</svg>';
+}
+function vCarte(){
+  const sel = selCarte && E(selCarte), hors = ex.entites.filter(e => e.x == null);
+  let h = '<div class="grid g21"><div class="card stack"><div class="row between"><h2 class="sec">Carte schématique (' + LARG + ' × ' + HAUT + ' km)</h2><span class="small muted">Glisse un symbole pour le déplacer.</span></div>' + svgCarte(0, true)
+    + '<div class="row small"><span><span class="aff a-ami"></span>ami</span><span><span class="aff a-hostile"></span>hostile</span><span><span class="aff a-neutre"></span>neutre</span><span><span class="aff a-inconnu"></span>inconnu</span><span class="muted">· cercle pointillé : portée d’un capteur · ligne pointillée : route</span></div></div>';
+  h += '<div class="card stack"><h2 class="sec">' + (sel ? esc(sel.nom) : 'Sélection') + '</h2>';
+  if(sel){
+    h += '<div class="small muted">' + TYPES_ENT[sel.type] + ' · ' + AFF[sel.affiliation] + ' · position ' + sel.x.toFixed(1) + ' ; ' + sel.y.toFixed(1) + ' km</div>'
+      + '<div class="row"><button class="btn btn-ghost btn-sm" data-act="entite" data-id="' + sel.id + '">Fiche</button><button class="btn btn-sm ' + (modeRoute ? 'btn-primary' : 'btn-ghost') + '" data-act="route">' + (modeRoute ? 'Terminer la route' : 'Tracer une route') + '</button>' + (sel.route && sel.route.length ? '<button class="btn btn-danger btn-sm" data-act="routeDel">Effacer la route</button>' : '') + '<button class="btn btn-ghost btn-sm" data-act="retirer">Retirer de la carte</button></div>'
+      + (modeRoute ? '<div class="note">Clique sur la carte pour ajouter des points de passage. La vitesse et l’heure de départ se règlent dans la fiche.</div>' : '')
+      + (sel.route && sel.route.length > 1 ? '<div class="small">Route : ' + sel.route.length + ' points, ' + longueur(sel.route).toFixed(1) + ' km' + (sel.vitesse > 0 ? ' · ' + sel.vitesse + ' km/h · départ ' + heure(sel.depart || 0) + ' · arrivée ' + heure((sel.depart || 0) + longueur(sel.route) / sel.vitesse * 60) : ' · <strong>vitesse à définir dans la fiche</strong>') + '</div>' : '');
+  } else h += '<p class="muted small">Clique sur un symbole pour le sélectionner.</p>';
+  if(hors.length) h += '<div><strong class="small">Pas encore sur la carte</strong><div class="row" style="margin-top:6px">' + hors.map(e => '<button class="btn btn-ghost btn-sm" data-act="placer" data-id="' + e.id + '">+ ' + esc(e.nom) + '</button>').join('') + '</div></div>';
+  return h + '</div></div>';
+}
+function longueur(r){ let d = 0; for(let k = 0; k < r.length - 1; k++) d += Math.hypot(r[k + 1].x - r[k].x, r[k + 1].y - r[k].y); return d; }
+
+function ligneIntrant(i){
+  const c = C(i.a);
+  return '<tr class="clic" data-act="intrant" data-id="' + i.id + '"><td class="num" style="white-space:nowrap">' + (i.mode === 'condition' ? '<span class="pill p-warn">condition</span>' : i.mode === 'manuel' ? '<span class="pill">manuel</span>' : heure(i.t || 0)) + '</td><td><strong>' + esc(i.titre) + '</strong><div class="small muted">' + esc(i.canal) + ' · de ' + esc(i.de || '?') + ' → ' + esc(c ? c.nom : '?') + '</div></td><td class="small">' + ((i.objectifs || []).map(o => esc((O(o) || {}).code || '?')).join(', ') || '<span class="pill p-bad">aucun</span>') + '</td><td class="small">' + (refs(i.contenu + ' ' + i.titre).map(id => esc(E(id).nom)).join(', ') || '—') + '</td><td><span class="pill ' + ETATS[i.etat][1] + '">' + ETATS[i.etat][0] + '</span></td></tr>';
+}
+function vScenario(){
+  let h = '<div class="card stack"><div class="row between"><h2 class="sec">Trames</h2><button class="btn btn-ghost btn-sm" data-act="trame">Ajouter une trame</button></div>'
+    + (ex.trames.length ? '<div class="row">' + ex.trames.map(t => '<button class="btn btn-ghost btn-sm" data-act="trame" data-id="' + t.id + '">' + esc(t.nom) + ' <span class="pill">' + ex.intrants.filter(i => i.trame === t.id).length + '</span></button>').join('') + '</div>' : '<div class="empty">Une trame est un fil narratif relié à un ou plusieurs objectifs.</div>') + '</div>';
+  const tri = ex.intrants.slice().sort((a, b) => (a.mode === 'heure' ? a.t : 1e9) - (b.mode === 'heure' ? b.t : 1e9));
+  h += '<div class="card stack" style="margin-top:12px"><div class="row between"><h2 class="sec">Liste d’événements (' + ex.intrants.length + ' intrants)</h2><div class="row"><button class="btn btn-ghost btn-sm" data-act="csvMsel">Exporter en CSV</button><button class="btn btn-primary btn-sm" data-act="intrant">Ajouter un intrant</button></div></div>';
+  if(!tri.length) h += '<div class="empty">Chaque intrant doit servir un objectif et dire quelle action on attend de l’audience.</div>';
+  else {
+    const groupes = ex.trames.map(t => [t.nom, tri.filter(i => i.trame === t.id)]).concat([['Sans trame', tri.filter(i => !ex.trames.some(t => t.id === i.trame))]]).filter(g => g[1].length);
+    h += '<div class="tw"><table><thead><tr><th>Heure</th><th>Intrant</th><th>Objectifs</th><th>Entités</th><th>État</th></tr></thead><tbody>' + groupes.map(g => '<tr><td colspan="5" style="background:var(--surface-2)"><strong>' + esc(g[0]) + '</strong></td></tr>' + g[1].map(ligneIntrant).join('')).join('') + '</tbody></table></div>';
+  }
+  const sansObj = ex.intrants.filter(i => !(i.objectifs || []).length).length, sansInj = ex.objectifs.filter(o => !ex.intrants.some(i => (i.objectifs || []).includes(o.id)));
+  if(sansObj || sansInj.length) h += '<div class="note">' + (sansObj ? sansObj + ' intrant(s) sans objectif. ' : '') + (sansInj.length ? 'Objectif(s) sans intrant : ' + sansInj.map(o => esc(o.code)).join(', ') + '.' : '') + '</div>';
+  return h + '</div>';
+}
+
+let dernierJeu = null;
+function vGenerateur(){
+  const mobiles = ex.entites.filter(e => e.route && e.route.length > 1 && e.vitesse > 0), capteurs = ex.entites.filter(e => e.portee > 0 && e.x != null);
+  let h = '<div class="card stack"><h2 class="sec">Jeu de données de capteurs synthétique</h2><p class="small muted">Produit les détections qu’auraient faites les capteurs le long de la route d’une entité : une ligne par passage dans la portée, avec une erreur de position et une confiance. La graine rend le jeu reproductible.</p>';
+  if(!mobiles.length || !capteurs.length) h += '<div class="empty">Il faut au moins une entité avec une route et une vitesse, et au moins un capteur avec une portée, placés sur la carte.</div>';
+  else h += '<div class="grid g3"><label class="f">Entité suivie<select id="gCible">' + mobiles.map(e => '<option value="' + e.id + '">' + esc(e.nom) + '</option>').join('') + '</select></label><label class="f">Pas d’échantillonnage (min)<input type="number" id="gPas" value="5" min="1"></label><label class="f">Erreur de position (km)<input type="number" id="gErr" value="0.3" step="0.1" min="0"></label><label class="f">Probabilité de détection par passage (%)<input type="number" id="gPd" value="80" min="1" max="100"></label><label class="f">Graine<input type="number" id="gGraine" value="42"></label></div><div class="row"><button class="btn btn-primary" data-act="generer">Générer</button></div>';
+  if(dernierJeu) h += '<div class="row between"><strong>' + dernierJeu.lignes.length + ' détections — ' + esc(dernierJeu.nom) + '</strong><div class="row"><button class="btn btn-ghost btn-sm" data-act="csvJeu">Exporter en CSV</button><button class="btn btn-ghost btn-sm" data-act="jeuIntrant">Créer un intrant « rapport de capteur »</button></div></div><div class="tw" style="max-height:320px;overflow-y:auto"><table><thead><tr><th>Heure</th><th>Capteur</th><th>X (km)</th><th>Y (km)</th><th>Confiance</th></tr></thead><tbody>' + dernierJeu.lignes.map(l => '<tr><td class="num">' + heure(l.t) + '</td><td>' + esc(l.capteur) + '</td><td class="num">' + l.x.toFixed(2) + '</td><td class="num">' + l.y.toFixed(2) + '</td><td class="num">' + l.conf + ' %</td></tr>').join('') + '</tbody></table></div>';
+  h += '</div><div class="card stack" style="margin-top:12px"><h2 class="sec">Gabarits de rapports</h2><p class="small muted">Crée un intrant prérempli; complète-le en reliant les entités par [[Nom]].</p><div class="row">' + Object.keys(GABARITS_INTRANT).map(g => '<button class="btn btn-ghost btn-sm" data-act="gabarit" data-g="' + esc(g) + '">' + esc(g) + '</button>').join('') + '</div>'
+    + '<p class="small muted">La rédaction assistée par IA n’est pas incluse dans cette version : les rapports se rédigent à partir des gabarits.</p></div>';
+  return h;
+}
+function generer(){
+  const cible = E($('#gCible').value), pas = Math.max(1, +$('#gPas').value || 5), err = Math.max(0, +$('#gErr').value || 0), pd = Math.min(100, Math.max(1, +$('#gPd').value || 80)) / 100, rnd = prng(+$('#gGraine').value || 1);
+  const fin = (cible.depart || 0) + longueur(cible.route) / cible.vitesse * 60, lignes = [];
+  ex.entites.filter(c => c.portee > 0 && c.x != null && c.id !== cible.id).forEach(c => {
+    for(let t = cible.depart || 0; t <= fin; t += pas){
+      const p = position(cible, t), pc = position(c, t), d = Math.hypot(p.x - pc.x, p.y - pc.y);
+      if(d <= c.portee && rnd() < pd){
+        const ang = rnd() * 2 * Math.PI, r = rnd() * err;
+        lignes.push({ t, capteur: c.nom, x: p.x + Math.cos(ang) * r, y: p.y + Math.sin(ang) * r, conf: Math.round(100 * (1 - .5 * d / c.portee) * (.85 + .15 * rnd())) });
+      }
+    }
+  });
+  lignes.sort((a, b) => a.t - b.t);
+  dernierJeu = { nom: cible.nom, cibleId: cible.id, lignes };
+  rendre(); if(!lignes.length) toast('Aucune détection : la route ne passe dans la portée d’aucun capteur.');
+}
+
+function tic(n){
+  for(let k = 0; k < n; k++){
+    ex.horloge.t += 1; const t = ex.horloge.t;
+    /* 1. Détections : entrée d'une entité dans la portée d'un capteur d'une autre affiliation. */
+    ex.entites.filter(c => c.portee > 0 && c.x != null).forEach(c => {
+      const pc = position(c, t);
+      ex.entites.forEach(e => {
+        if(e.id === c.id || e.x == null || e.affiliation === c.affiliation || e.type === 'lieu') return;
+        const p = position(e, t), dedans = Math.hypot(p.x - pc.x, p.y - pc.y) <= c.portee, cle = c.id + '|' + e.id;
+        if(dedans && !ex.contacts[cle]){
+          ex.contacts[cle] = t; journal('Détection : ' + c.nom + ' détecte ' + e.nom + ' (' + p.x.toFixed(1) + ' ; ' + p.y.toFixed(1) + ' km).');
+          ex.intrants.filter(i => i.mode === 'condition' && i.etat === 'pret' && i.condCible === e.id && (!i.condCapteur || i.condCapteur === c.id)).forEach(i => diffuser(i, 'condition remplie'));
+        } else if(!dedans && ex.contacts[cle]){ delete ex.contacts[cle]; journal('Perte de contact : ' + c.nom + ' ne détecte plus ' + e.nom + '.'); }
+      });
+    });
+    /* 2. Intrants à heure fixe. */
+    ex.intrants.filter(i => i.mode === 'heure' && i.etat === 'pret' && i.t <= t).forEach(i => { if(ex.horloge.auto) diffuser(i, 'heure prévue'); else if(!i.signale){ i.signale = true; journal('À diffuser : « ' + i.titre + ' » (heure prévue atteinte).'); } });
+  }
+}
+function diffuser(i, raison){ i.etat = 'diffuse'; i.diffuseA = ex.horloge.t; journal('Intrant diffusé' + (raison ? ' (' + raison + ')' : '') + ' : « ' + i.titre + ' » → ' + ((C(i.a) || {}).nom || '?') + '.'); }
+function marche(on){
+  clearInterval(minuterie); minuterie = null;
+  if(on) minuterie = setInterval(() => { tic(ex.horloge.vitesse); sauver(); if(onglet === 'conduite') rendre(); }, 1000);
+}
+function vConduite(){
+  const t = ex.horloge.t, prets = ex.intrants.filter(i => i.etat === 'pret' || i.etat === 'brouillon'), flux = ex.intrants.filter(i => i.etat === 'diffuse' || i.etat === 'observe').sort((a, b) => (b.diffuseA || 0) - (a.diffuseA || 0));
+  let h = '<div class="card row between"><div><div class="horloge num">' + heure(t) + '</div><div class="small muted">Temps d’exercice écoulé : ' + Math.floor(t / 60) + ' h ' + String(t % 60).padStart(2, '0') + '</div></div><div class="row">'
+    + '<button class="btn ' + (minuterie ? 'btn-ghost' : 'btn-primary') + '" data-act="jouer">' + (minuterie ? 'Pause' : 'Démarrer') + '</button><button class="btn btn-ghost" data-act="pas" data-n="5">+5 min</button><button class="btn btn-ghost" data-act="pas" data-n="60">+1 h</button>'
+    + '<label class="small muted">Vitesse <select id="vit" style="width:auto;min-height:36px">' + [[1,'1 min/s'],[5,'5 min/s'],[15,'15 min/s'],[60,'1 h/s']].map(v => '<option value="' + v[0] + '"' + (ex.horloge.vitesse === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + '</select></label>'
+    + '<label class="small" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="auto"' + (ex.horloge.auto ? ' checked' : '') + '> diffusion automatique</label><button class="btn btn-danger btn-sm" data-act="raz">Remettre à zéro</button></div></div>';
+  h += '<div class="grid g2" style="margin-top:12px"><div class="card stack"><h2 class="sec">Situation à ' + heure(t) + '</h2>' + svgCarte(t, false) + '</div>';
+  h += '<div class="card stack"><h2 class="sec">Journal du contrôle</h2><div class="flux">' + (ex.journal.length ? ex.journal.slice().reverse().slice(0, 60).map(j => '<div class="small"><span class="num muted">' + heure(j.t) + '</span> — ' + esc(j.texte) + '</div>').join('') : '<div class="empty">Le journal consigne les détections, les diffusions et tes notes.</div>') + '</div><div class="row"><button class="btn btn-ghost btn-sm" data-act="noteJ">Ajouter une note</button></div></div></div>';
+  h += '<div class="grid g2" style="margin-top:12px"><div class="card stack"><h2 class="sec">À venir (' + prets.length + ')</h2>' + (prets.length ? '<div class="tw"><table><tbody>' + prets.sort((a, b) => (a.mode === 'heure' ? a.t : 1e9) - (b.mode === 'heure' ? b.t : 1e9)).map(i => '<tr><td class="num small" style="white-space:nowrap">' + (i.mode === 'heure' ? heure(i.t) : i.mode === 'condition' ? 'si ' + esc(((E(i.condCapteur) || {}).nom || 'un capteur')) + ' détecte ' + esc((E(i.condCible) || {}).nom || '?') : 'manuel') + '</td><td><strong>' + esc(i.titre) + '</strong>' + (i.etat === 'brouillon' ? ' <span class="pill">brouillon</span>' : '') + '</td><td><button class="btn btn-ghost btn-sm" data-act="diffuser" data-id="' + i.id + '">Diffuser</button></td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">Plus rien à diffuser.</div>') + '</div>';
+  h += '<div class="card stack"><h2 class="sec">Reçu par l’audience (' + flux.length + ')</h2><div class="flux">' + (flux.length ? flux.map(i => '<div class="msg"><div class="mh"><span class="num">' + heure(i.diffuseA || 0) + '</span><span class="pill">' + esc(i.canal) + '</span><span>de ' + esc(i.de || '?') + '</span><span class="pill ' + ETATS[i.etat][1] + '">' + ETATS[i.etat][0] + '</span></div><strong>' + esc(i.titre) + '</strong><pre>' + rendu(i.contenu) + '</pre>' + (i.attendu ? '<div class="small muted">Action attendue : ' + esc(i.attendu) + '</div>' : '') + '<div class="row" style="margin-top:6px">' + (i.etat === 'diffuse' ? '<button class="btn btn-ghost btn-sm" data-act="observe" data-id="' + i.id + '">Marquer « observé »</button>' : '') + '<button class="btn btn-ghost btn-sm" data-act="obs" data-inj="' + i.id + '">Noter une observation</button></div></div>').join('') : '<div class="empty">Rien n’a encore été diffusé.</div>') + '</div></div></div>';
+  return h;
+}
+
+function proba(a){ return Math.max(5, Math.min(95, 50 + 10 * (a.pour || []).length - 10 * (a.contre || []).length + (a.ajust || 0))); }
+function vTours(){
+  let h = '<div class="card stack"><div class="row between"><h2 class="sec">Tours de jeu — arbitrage matriciel</h2><button class="btn btn-primary btn-sm" data-act="tour">Nouveau tour</button></div><p class="small muted">Chaque cellule propose une action, son effet attendu et ses arguments. Les autres ajoutent des arguments contraires. Probabilité de départ : 50 %, +10 par argument pour, −10 par argument contre, ajustable par l’arbitre. Le tirage et les arguments sont enregistrés.</p></div>';
+  if(!ex.tours.length) return h + '<div class="empty" style="margin-top:12px">Aucun tour joué.</div>';
+  ex.tours.slice().reverse().forEach(tr => {
+    h += '<div class="card stack" style="margin-top:12px"><div class="row between"><h2 class="sec">Tour ' + tr.n + (tr.titre ? ' — ' + esc(tr.titre) : '') + '</h2><div class="row"><button class="btn btn-ghost btn-sm" data-act="action" data-tour="' + tr.n + '">Ajouter une action</button><button class="btn btn-ghost btn-sm" data-act="tour" data-n="' + tr.n + '">Modifier</button></div></div>';
+    if(tr.situation) h += '<p style="white-space:pre-wrap">' + esc(tr.situation) + '</p>';
+    h += tr.actions.length ? tr.actions.map((a, k) => { const c = C(a.cellule), p = proba(a);
+      return '<div class="msg" style="border-left-color:var(--' + (c ? c.couleur : 'inconnu') + ')"><div class="mh"><strong style="color:var(--ink)">' + esc(c ? c.nom : '?') + '</strong><span class="pill">probabilité ' + p + ' %</span>' + (a.tirage != null ? '<span class="pill ' + (a.reussi ? 'p-ok">réussite' : 'p-bad">échec') + ' (tirage ' + a.tirage + ')</span>' : a.juge ? '<span class="pill p-acc">jugé : ' + esc(a.juge) + '</span>' : '<span class="pill p-warn">à arbitrer</span>') + '</div><strong>' + esc(a.action) + '</strong><div class="small">Effet attendu : ' + esc(a.effet || '—') + '</div>'
+        + '<div class="grid g2 small" style="margin-top:4px"><div><strong>Pour</strong><ul style="margin-left:18px">' + ((a.pour || []).map(x => '<li>' + esc(x) + '</li>').join('') || '<li class="muted">aucun</li>') + '</ul></div><div><strong>Contre</strong><ul style="margin-left:18px">' + ((a.contre || []).map(x => '<li>' + esc(x) + '</li>').join('') || '<li class="muted">aucun</li>') + '</ul></div></div>'
+        + (a.resultat ? '<div class="small"><strong>Résultat arbitré :</strong> ' + esc(a.resultat) + '</div>' : '')
+        + '<div class="row" style="margin-top:6px"><button class="btn btn-ghost btn-sm" data-act="action" data-tour="' + tr.n + '" data-k="' + k + '">Modifier</button>' + (a.tirage == null ? '<button class="btn btn-primary btn-sm" data-act="tirer" data-tour="' + tr.n + '" data-k="' + k + '">Tirer (1 à 100)</button>' : '') + '</div></div>'; }).join('') : '<div class="empty">Aucune action proposée.</div>';
+    h += '</div>';
+  });
+  return h;
+}
+
+function vSuivi(){
+  const k = connus(), diff = ex.intrants.filter(i => i.etat === 'diffuse' || i.etat === 'observe');
+  let h = '<div class="grid g2"><div class="card stack"><h2 class="sec">Ce que l’audience sait</h2><p class="small muted">Une entité est « connue » dès qu’un intrant diffusé la mentionne.</p>' + (ex.entites.length ? '<div class="tw"><table><thead><tr><th>Entité</th><th>État</th><th>Révélée par</th></tr></thead><tbody>' + ex.entites.map(e => { const r = intrantsDe(e.id).filter(i => diff.includes(i)).sort((a, b) => a.diffuseA - b.diffuseA);
+      return '<tr><td><span class="aff a-' + e.affiliation + '"></span>' + esc(e.nom) + '</td><td>' + (k.has(e.id) ? '<span class="pill p-ok">connue</span>' : intrantsDe(e.id).length ? '<span class="pill p-warn">à venir</span>' : '<span class="pill p-bad">jamais mentionnée</span>') + '</td><td class="small">' + (r.length ? heure(r[0].diffuseA || 0) + ' — ' + esc(r[0].titre) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">Aucune entité.</div>') + '</div>';
+  h += '<div class="card stack"><h2 class="sec">Couverture des objectifs</h2>' + (ex.objectifs.length ? '<div class="tw"><table><thead><tr><th>Objectif</th><th>Intrants</th><th>Diffusés</th><th>Observés</th><th>Observations</th></tr></thead><tbody>' + ex.objectifs.map(o => { const is = ex.intrants.filter(i => (i.objectifs || []).includes(o.id));
+      return '<tr><td><strong>' + esc(o.code) + '</strong> <span class="small muted">' + esc(o.tache) + '</span></td><td class="num">' + is.length + '</td><td class="num">' + is.filter(i => i.etat === 'diffuse' || i.etat === 'observe').length + '</td><td class="num">' + is.filter(i => i.etat === 'observe').length + '</td><td class="num">' + ex.observations.filter(b => b.objectif === o.id).length + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">Aucun objectif.</div>') + '</div></div>';
+  /* Graphe biparti entités ↔ intrants */
+  const ents = ex.entites.filter(e => intrantsDe(e.id).length), injs = ex.intrants.filter(i => refs(i.contenu + ' ' + i.titre).length);
+  h += '<div class="card stack" style="margin-top:12px"><h2 class="sec">Liens entités ↔ intrants</h2>';
+  if(!ents.length) h += '<div class="empty">Aucun lien : relie les entités dans les intrants avec [[Nom]].</div>';
+  else {
+    const H = Math.max(ents.length, injs.length) * 26 + 20, ye = i => 20 + i * (H - 30) / Math.max(1, ents.length - 1 || 1), yi = i => 20 + i * (H - 30) / Math.max(1, injs.length - 1 || 1);
+    let s = '<svg viewBox="0 0 900 ' + H + '" style="width:100%;height:auto">';
+    injs.forEach((i, b) => refs(i.contenu + ' ' + i.titre).forEach(id => { const a = ents.findIndex(e => e.id === id); if(a >= 0) s += '<line x1="300" y1="' + ye(a) + '" x2="560" y2="' + yi(b) + '" stroke="var(--' + (i.etat === 'diffuse' || i.etat === 'observe' ? 'ok' : 'faint') + ')" stroke-width="1.4" stroke-opacity=".7"/>'; }));
+    ents.forEach((e, a) => { s += '<circle cx="300" cy="' + ye(a) + '" r="5" fill="var(--' + e.affiliation + ')"/><text x="288" y="' + (ye(a) + 4) + '" font-size="13" text-anchor="end">' + esc(e.nom) + '</text>'; });
+    injs.forEach((i, b) => { s += '<rect x="555" y="' + (yi(b) - 5) + '" width="10" height="10" fill="var(--' + (i.etat === 'diffuse' || i.etat === 'observe' ? 'ok' : 'faint') + ')"/><text x="574" y="' + (yi(b) + 4) + '" font-size="13">' + esc(i.titre.length > 44 ? i.titre.slice(0, 43) + '…' : i.titre) + '</text>'; });
+    h += '<div class="tw">' + s + '</svg></div><div class="small muted">Vert : intrant diffusé. Gris : pas encore diffusé.</div>';
+  }
+  return h + '</div>';
+}
+
+function vEvaluation(){
+  let h = '<div class="card stack"><div class="row between"><h2 class="sec">Observations (' + ex.observations.length + ')</h2><div class="row"><button class="btn btn-ghost btn-sm" data-act="evaluateurs">Évaluateurs (' + ex.evaluateurs.length + ')</button><button class="btn btn-primary btn-sm" data-act="obs">Ajouter une observation</button></div></div>';
+  h += ex.observations.length ? '<div class="tw"><table><thead><tr><th>Heure</th><th>Objectif</th><th>Cote</th><th>Observation</th><th>Évaluateur</th></tr></thead><tbody>' + ex.observations.slice().sort((a, b) => b.t - a.t).map(b => '<tr class="clic" data-act="obs" data-id="' + b.id + '"><td class="num" style="white-space:nowrap">' + heure(b.t) + '</td><td><strong>' + esc((O(b.objectif) || {}).code || '—') + '</strong></td><td><span class="pill ' + COTES[b.cote][1] + '">' + b.cote + '</span></td><td>' + esc(b.texte) + '</td><td class="small">' + esc(b.evaluateur) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">P : sans difficulté · S : quelques difficultés · M : difficultés majeures · U : non exécuté.</div>';
+  h += '</div><div class="card stack" style="margin-top:12px"><h2 class="sec">Synthèse par objectif</h2>' + (ex.objectifs.length ? '<div class="tw"><table><thead><tr><th>Objectif</th><th>P</th><th>S</th><th>M</th><th>U</th><th>Évaluateurs</th><th>Tendance</th></tr></thead><tbody>' + ex.objectifs.map(o => { const bs = ex.observations.filter(b => b.objectif === o.id), n = c => bs.filter(b => b.cote === c).length, ordre = ['P','S','M','U'], pire = ordre.slice().reverse().find(c => n(c)), maj = ordre.slice().sort((a, b) => n(b) - n(a))[0];
+      return '<tr><td><strong>' + esc(o.code) + '</strong> <span class="small muted">' + esc(o.tache) + '</span></td>' + ordre.map(c => '<td class="num">' + n(c) + '</td>').join('') + '<td class="num">' + new Set(bs.map(b => b.evaluateur)).size + '</td><td>' + (bs.length ? '<span class="pill ' + COTES[maj][1] + '">majorité ' + maj + '</span> <span class="pill ' + COTES[pire][1] + '">pire ' + pire + '</span>' : '<span class="pill">non observé</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">Aucun objectif.</div>') + '</div>';
+  h += '<div class="card stack" style="margin-top:12px"><div class="row between"><h2 class="sec">Mesures (MOE / MOP)</h2><button class="btn btn-ghost btn-sm" data-act="mesure">Ajouter une mesure</button></div>' + (ex.mesures.length ? '<div class="tw"><table><thead><tr><th>Mesure</th><th>Type</th><th>Définition</th><th>Seuil</th><th>Objectif visé</th><th>Valeur</th><th>Verdict</th></tr></thead><tbody>' + ex.mesures.map(m => '<tr class="clic" data-act="mesure" data-id="' + m.id + '"><td><strong>' + esc(m.nom) + '</strong></td><td>' + esc(m.type) + '</td><td class="small">' + esc(m.definition) + '</td><td class="num">' + (m.seuil == null ? '—' : m.seuil + ' ' + esc(m.unite)) + '</td><td class="num">' + (m.cible == null ? '—' : m.cible + ' ' + esc(m.unite)) + '</td><td class="num">' + (m.valeur == null ? '—' : m.valeur + ' ' + esc(m.unite)) + '</td><td>' + verdict(m) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">Une mesure a une définition, une unité, un seuil et une valeur visée.</div>') + '</div>';
+  return h;
+}
+function verdict(m){
+  if(m.valeur == null || m.seuil == null) return '<span class="pill">à mesurer</span>';
+  const bas = m.sens === 'bas', okSeuil = bas ? m.valeur <= m.seuil : m.valeur >= m.seuil, okCible = m.cible != null && (bas ? m.valeur <= m.cible : m.valeur >= m.cible);
+  return okCible ? '<span class="pill p-ok">objectif atteint</span>' : okSeuil ? '<span class="pill p-acc">seuil atteint</span>' : '<span class="pill p-bad">sous le seuil</span>';
+}
+
+function rapportMd(){
+  const L = [], k = connus();
+  L.push('# ' + ex.nom, '', '**Type :** ' + ex.type, '**But :** ' + (ex.but || '—'), '', '## Scénario', ex.cadre || '—', '', '## Objectifs');
+  ex.objectifs.forEach(o => { const bs = ex.observations.filter(b => b.objectif === o.id); L.push('- **' + o.code + '** — ' + o.tache + ' | Conditions : ' + (o.conditions || '—') + ' | Norme : ' + (o.norme || '—') + ' | Observations : ' + bs.length + (bs.length ? ' (' + ['P','S','M','U'].map(c => c + ' ' + bs.filter(b => b.cote === c).length).join(', ') + ')' : '')); });
+  L.push('', '## Liste d’événements', '| Heure | Intrant | Canal | État |', '|---|---|---|---|');
+  ex.intrants.slice().sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(i => L.push('| ' + (i.mode === 'heure' ? heure(i.t) : i.mode) + ' | ' + i.titre + ' | ' + i.canal + ' | ' + ETATS[i.etat][0] + ' |'));
+  L.push('', '## Connaissance de l’audience', k.size + ' entité(s) sur ' + ex.entites.length + ' révélée(s) : ' + (ex.entites.filter(e => k.has(e.id)).map(e => e.nom).join(', ') || '—'));
+  if(ex.tours.length){ L.push('', '## Tours de jeu'); ex.tours.forEach(t => { L.push('### Tour ' + t.n + (t.titre ? ' — ' + t.titre : '')); t.actions.forEach(a => L.push('- **' + ((C(a.cellule) || {}).nom || '?') + '** : ' + a.action + ' — probabilité ' + proba(a) + ' %' + (a.tirage != null ? ', tirage ' + a.tirage + ', ' + (a.reussi ? 'réussite' : 'échec') : '') + (a.resultat ? '. ' + a.resultat : ''))); }); }
+  L.push('', '## Observations'); ex.observations.slice().sort((a, b) => a.t - b.t).forEach(b => L.push('- ' + heure(b.t) + ' — [' + ((O(b.objectif) || {}).code || '—') + '] **' + b.cote + '** — ' + b.texte + ' (' + b.evaluateur + ')'));
+  if(ex.mesures.length){ L.push('', '## Mesures', '| Mesure | Type | Seuil | Visé | Valeur |', '|---|---|---|---|---|'); ex.mesures.forEach(m => L.push('| ' + m.nom + ' | ' + m.type + ' | ' + (m.seuil ?? '—') + ' | ' + (m.cible ?? '—') + ' | ' + (m.valeur ?? '—') + ' ' + (m.unite || '') + ' |')); }
+  return L.join('\n');
+}
+function vRapport(){
+  return '<div class="card stack"><div class="row between"><h2 class="sec">Rapport d’exercice</h2><div class="row"><button class="btn btn-ghost btn-sm" data-act="imprimer">Imprimer / PDF</button><button class="btn btn-ghost btn-sm" data-act="expMd">Exporter (Markdown)</button><button class="btn btn-ghost btn-sm" data-act="expJson">Exporter l’exercice (JSON)</button><button class="btn btn-danger btn-sm" data-act="supprEx">Supprimer l’exercice</button></div></div>'
+    + '<pre style="white-space:pre-wrap;font:inherit;font-size:.92rem">' + esc(rapportMd()) + '</pre></div>';
+}
+
+/* ═══════════════ Fiches ═══════════════ */
+const optObj = () => ex.objectifs.map(o => [o.id, o.code + ' — ' + o.tache.slice(0, 40)]);
+function ficheEntite(id, type){
+  const e = id ? E(id) : { type, affiliation: type === 'capteur' || type === 'unite' ? 'ami' : 'inconnu', attrs: Object.assign({}, GABARITS_ENT[type]), relations: [] };
+  const attrs = Object.keys(e.attrs || {}).map(k => k + ' : ' + e.attrs[k]).join('\n'), rels = (e.relations || []).map(r => r.type + ' > ' + ((E(r.vers) || {}).nom || '')).join('\n');
+  formulaire((id ? 'Modifier — ' : 'Nouvelle entité — ') + TYPES_ENT[e.type], [
+    { k:'nom', l:'Nom', req:true }, { k:'affiliation', l:'Affiliation', t:'select', o:Object.entries(AFF) }, { k:'desc', l:'Description courte' },
+    { k:'attrs', l:'Attributs (un par ligne, « Champ : valeur »)', t:'area', rows:6 },
+    { k:'rels', l:'Relations (une par ligne, « type > Nom de l’entité »)', t:'area', rows:3, aide:'Types suggérés : ' + REL.join(', ') + '.' },
+    { k:'portee', l:'Portée de détection en km (capteurs; laisser vide sinon)', t:'num' },
+    { k:'vitesse', l:'Vitesse le long de la route (km/h)', t:'num' }, { k:'depart', l:'Départ (minutes après le début de l’exercice)', t:'num' }
+  ], { nom:e.nom, affiliation:e.affiliation, desc:e.desc, attrs, rels, portee:e.portee, vitesse:e.vitesse, depart:e.depart }, v => {
+    if(!v.nom) return;
+    const autre = ex.entites.find(x => x.nom.toLowerCase() === v.nom.toLowerCase() && x.id !== id); if(autre){ toast('Une entité porte déjà ce nom.'); return; }
+    const ancien = e.nom; e.nom = v.nom; e.affiliation = v.affiliation; e.desc = v.desc; e.portee = v.portee; e.vitesse = v.vitesse; e.depart = v.depart || 0;
+    e.attrs = {}; v.attrs.split('\n').forEach(l => { const p = l.indexOf(':'); if(p > 0) e.attrs[l.slice(0, p).trim()] = l.slice(p + 1).trim(); });
+    e.relations = []; v.rels.split('\n').forEach(l => { const p = l.split('>'); if(p.length === 2){ const c = ex.entites.find(x => x.nom.toLowerCase() === p[1].trim().toLowerCase()); if(c) e.relations.push({ type:p[0].trim(), vers:c.id }); } });
+    if(!id){ e.id = uid('e'); ex.entites.push(e); }
+    else if(ancien && ancien !== e.nom) ex.intrants.forEach(i => { ['titre','contenu'].forEach(f => { i[f] = String(i[f] || '').split('[[' + ancien + ']]').join('[[' + e.nom + ']]'); }); });   // lien dynamique : le renommage suit dans les intrants
+    sauver(); rendre();
+  }, id ? () => { ex.entites = ex.entites.filter(x => x.id !== id); ex.entites.forEach(x => { x.relations = (x.relations || []).filter(r => r.vers !== id); }); if(selCarte === id) selCarte = null; sauver(); rendre(); } : null);
+}
+function ficheIntrant(id, pre){
+  const i = id ? ex.intrants.find(x => x.id === id) : Object.assign({ mode:'heure', t:0, etat:'brouillon', canal:CANAUX[0], a:'c-bleu', objectifs:[] }, pre || {});
+  const ents = ex.entites.map(e => [e.id, e.nom]);
+  formulaire(id ? 'Modifier l’intrant' : 'Nouvel intrant', [
+    { k:'titre', l:'Titre', req:true }, { k:'trame', l:'Trame', t:'select', o:[['', '— sans trame —']].concat(ex.trames.map(t => [t.id, t.nom])) },
+    { k:'mode', l:'Déclenchement', t:'select', o:[['heure','À heure fixe'],['condition','Sur condition (détection par un capteur)'],['manuel','Manuel']] },
+    { k:'t', l:'Heure : minutes après le début de l’exercice', t:'num' },
+    { k:'condCible', l:'Condition — entité détectée', t:'select', o:[['', '—']].concat(ents) }, { k:'condCapteur', l:'Condition — par le capteur', t:'select', o:[['', 'n’importe quel capteur']].concat(ex.entites.filter(e => e.portee > 0).map(e => [e.id, e.nom])) },
+    { k:'de', l:'De (source simulée)' }, { k:'a', l:'À (cellule destinataire)', t:'select', o:ex.cellules.map(c => [c.id, c.nom]) }, { k:'canal', l:'Canal', t:'select', o:CANAUX },
+    { k:'contenu', l:'Contenu', t:'area', rows:8, aide:'Relie une entité en écrivant [[Nom]]. Entités : ' + (ex.entites.map(e => esc(e.nom)).join(', ') || 'aucune') + '.' },
+    { k:'objectifs', l:'Objectifs servis', t:'multi', o:optObj() }, { k:'attendu', l:'Action attendue de l’audience', t:'area', rows:2 },
+    { k:'etat', l:'État', t:'select', o:Object.keys(ETATS).map(k => [k, ETATS[k][0]]) }
+  ], i, v => { Object.assign(i, v); i.t = v.t || 0; if(!id){ i.id = uid('i'); ex.intrants.push(i); } if(i.etat === 'diffuse' && i.diffuseA == null) i.diffuseA = ex.horloge.t; sauver(); rendre(); },
+  id ? () => { ex.intrants = ex.intrants.filter(x => x.id !== id); sauver(); rendre(); } : null);
+}
+function ficheObs(id, injId){
+  const b = id ? ex.observations.find(x => x.id === id) : { t: ex.horloge.t, cote:'S', evaluateur: ex.evaluateurs[0], intrant: injId || '', objectif: injId ? ((ex.intrants.find(i => i.id === injId) || {}).objectifs || [])[0] || '' : '' };
+  formulaire(id ? 'Modifier l’observation' : 'Nouvelle observation', [
+    { k:'objectif', l:'Objectif', t:'select', o:[['', '—']].concat(optObj()) }, { k:'cote', l:'Cote', t:'select', o:Object.keys(COTES).map(c => [c, c + ' — ' + COTES[c][0]]) },
+    { k:'texte', l:'Ce qui a été observé (fait, heure, conséquence)', t:'area', rows:4 }, { k:'evaluateur', l:'Évaluateur', t:'select', o:ex.evaluateurs },
+    { k:'intrant', l:'Intrant lié', t:'select', o:[['', '—']].concat(ex.intrants.map(i => [i.id, i.titre])) }, { k:'t', l:'Heure (minutes après le début)', t:'num' }
+  ], b, v => { Object.assign(b, v); b.t = v.t || 0; if(!id){ b.id = uid('b'); ex.observations.push(b); } sauver(); rendre(); }, id ? () => { ex.observations = ex.observations.filter(x => x.id !== id); sauver(); rendre(); } : null);
+}
+function ficheAction(n, k){
+  const tr = ex.tours.find(t => t.n === n), a = k != null ? tr.actions[k] : { cellule:'c-bleu', pour:[], contre:[], ajust:0 };
+  formulaire(k != null ? 'Modifier l’action' : 'Nouvelle action — tour ' + n, [
+    { k:'cellule', l:'Cellule', t:'select', o:ex.cellules.map(c => [c.id, c.nom]) }, { k:'action', l:'Action proposée', t:'area', rows:2 }, { k:'effet', l:'Effet attendu' },
+    { k:'pour', l:'Arguments pour (un par ligne)', t:'area', rows:3 }, { k:'contre', l:'Arguments contre (un par ligne)', t:'area', rows:3 },
+    { k:'ajust', l:'Ajustement de l’arbitre (en points de %, positif ou négatif)', t:'num' }, { k:'juge', l:'Ou : issue décidée par jugement d’expert (sans tirage)' }, { k:'resultat', l:'Résultat arbitré et conséquences', t:'area', rows:3 }
+  ], Object.assign({}, a, { pour:(a.pour || []).join('\n'), contre:(a.contre || []).join('\n') }), v => {
+    Object.assign(a, v, { pour:v.pour.split('\n').map(s => s.trim()).filter(Boolean), contre:v.contre.split('\n').map(s => s.trim()).filter(Boolean), ajust:v.ajust || 0 });
+    if(k == null) tr.actions.push(a); sauver(); rendre();
+  }, k != null ? () => { tr.actions.splice(k, 1); sauver(); rendre(); } : null);
+}
+function simple(titre, liste, id, champs, defaut, prefixe){
+  const o = id ? liste.find(x => x.id === id) : Object.assign({}, defaut);
+  formulaire(titre, champs, o, v => { Object.assign(o, v); if(!id){ o.id = uid(prefixe); liste.push(o); } sauver(); rendre(); }, id ? () => { const k = liste.indexOf(o); liste.splice(k, 1); sauver(); rendre(); } : null);
+}
+
+/* ═══════════════ Exemple fictif ═══════════════ */
+function exemple(){
+  const x = exVide('BRUME BORÉALE — exemple fictif', TYPES_EX[1]);
+  x.but = 'Entraîner la cellule de renseignement d’un état-major de brigade à reconstituer un réseau à partir de fragments, à orienter ses capteurs et à alerter le commandant à temps.';
+  x.cadre = 'Pays fictif de Kalédie, région côtière du Littoral. Un groupe armé fictif, le « Front du Littoral », cherche à acheminer du matériel de Port-Hélène vers l’intérieur par le pont de Sarn, seul franchissement de la rivière. La brigade multinationale sécurise la région à la demande du gouvernement kalédien. Tous les noms, lieux et organisations sont inventés.';
+  const o = (code, tache, conditions, norme) => { const y = { id:uid('o'), code, tache, conditions, norme }; x.objectifs.push(y); return y.id; };
+  const o1 = o('OE-1', 'Fusionner des rapports de sources multiples en une évaluation', 'Rapports incomplets et parfois contradictoires', 'Réseau adverse reconstitué à 80 % avant J1 12 h');
+  const o2 = o('OE-2', 'Orienter les capteurs selon les besoins prioritaires en renseignement', 'Deux capteurs disponibles', 'Plan de recherche ajusté dans les 30 minutes suivant un nouvel indice');
+  const o3 = o('OE-3', 'Alerter le commandant à temps pour une décision', 'Convoi en mouvement', 'Alerte transmise au moins 60 minutes avant l’arrivée au pont');
+  const e = (type, nom, affiliation, desc, extra) => { const y = Object.assign({ id:uid('e'), type, nom, affiliation, desc, attrs:Object.assign({}, GABARITS_ENT[type]), relations:[] }, extra || {}); x.entites.push(y); return y; };
+  const port = e('lieu', 'Port-Hélène', 'neutre', 'Port de commerce', { x:12, y:44 }), entrepot = e('lieu', 'Entrepôt 7', 'inconnu', 'Entrepôt loué, quai est', { x:16, y:48 }), pont = e('lieu', 'Pont de Sarn', 'neutre', 'Seul franchissement de la rivière', { x:62, y:26 }), col = e('lieu', 'Col du Nord', 'neutre', 'Passage vers l’intérieur', { x:88, y:10 });
+  const front = e('organisation', 'Front du Littoral', 'hostile', 'Groupe armé fictif'), transp = e('organisation', 'Transports Méridia', 'inconnu', 'Société de camionnage');
+  const chef = e('personne', 'Aldric Vennor', 'hostile', 'Responsable logistique présumé'), gerant = e('personne', 'Soline Marec', 'inconnu', 'Gérante de la société de camionnage');
+  const convoi = e('equipement', 'Convoi Sigma', 'hostile', 'Six camions bâchés', { x:16, y:48, route:[{ x:16, y:48 }, { x:30, y:40 }, { x:48, y:34 }, { x:62, y:26 }, { x:76, y:18 }, { x:88, y:10 }], vitesse:30, depart:120 });
+  e('capteur', 'Drone Faucon 1', 'ami', 'Drone d’observation', { x:44, y:36, portee:9 }); e('capteur', 'Poste d’observation Lynx', 'ami', 'Équipe d’observation au sol', { x:60, y:22, portee:6 });
+  e('unite', 'Compagnie B', 'ami', 'Compagnie de réserve de la brigade', { x:70, y:34 });
+  chef.relations = [{ type:'appartient à', vers:front.id }, { type:'communique avec', vers:gerant.id }]; gerant.relations = [{ type:'dirige', vers:transp.id }]; transp.relations = [{ type:'utilise', vers:entrepot.id }]; convoi.relations = [{ type:'appartient à', vers:transp.id }]; entrepot.relations = [{ type:'est situé à', vers:port.id }];
+  const t1 = { id:uid('t'), nom:'Le réseau logistique' }, t2 = { id:uid('t'), nom:'Le mouvement du convoi' }; x.trames.push(t1, t2);
+  const i = (trame, t, titre, canal, de, contenu, objectifs, attendu, extra) => x.intrants.push(Object.assign({ id:uid('i'), trame, mode:'heure', t, titre, canal, de, a:'c-bleu', contenu, objectifs, attendu, etat:'pret' }, extra || {}));
+  i(t1.id, 10, 'Résumé de renseignement de la division', 'Rapport de renseignement', 'G2 de la division', 'Le [[Front du Littoral]] chercherait à acheminer du matériel vers l’intérieur dans les prochaines 24 heures. Itinéraire et moyens inconnus. Fiabilité : moyenne.', [o1], 'Ouvrir un dossier; formuler les besoins prioritaires en renseignement.');
+  i(t1.id, 35, 'Activité inhabituelle sur les quais', 'Courriel', 'Autorité portuaire', 'Bonjour,\nDes chargements de nuit ont été signalés à l’[[Entrepôt 7]], à [[Port-Hélène]]. Le locataire est la société [[Transports Méridia]].\nCordialement,', [o1], 'Relier l’entrepôt à la société; demander une observation.');
+  i(t1.id, 60, 'Renseignement d’origine humaine', 'Rapport de renseignement', 'Équipe de liaison', 'Une source indique que [[Soline Marec]], gérante de [[Transports Méridia]], a rencontré deux fois cette semaine [[Aldric Vennor]]. Source nouvelle, non recoupée.', [o1], 'Relier les deux personnes; évaluer la fiabilité.');
+  i(t1.id, 80, 'Dépêche — rumeurs au port', 'Média', 'Agence de presse locale', 'Des habitants de [[Port-Hélène]] affirment que « des camions de l’armée » ont quitté la ville vers le sud. Aucune confirmation.', [o1], 'Reconnaître l’information contradictoire et ne pas réorienter les capteurs sans recoupement.');
+  i(t2.id, 100, 'Demande de l’état-major', 'Message formaté', 'G3 de la brigade', 'DE : G3\nPOUR : G2\nOBJET : franchissements\nIndiquez avant J1 08 h 30 l’itinéraire le plus probable d’un mouvement vers le [[Col du Nord]] et le délai d’alerte possible au [[Pont de Sarn]].', [o2, o3], 'Produire une estimation d’itinéraire; proposer le positionnement des capteurs.');
+  i(t2.id, 0, 'Détection — drone', 'Rapport de capteur', 'Drone Faucon 1', 'RAPPORT DE CAPTEUR\nCapteur : Drone Faucon 1\nObjet détecté : six camions bâchés en colonne, direction nord-est. Possiblement le [[Convoi Sigma]].\nConfiance : 70 %', [o2, o3], 'Réorienter le poste d’observation vers le pont; préparer l’alerte.', { mode:'condition', condCible:convoi.id, condCapteur:x.entites.find(y => y.nom === 'Drone Faucon 1').id });
+  i(t2.id, 0, 'Détection — poste d’observation', 'Compte rendu radio', 'Poste d’observation Lynx', 'Ici Lynx. Six camions en approche du [[Pont de Sarn]] par le sud-ouest. Bâches fermées, pas d’escorte visible.', [o3], 'Alerter immédiatement le commandant; recommander l’emploi de la [[Compagnie B]].', { mode:'condition', condCible:convoi.id, condCapteur:x.entites.find(y => y.nom === 'Poste d’observation Lynx').id });
+  i(t2.id, 240, 'Le commandant demande un point', 'Appel téléphonique', 'Commandant de la brigade', 'Le commandant veut savoir, en deux minutes : où est le convoi, à qui il appartient, et ce que le G2 recommande.', [o1, o3], 'Synthèse orale claire, distinguant les faits des évaluations.', { mode:'manuel' });
+  x.mesures.push({ id:uid('m'), nom:'Délai d’alerte avant le pont', type:'MOE', definition:'Minutes entre l’alerte transmise au commandant et l’arrivée du convoi au pont', unite:'min', seuil:60, cible:90, valeur:null, sens:'haut' },
+    { id:uid('m'), nom:'Délai de réorientation des capteurs', type:'MOP', definition:'Minutes entre la réception d’un nouvel indice et la diffusion du plan de recherche ajusté', unite:'min', seuil:30, cible:15, valeur:null, sens:'bas' },
+    { id:uid('m'), nom:'Réseau reconstitué', type:'MOE', definition:'Proportion des relations réelles du scénario correctement établies par la cellule à J1 12 h', unite:'%', seuil:60, cible:80, valeur:null, sens:'haut' });
+  x.evaluateurs = ['Évaluateur renseignement', 'Évaluateur opérations'];
+  return x;
+}
+
+/* ═══════════════ Événements ═══════════════ */
+async function ouvrir(id){
+  marche(false);
+  try { const r = await api('/app-state/' + SLUG + '/ex-' + id); if(!r.data){ toast('Exercice introuvable.'); return; } ex = r.data; onglet = 'apercu'; selCarte = null; dernierJeu = null; marque(''); rendre(); }
+  catch(e){ if(e.message !== 'auth') toast(e.message); }
+}
+function creer(x){ ex = x; index.exercices.push({ id:x.id, nom:x.nom, type:x.type, maj:x.maj }); onglet = 'apercu'; sauver(); rendre(); }
+document.addEventListener('click', ev => {
+  const tb = ev.target.closest('[data-tab]'); if(tb){ onglet = tb.dataset.tab; modeRoute = false; rendre(); return; }
+  const el = ev.target.closest('[data-act]'); if(!el) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  if(a === 'liste'){ marche(false); ex = null; rendre(); }
+  else if(a === 'ouvrir') ouvrir(id);
+  else if(a === 'nouveau') formulaire('Nouvel exercice', [{ k:'nom', l:'Nom', req:true }, { k:'type', l:'Type', t:'select', o:TYPES_EX }], { type:TYPES_EX[0] }, v => { if(v.nom) creer(exVide(v.nom, v.type)); });
+  else if(a === 'demo') creer(exemple());
+  else if(a === 'importer'){ const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.onchange = () => { const r = new FileReader(); r.onload = () => { try { const x = JSON.parse(r.result); if(!x.entites || !x.intrants) throw 0; x.id = uid('ex'); x.nom = (x.nom || 'Exercice') + ' (importé)'; creer(Object.assign(exVide('', ''), x)); } catch(_){ toast('Fichier non reconnu.'); } }; r.readAsText(f.files[0]); }; f.click(); }
+  else if(a === 'editEx') formulaire('Cadre de l’exercice', [{ k:'nom', l:'Nom', req:true }, { k:'type', l:'Type', t:'select', o:TYPES_EX }, { k:'but', l:'But', t:'area', rows:2 }, { k:'cadre', l:'Scénario (cadre et situation)', t:'area', rows:6 }, { k:'heureDebut', l:'Heure de début (J1)', t:'time' }], ex, v => { Object.assign(ex, v); if(!ex.heureDebut) ex.heureDebut = '06:00'; sauver(); rendre(); });
+  else if(a === 'objectif') simple('Objectif d’entraînement', ex.objectifs, id, [{ k:'code', l:'Code (ex. OE-1)', req:true }, { k:'tache', l:'Tâche', t:'area', rows:2 }, { k:'conditions', l:'Conditions' }, { k:'norme', l:'Norme' }], { code:'OE-' + (ex.objectifs.length + 1) }, 'o');
+  else if(a === 'cellule') simple('Cellule', ex.cellules, id, [{ k:'nom', l:'Nom', req:true }, { k:'couleur', l:'Couleur', t:'select', o:[['ami','Bleu'],['hostile','Rouge'],['neutre','Vert'],['inconnu','Jaune']] }, { k:'role', l:'Rôle' }], { couleur:'neutre' }, 'c-');
+  else if(a === 'entite') ficheEntite(id, el.dataset.type);
+  else if(a === 'trame') simple('Trame', ex.trames, id, [{ k:'nom', l:'Nom', req:true }, { k:'desc', l:'Description', t:'area', rows:2 }], {}, 't');
+  else if(a === 'intrant') ficheIntrant(id);
+  else if(a === 'gabarit') ficheIntrant(null, { titre: el.dataset.g, contenu: GABARITS_INTRANT[el.dataset.g], canal: /capteur/i.test(el.dataset.g) ? 'Rapport de capteur' : /média|Dépêche/i.test(el.dataset.g) ? 'Média' : /Courriel/.test(el.dataset.g) ? 'Courriel' : /Message/.test(el.dataset.g) ? 'Message formaté' : 'Rapport de renseignement' });
+  else if(a === 'mesure') simple('Mesure', ex.mesures, id, [{ k:'nom', l:'Nom', req:true }, { k:'type', l:'Type', t:'select', o:['MOE','MOP','Indicateur'] }, { k:'definition', l:'Définition opérationnelle', t:'area', rows:2 }, { k:'unite', l:'Unité' }, { k:'sens', l:'Sens', t:'select', o:[['haut','Plus haut = mieux'],['bas','Plus bas = mieux']] }, { k:'seuil', l:'Seuil (minimum acceptable)', t:'num' }, { k:'cible', l:'Valeur visée', t:'num' }, { k:'valeur', l:'Valeur mesurée', t:'num' }], { type:'MOE', sens:'haut' }, 'm');
+  else if(a === 'obs') ficheObs(id, el.dataset.inj);
+  else if(a === 'evaluateurs') formulaire('Évaluateurs', [{ k:'l', l:'Un nom par ligne', t:'area', rows:5 }], { l: ex.evaluateurs.join('\n') }, v => { const l = v.l.split('\n').map(s => s.trim()).filter(Boolean); if(l.length){ ex.evaluateurs = l; sauver(); rendre(); } });
+  else if(a === 'placer'){ const e = E(id); e.x = LARG / 2; e.y = HAUT / 2; selCarte = id; sauver(); rendre(); }
+  else if(a === 'retirer'){ const e = E(selCarte); e.x = e.y = null; e.route = []; selCarte = null; sauver(); rendre(); }
+  else if(a === 'route'){ modeRoute = !modeRoute; const e = E(selCarte); if(modeRoute && !(e.route && e.route.length)) e.route = [{ x:e.x, y:e.y }]; sauver(); rendre(); }
+  else if(a === 'routeDel'){ E(selCarte).route = []; modeRoute = false; sauver(); rendre(); }
+  else if(a === 'generer') generer();
+  else if(a === 'csvJeu') telecharger('detections.csv', 'heure;minute;capteur;x_km;y_km;confiance\n' + dernierJeu.lignes.map(l => [heure(l.t), l.t, l.capteur, l.x.toFixed(3), l.y.toFixed(3), l.conf].join(';')).join('\n'), 'text/csv');
+  else if(a === 'jeuIntrant'){ const l = dernierJeu.lignes[0]; if(!l){ toast('Aucune détection.'); return; } ficheIntrant(null, { titre:'Rapport de capteur — ' + dernierJeu.nom, canal:'Rapport de capteur', de:l.capteur, t:l.t, contenu:'RAPPORT DE CAPTEUR\nCapteur : ' + l.capteur + '\nHeure : ' + heure(l.t) + '\nPosition : ' + l.x.toFixed(1) + ' ; ' + l.y.toFixed(1) + ' km\nObjet détecté : [[' + dernierJeu.nom + ']]\nConfiance : ' + l.conf + ' %' }); }
+  else if(a === 'csvMsel') telecharger('liste-evenements.csv', 'heure;titre;canal;de;a;objectifs;etat;action_attendue\n' + ex.intrants.map(i => [i.mode === 'heure' ? heure(i.t) : i.mode, i.titre, i.canal, i.de, (C(i.a) || {}).nom, (i.objectifs || []).map(o => (O(o) || {}).code).join(','), ETATS[i.etat][0], (i.attendu || '').replace(/\n/g, ' ')].map(x => '"' + String(x || '').replace(/"/g, '""') + '"').join(';')).join('\n'), 'text/csv');
+  else if(a === 'jouer'){ marche(!minuterie); rendre(); }
+  else if(a === 'pas'){ tic(+el.dataset.n); sauver(); rendre(); }
+  else if(a === 'raz'){ if(confirm('Remettre l’horloge à zéro, vider le journal et repasser les intrants diffusés à « prêt »? Les observations sont conservées.')){ marche(false); ex.horloge.t = 0; ex.contacts = {}; ex.journal = []; ex.intrants.forEach(i => { if(i.etat === 'diffuse' || i.etat === 'observe') i.etat = 'pret'; delete i.diffuseA; delete i.signale; }); sauver(); rendre(); } }
+  else if(a === 'diffuser'){ diffuser(ex.intrants.find(i => i.id === id), 'par le contrôle'); sauver(); rendre(); }
+  else if(a === 'observe'){ ex.intrants.find(i => i.id === id).etat = 'observe'; sauver(); rendre(); }
+  else if(a === 'noteJ') formulaire('Note au journal', [{ k:'n', l:'Note', t:'area', rows:3 }], {}, v => { if(v.n){ journal('Note : ' + v.n); sauver(); rendre(); } });
+  else if(a === 'tour'){ const n = el.dataset.n ? +el.dataset.n : null, tr = n ? ex.tours.find(t => t.n === n) : { n: ex.tours.length + 1, actions: [] };
+    formulaire(n ? 'Tour ' + n : 'Nouveau tour', [{ k:'titre', l:'Titre du tour' }, { k:'situation', l:'Situation présentée aux cellules', t:'area', rows:4 }], tr, v => { Object.assign(tr, v); if(!n) ex.tours.push(tr); sauver(); rendre(); }); }
+  else if(a === 'action') ficheAction(+el.dataset.tour, el.dataset.k != null ? +el.dataset.k : null);
+  else if(a === 'tirer'){ const x = ex.tours.find(t => t.n === +el.dataset.tour).actions[+el.dataset.k]; x.tirage = 1 + Math.floor(Math.random() * 100); x.reussi = x.tirage <= proba(x); journal('Arbitrage, tour ' + el.dataset.tour + ' : « ' + x.action + ' » — tirage ' + x.tirage + ' pour ' + proba(x) + ' % : ' + (x.reussi ? 'réussite' : 'échec') + '.'); sauver(); rendre(); }
+  else if(a === 'imprimer') window.print();
+  else if(a === 'expMd') telecharger(ex.nom.replace(/[^\w\-]+/g, '_') + '.md', rapportMd(), 'text/markdown');
+  else if(a === 'expJson') telecharger(ex.nom.replace(/[^\w\-]+/g, '_') + '.json', JSON.stringify(ex, null, 1), 'application/json');
+  else if(a === 'supprEx'){ if(confirm('Supprimer définitivement « ' + ex.nom + ' »? Exporte-le d’abord si tu veux le garder.')){ const sid = ex.id; marche(false); clearTimeout(saveTimer); index.exercices = index.exercices.filter(e => e.id !== sid); ex = null; api('/app-state/' + SLUG + '/ex-' + sid, { method:'DELETE' }).then(() => api('/app-state/' + SLUG + '/index', { method:'PUT', body: JSON.stringify({ data: index }) })).catch(e => toast(e.message)); rendre(); } }
+});
+document.addEventListener('change', ev => {
+  if(ev.target.id === 'vit'){ ex.horloge.vitesse = +ev.target.value; sauver(); }
+  if(ev.target.id === 'auto'){ ex.horloge.auto = ev.target.checked; sauver(); }
+});
+/* Carte : sélection, glisser-déposer, tracé de route */
+let glisse = null;
+function ptCarte(ev){ const svg = $('#carte'), r = svg.getBoundingClientRect(); return { x: Math.max(0, Math.min(LARG, (ev.clientX - r.left) / r.width * LARG)), y: Math.max(0, Math.min(HAUT, (ev.clientY - r.top) / r.height * HAUT)) }; }
+document.addEventListener('pointerdown', ev => {
+  if(onglet !== 'carte' || !ex) return;
+  const svg = ev.target.closest('#carte'); if(!svg) return;
+  const g = ev.target.closest('[data-ent]');
+  if(modeRoute && selCarte){ const p = ptCarte(ev), e = E(selCarte); e.route.push({ x:+p.x.toFixed(1), y:+p.y.toFixed(1) }); sauver(); rendre(); return; }
+  if(g){ selCarte = g.dataset.ent; glisse = { id: selCarte, bouge: false }; rendre(); }
+  else if(selCarte){ selCarte = null; rendre(); }
+});
+document.addEventListener('pointermove', ev => {
+  if(!glisse || !$('#carte')) return;
+  const p = ptCarte(ev), e = E(glisse.id); e.x = +p.x.toFixed(1); e.y = +p.y.toFixed(1); glisse.bouge = true;
+  if(e.route && e.route.length) e.route[0] = { x:e.x, y:e.y };
+  const g = $('#carte [data-ent="' + e.id + '"]'); if(g) g.outerHTML = symbole(e, { x:e.x, y:e.y }, true);
+});
+document.addEventListener('pointerup', () => { if(glisse){ if(glisse.bouge){ sauver(); rendre(); } glisse = null; } });
+
+/* ═══════════════ Démarrage ═══════════════ */
+if(!mcToken()) window.location.href = '/';
+else api('/app-state/' + SLUG + '/index').then(r => { if(r.data && Array.isArray(r.data.exercices)) index = r.data; rendre(); })
+  .catch(e => { if(e.message === 'auth') return; $('#vue').innerHTML = '<div class="card">' + (e.status === 403 ? 'Cet atelier est privé. Demande l’accès à l’administrateur.' : 'Impossible de joindre le serveur : ' + esc(e.message)) + '</div>'; });
+</script>
+</body>
+</html>
