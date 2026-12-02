@@ -122,7 +122,7 @@ sections:[
 <tr><td><strong>RDDC</strong> — Recherche et développement pour la défense Canada</td><td>l’agence scientifique du ministère; centres à <strong>Valcartier (Québec)</strong>, Ottawa, Toronto, Suffield, Halifax, et un centre d’analyse et de recherche opérationnelle</td><td>client et partenaire direct de la R et D en C2; Valcartier est voisin de Thales à Québec</td></tr>
 <tr><td><strong>Centre de guerre interarmées du Canada</strong> (Shirley’s Bay)</td><td>wargaming, expérimentation, simulation et doctrine interarmées</td><td>utilisateur naturel des outils de wargaming et d’expérimentation</td></tr>
 <tr><td><strong>Centre de simulation de l’Armée canadienne</strong> (Kingston)</td><td>soutien par simulation aux exercices de postes de commandement</td><td>emploi concret de la simulation constructive</td></tr>
-<tr><td><strong>Collège des Forces canadiennes</strong> (Toronto)</td><td>formation des officiers d’état-major; passe à la doctrine de planification de l’OTAN</td><td>source de la culture de planification</td></tr>
+<tr><td><strong>Collège des Forces canadiennes</strong> (Toronto)</td><td>formation des officiers d’état-major; y enseigne le PPO canadien, avec la doctrine de l’OTAN en référence</td><td>source de la culture de planification</td></tr>
 <tr><td><strong>Programme IDEeS</strong></td><td>finance l’innovation de défense auprès de l’industrie et des universités</td><td>mécanisme courant de financement de démonstrateurs</td></tr>
 </tbody></table></div>
 <h4>Thales au Canada</h4>
