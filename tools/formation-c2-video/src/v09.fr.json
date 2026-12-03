@@ -1,0 +1,61 @@
+{"id":"v09","module":"m02","titre":"Planifier II. Éprouver, ordonner, synchroniser","questions":[6, 8, 10],"scenes":[
+{"g": "titre", "chap": "Ouverture", "acc": "#E0B157", "d": {"kick": "Leçon 9 · Planification", "num": "09", "titre": "Éprouver, ordonner, synchroniser", "sous": "Des plans d’action à la conduite de l’opération"},"beats":[
+ {"say": "Le problème est compris. Il faut maintenant imaginer des solutions, les mettre à l’épreuve, choisir, et donner les ordres.", "k": 0},
+ {"say": "C’est aussi là que la simulation et le wargaming entrent directement dans la planification. Ton domaine.", "k": 1}]},
+{"g": "points", "chap": "Cinq critères", "acc": "#E0B157", "d": {"titre": "Cinq critères", "items": [{"n": "1", "t": "Adéquat", "s": "accomplit la mission, dans l’intention"}, {"n": "2", "t": "Faisable", "s": "avec le temps, l’espace et les ressources"}, {"n": "3", "t": "Acceptable", "s": "le gain justifie coûts et risques"}, {"n": "4", "t": "Distinct", "s": "diffère réellement des autres"}, {"n": "5", "t": "Complet", "s": "qui, quoi, quand, où, pourquoi, comment"}]},"beats":[
+ {"say": "Un plan d’action, c’est une solution possible. Pour être retenu, il doit satisfaire cinq critères. Adéquat : il accomplit la mission, dans l’intention du commandant.", "k": 1},
+ {"say": "Faisable : réalisable avec le temps, l’espace et les ressources disponibles.", "k": 2},
+ {"say": "Acceptable : le gain justifie les coûts et les risques.", "k": 3},
+ {"say": "Distinct : il diffère réellement des autres plans.", "k": 4},
+ {"say": "Et complet : il répond à qui, quoi, quand, où, pourquoi, et comment.", "k": 5}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "Deux plans ne diffèrent que par l’heure H, décalée de 30 minutes. Quel critère échoue?", "rep": "Le critère distinct : ils ne diffèrent pas réellement."},"beats":[
+ {"say": "À toi. L’état-major présente trois plans d’action. Deux ne diffèrent que par l’heure H, décalée de trente minutes. Quel critère échoue?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "Le critère distinct. Ces deux plans ne diffèrent pas réellement : c’est le même plan.", "k": 2}]},
+{"g": "cycle", "chap": "Le jeu de guerre", "acc": "#6CC49C", "d": {"kick": "Le jeu de guerre des plans d’action", "titre": "Action, réaction, contre-réaction", "noeuds": [{"t": "Action", "s": "le plan ami"}, {"t": "Réaction", "s": "l’adversaire répond"}, {"t": "Contre-réaction", "s": "on s’ajuste"}]},"beats":[
+ {"say": "Vient ensuite le jeu de guerre. On confronte chaque plan ami aux plans adverses les plus probables, et les plus dangereux.", "k": 0},
+ {"say": "Le cycle est toujours le même. L’action, d’abord.", "k": 1},
+ {"say": "Puis la réaction de l’adversaire.", "k": 2},
+ {"say": "Puis la contre-réaction amie. Et on recommence.", "k": 3}]},
+{"g": "points", "chap": "Trois méthodes", "acc": "#6CC49C", "d": {"titre": "Trois méthodes classiques", "items": [{"n": "1", "t": "Par bandes", "s": "le terrain découpé en tranches"}, {"n": "2", "t": "Par axe d’approche", "s": "un axe à la fois, en profondeur"}, {"n": "3", "t": "Par boîte", "s": "une zone critique"}]},"beats":[
+ {"say": "Trois méthodes classiques pour conduire le jeu. Par bandes : on découpe le terrain en tranches.", "k": 1},
+ {"say": "Par axe d’approche : un axe à la fois, en profondeur.", "k": 2},
+ {"say": "Par boîte : on se concentre sur une zone critique.", "k": 3}]},
+{"g": "chiffre", "chap": "Ce que révèle le jeu", "acc": "#E58377", "d": {"kick": "Le jeu de guerre ne dit pas qui gagne", "gros": "Il révèle", "leg": "Les points de décision et les besoins de synchronisation", "det": "Les risques, et les branches à prévoir"},"beats":[
+ {"say": "Attention, voici le point le plus important. Un jeu de guerre de planification ne dit pas qui gagne.", "k": 0},
+ {"say": "Il révèle les points de décision, et les besoins de synchronisation.", "k": 1},
+ {"say": "Il révèle aussi les risques, et les branches qu’il faudra prévoir.", "k": 2}]},
+{"g": "duo", "chap": "Comparer les plans", "acc": "#E58377", "d": {"titre": "La matrice de décision", "a": {"t": "Ce qu’elle fait", "items": [{"t": "Critères choisis avant le jeu", "k": 1}, {"t": "Pondérés par le commandant", "k": 1}]}, "b": {"t": "Le piège", "items": [{"t": "Une illusion de précision", "k": 2}, {"t": "Elle éclaire, elle ne décide pas", "k": 2}]}},"beats":[
+ {"say": "Ensuite, on compare les plans.", "k": 0},
+ {"say": "Sur des critères choisis avant le jeu de guerre, et pondérés par le commandant. Souvent dans une matrice de décision.", "k": 1},
+ {"say": "Mais attention au piège. Une matrice chiffrée donne une illusion de précision. Elle éclaire la décision. Elle ne la prend pas.", "k": 2}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "Quel est le résultat le plus utile d’un jeu de guerre de plans d’action?", "rep": "Les points de décision, la synchronisation, les risques et les branches. Pas un vainqueur."},"beats":[
+ {"say": "À toi. Quel est le résultat le plus utile d’un jeu de guerre de plans d’action?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "Les points de décision, les besoins de synchronisation, les risques et les branches. Pas le nom d’un vainqueur.", "k": 2}]},
+{"g": "frise", "chap": "Les ordres", "acc": "#8DB8DE", "d": {"titre": "L’ordre d’opération : cinq paragraphes", "ev": [{"d": "1", "t": "Situation"}, {"d": "2", "t": "Mission"}, {"d": "3", "t": "Exécution"}, {"d": "4", "t": "Soutien"}, {"d": "5", "t": "Commandement et transmissions"}]},"beats":[
+ {"say": "Le plan est choisi. Il devient un ordre d’opération, en cinq paragraphes normalisés à l’OTAN. Un, la situation. Deux, la mission.", "tts": "Le plan est choisi. Il devient un ordre d’opération, en cinq paragraphes normalisés à l’Otan. Un, la situation. Deux, la mission.", "k": 2},
+ {"say": "Trois, l’exécution. Quatre, le soutien.", "k": 4},
+ {"say": "Cinq, le commandement et les transmissions.", "k": 5}]},
+{"g": "duo", "chap": "Deux autres ordres", "acc": "#8DB8DE", "d": {"titre": "Avant et après l’ordre", "a": {"t": "Ordre d’avertissement", "items": [{"t": "Lance la préparation", "k": 1}, {"t": "Avant que le plan soit fini", "k": 1}]}, "b": {"t": "Ordre fragmentaire", "items": [{"t": "Modifie un ordre en vigueur", "k": 2}, {"t": "Sans le réécrire", "k": 2}]}},"beats":[
+ {"say": "Deux autres ordres à connaître.", "k": 0},
+ {"say": "L’ordre d’avertissement lance la préparation, avant même que le plan soit fini.", "k": 1},
+ {"say": "Et l’ordre fragmentaire modifie un ordre en vigueur, sans le réécrire. Par exemple, pour changer la tâche d’une seule unité en cours d’opération.", "k": 2}]},
+{"g": "tableau", "chap": "Synchroniser", "acc": "#C9A0DC", "d": {"titre": "La matrice de synchronisation", "cols": ["", "Phase 1", "Phase 2", "Phase 3"], "lignes": [["Manœuvre", "…", "…", "…"], ["Feux", "…", "Point de décision", "…"], ["Renseignement", "…", "…", "…"]]},"beats":[
+ {"say": "Pour synchroniser, on utilise la matrice de synchronisation. En colonnes, le temps ou les phases. En lignes, les fonctions ou les unités.", "k": 1},
+ {"say": "Elle montre qui fait quoi, et quand. Et surtout, où se trouvent les points de décision du commandant.", "k": 2},
+ {"say": "Chaque point de décision est relié à un CCIR, et à une zone d’intérêt nommée, où l’on s’attend à l’observer.", "k": 3, "tts": "Chaque point de décision est relié à un C C I R, et à une zone d’intérêt nommée, où l’on s’attend à l’observer."}]},
+{"g": "duo", "chap": "Évaluer", "acc": "#6CC49C", "d": {"titre": "Deux questions distinctes", "a": {"t": "Mesures de performance", "items": [{"t": "Faisons-nous les choses correctement?", "k": 1}]}, "b": {"t": "Mesures d’efficacité", "items": [{"t": "Faisons-nous les bonnes choses?", "k": 2}]}},"beats":[
+ {"say": "Pendant l’exécution, l’état-major compare en continu la situation au plan. L’évaluation répond à deux questions distinctes.", "k": 0},
+ {"say": "Faisons-nous les choses correctement? Ce sont les mesures de performance.", "k": 1},
+ {"say": "Et faisons-nous les bonnes choses? Ce sont les mesures d’efficacité. On y reviendra en détail dans une autre leçon.", "k": 2}]},
+{"g": "points", "chap": "Où un outil aide", "acc": "#E0B157", "d": {"kick": "Lien avec le poste", "titre": "Trois moments où un outil aide", "items": [{"n": "1", "t": "Planification", "s": "produire et éprouver des plans d’action"}, {"n": "2", "t": "Conduite", "s": "suivre l’écart entre plan et situation"}, {"n": "3", "t": "Synchronisation", "s": "détecter les conflits dans le temps et l’espace"}]},"beats":[
+ {"say": "Le titre du poste dit : planification, conduite et synchronisation. Trois moments où un outil peut aider. En planification : produire et éprouver des plans d’action.", "k": 1},
+ {"say": "En conduite : suivre l’écart entre le plan et la situation.", "k": 2},
+ {"say": "En synchronisation : détecter les conflits entre fonctions, dans le temps et l’espace.", "k": 3}]},
+{"g": "recap", "chap": "À retenir", "d": {"titre": "À retenir", "items": ["Cinq critères : adéquat, faisable, acceptable, distinct, complet.", "Le jeu de guerre révèle décisions, synchronisation, risques et branches.", "La matrice éclaire la décision, elle ne la prend pas.", "L’ordre fragmentaire modifie un ordre sans le réécrire."]},"beats":[
+ {"say": "À retenir. Un plan d’action doit être adéquat, faisable, acceptable, distinct et complet.", "k": 1},
+ {"say": "Le jeu de guerre ne désigne pas de vainqueur. Il révèle les décisions, la synchronisation, les risques et les branches.", "k": 2},
+ {"say": "La matrice de décision éclaire la décision, mais elle ne la prend pas.", "k": 3},
+ {"say": "Et l’ordre fragmentaire modifie un ordre en vigueur sans le réécrire. Le questionnaire t’attend.", "k": 4}]}
+]}

@@ -1,0 +1,57 @@
+{"id":"v03","module":"m01","titre":"Fondements I. Commander n’est pas contrôler","questions":[0, 1, 13],"scenes":[
+{"g": "titre", "chap": "Ouverture", "acc": "#7CCBE6", "d": {"kick": "Leçon 3 · Fondements du C2", "num": "03", "titre": "Commander n’est pas contrôler", "sous": "Deux mots, deux réalités"},"beats":[
+ {"say": "On dit C2 d’un seul souffle. Commandement et contrôle. Pourtant, ces deux mots ne désignent pas du tout la même chose.", "k": 0, "tts": "On dit C deux d’un seul souffle. Commandement et contrôle. Pourtant, ces deux mots ne désignent pas du tout la même chose."},
+ {"say": "Et confondre les deux, c’est l’erreur classique de ceux qui conçoivent des systèmes de C2. Voyons pourquoi.", "k": 1, "tts": "Et confondre les deux, c’est l’erreur classique de ceux qui conçoivent des systèmes de C deux. Voyons pourquoi."}]},
+{"g": "duo", "chap": "Les définitions de l’OTAN", "acc": "#7CCBE6", "d": {"titre": "Deux autorités différentes", "a": {"t": "Commandement", "items": [{"t": "Conféré à une personne", "k": 1}, {"t": "Diriger, coordonner, contrôler", "k": 1}]}, "b": {"t": "Contrôle", "items": [{"t": "Sur une partie des activités", "k": 2}, {"t": "Mettre en œuvre les ordres", "k": 2}]}},"beats":[
+ {"say": "Commençons par la terminologie de l’OTAN.", "k": 0, "tts": "Commençons par la terminologie de l’Otan."},
+ {"say": "Le commandement, c’est l’autorité conférée à une personne des forces armées. Elle lui permet de diriger, de coordonner et de contrôler des forces militaires.", "k": 1},
+ {"say": "Le contrôle, c’est l’autorité qu’un commandant exerce sur une partie seulement des activités d’autres organisations. Il comprend la responsabilité de mettre en œuvre des ordres ou des directives.", "k": 2}]},
+{"g": "points", "chap": "En pratique", "acc": "#E0B157", "d": {"kick": "En pratique", "titre": "L’humain et la machinerie", "items": [{"n": "1", "t": "Le commandement est humain", "s": "Intention, décision, responsabilité légale et morale"}, {"n": "2", "t": "Le contrôle, ce sont des structures et des processus", "s": "États-majors, procédures, réseaux, logiciels, rythme de bataille"}, {"n": "3", "t": "Un système de C2 ne commande pas", "s": "Il soutient le contrôle et informe le commandant"}]},"beats":[
+ {"say": "En pratique, retiens ceci. Le commandement est humain. C’est lui qui porte l’intention, la décision, et la responsabilité légale et morale.", "k": 1},
+ {"say": "Le contrôle, lui, c’est la machinerie : les états-majors, les procédures, les réseaux, les logiciels, le rythme de bataille. Tout ce qui permet de mettre l’intention en œuvre, et de vérifier que l’action reste alignée sur elle.", "k": 2},
+ {"say": "Conséquence directe pour ton futur métier : un système de C2 n’exerce pas le commandement. Il soutient le contrôle, et il informe le commandant.", "k": 3, "tts": "Conséquence directe pour ton futur métier : un système de C deux n’exerce pas le commandement. Il soutient le contrôle, et il informe le commandant."},
+ {"say": "Un spécialiste qui confond les deux écrit des exigences qui cherchent à automatiser la décision, au lieu de la soutenir.", "k": 3}]},
+{"g": "cycle", "chap": "Le système de C2", "acc": "#6CC49C", "d": {"kick": "Quatre familles d’éléments", "titre": "Ce qu’est un système de C2", "noeuds": [{"t": "Personnes", "s": "commandant, état-major"}, {"t": "Processus", "s": "planification, ciblage, évaluation"}, {"t": "Structures", "s": "chaîne de commandement, postes"}, {"t": "Technologies", "s": "communications, systèmes d’information"}], "centre": "Système de C2"},"beats":[
+ {"say": "Alors, de quoi est fait un système de C2? Toujours de quatre familles d’éléments.", "k": 0, "tts": "Alors, de quoi est fait un système de C deux? Toujours de quatre familles d’éléments."},
+ {"say": "Des personnes : le commandant et son état-major.", "k": 1},
+ {"say": "Des processus : la planification, le ciblage, l’évaluation.", "k": 2},
+ {"say": "Des structures : la chaîne de commandement, les postes de commandement.", "k": 3},
+ {"say": "Et des technologies : les communications et les systèmes d’information.", "k": 4},
+ {"say": "Attention au piège. La technologie est la partie la plus visible du système. Ce n’est pas la plus déterminante.", "k": 5}]},
+{"g": "citation", "chap": "Pigeau et McCann", "acc": "#C9A0DC", "d": {"texte": "Le commandement : l’expression créative de la volonté humaine nécessaire à l’accomplissement de la mission.", "qui": "Ross Pigeau et Carol McCann · Revue militaire canadienne, 2002"},"beats":[
+ {"say": "Passons maintenant au modèle canadien. Au début des années 2000, deux chercheurs de Recherche et développement pour la défense Canada, Ross Pigeau et Carol McCann, proposent une nouvelle façon de penser le C2.", "k": 0, "tts": "Passons maintenant au modèle canadien. Au début des années deux mille, deux chercheurs de Recherche et développement pour la défense Canada, Ross Pijo et Carol Mac Cann, proposent une nouvelle façon de penser le C deux."},
+ {"say": "Pour eux, le commandement, c’est l’expression créative de la volonté humaine nécessaire à l’accomplissement de la mission. Leur article de la Revue militaire canadienne, en 2002, fait encore référence dans les Forces armées canadiennes.", "k": 1, "tts": "Pour eux, le commandement, c’est l’expression créative de la volonté humaine nécessaire à l’accomplissement de la mission. Leur article de la Revue militaire canadienne, en deux mille deux, fait encore référence dans les Forces armées canadiennes."}]},
+{"g": "points", "chap": "Trois définitions", "acc": "#C9A0DC", "d": {"titre": "Trois définitions", "items": [{"n": "1", "t": "Commandement", "s": "l’expression créative de la volonté humaine"}, {"n": "2", "t": "Contrôle", "s": "structures et processus pour s’exercer et gérer le risque"}, {"n": "3", "t": "C2", "s": "une intention commune pour une action coordonnée"}]},"beats":[
+ {"say": "Trois définitions, donc. Le commandement : l’expression créative de la volonté humaine.", "k": 1},
+ {"say": "Le contrôle : les structures et les processus conçus par le commandement. Ils servent à deux choses : permettre au commandement de s’exercer, et gérer le risque.", "k": 2},
+ {"say": "Et le C2, dans son ensemble : l’établissement d’une intention commune, en vue de réaliser une action coordonnée.", "k": 3, "tts": "Et le C deux, dans son ensemble : l’établissement d’une intention commune, en vue de réaliser une action coordonnée."},
+ {"say": "Remarque bien l’ordre. C’est le commandement qui conçoit le contrôle. Jamais l’inverse.", "k": 3}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "Selon Pigeau et McCann, à quoi sert fondamentalement le contrôle?", "rep": "À permettre au commandement de s’exercer, et à gérer le risque."},"beats":[
+ {"say": "À toi. Selon Pigeau et McCann, à quoi sert fondamentalement le contrôle?", "k": 0, "tts": "À toi. Selon Pijo et Mac Cann, à quoi sert fondamentalement le contrôle?"},
+ {"say": "Prends quelques secondes.", "k": 1, "pause": 4},
+ {"say": "Il sert à deux choses. Permettre au commandement de s’exercer. Et gérer le risque.", "k": 2}]},
+{"g": "cycle", "chap": "Le modèle CAR", "acc": "#E58377", "d": {"kick": "Le modèle CAR", "titre": "La capacité de commander", "noeuds": [{"t": "Compétence", "s": "physique, intellectuelle, émotionnelle, interpersonnelle"}, {"t": "Autorité", "s": "légale et personnelle"}, {"t": "Responsabilité", "s": "extrinsèque et intrinsèque"}], "centre": "Équilibre"},"beats":[
+ {"say": "Pigeau et McCann décrivent aussi la capacité de commander. C’est le modèle CAR, pour compétence, autorité, responsabilité.", "tts": "Pijo et Mac Cann décrivent aussi la capacité de commander. C’est le modèle C A R, pour compétence, autorité, responsabilité.", "k": 0},
+ {"say": "La compétence : physique, intellectuelle, émotionnelle et interpersonnelle.", "k": 1},
+ {"say": "L’autorité a deux faces. Légale, conférée par l’organisation. Et personnelle, gagnée auprès des pairs et des subordonnés.", "k": 2},
+ {"say": "La responsabilité aussi. Extrinsèque : l’obligation de rendre des comptes. Et intrinsèque : l’engagement moral envers la mission.", "k": 3},
+ {"say": "Le commandement est équilibré quand ces trois dimensions sont proportionnées.", "k": 4}]},
+{"g": "duo", "chap": "Les déséquilibres", "acc": "#E58377", "d": {"titre": "Quand l’équilibre se rompt", "a": {"t": "Commandement dangereux", "items": [{"t": "Beaucoup d’autorité", "k": 1}, {"t": "Peu de responsabilité intrinsèque", "k": 1}]}, "b": {"t": "Commandement inefficace", "items": [{"t": "Beaucoup de responsabilité", "k": 2}, {"t": "Peu d’autorité", "k": 2}]}},"beats":[
+ {"say": "Les déséquilibres sont très instructifs.", "k": 0},
+ {"say": "Beaucoup d’autorité, mais peu de responsabilité intrinsèque? Ça donne un commandement dangereux.", "k": 1},
+ {"say": "À l’inverse, beaucoup de responsabilité, mais peu d’autorité? Ça donne un commandement inefficace.", "k": 2}]},
+{"g": "duo", "chap": "L’intention commune", "acc": "#8DB8DE", "d": {"titre": "Ce qui est dit, et ce qui va de soi", "a": {"t": "Intention explicite", "items": [{"t": "Ordres et briefings", "k": 1}, {"t": "Ce qui est dit et écrit", "k": 1}]}, "b": {"t": "Intention implicite", "items": [{"t": "Doctrine partagée, formation, culture", "k": 2}, {"t": "Attentes non dites", "k": 2}]}},"beats":[
+ {"say": "Revenons à l’intention commune, au cœur de la définition du C2. Elle a deux parties.", "k": 0, "tts": "Revenons à l’intention commune, au cœur de la définition du C deux. Elle a deux parties."},
+ {"say": "L’intention explicite : les ordres, les briefings. Tout ce qui est dit et écrit.", "k": 1},
+ {"say": "Et l’intention implicite : la doctrine partagée, la formation, la culture, les attentes non dites.", "k": 2},
+ {"say": "Voici la règle d’or. Plus l’intention implicite est riche, plus les ordres peuvent être courts.", "k": 2}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "Très compétent, grande autorité légale, aucun engagement envers la mission. Que manque-t-il?", "rep": "La responsabilité intrinsèque : un commandement dangereux."},"beats":[
+ {"say": "Dernière question. Un officier très compétent reçoit une grande autorité légale. Mais il ne se sent aucunement engagé envers la mission. Que lui manque-t-il?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "La responsabilité intrinsèque. Beaucoup d’autorité, peu d’engagement moral : son commandement est déséquilibré, et donc dangereux.", "k": 2}]},
+{"g": "recap", "chap": "À retenir", "d": {"titre": "À retenir", "items": ["Le commandement est humain; le contrôle, ce sont des structures et des processus.", "Un système de C2 ne commande pas : il soutient le contrôle et informe le commandant.", "Le modèle CAR : compétence, autorité, responsabilité, en équilibre.", "Intention explicite et implicite : plus l’implicite est riche, plus les ordres sont courts."]},"beats":[
+ {"say": "À retenir. Le commandement est humain. Le contrôle, ce sont des structures et des processus.", "k": 1},
+ {"say": "Un système de C2 ne commande pas. Il soutient le contrôle, et il informe le commandant.", "k": 2, "tts": "Un système de C deux ne commande pas. Il soutient le contrôle, et il informe le commandant."},
+ {"say": "Le modèle CAR : compétence, autorité, responsabilité, en équilibre.", "tts": "Le modèle C A R : compétence, autorité, responsabilité, en équilibre.", "k": 3},
+ {"say": "Et plus l’intention implicite est riche, plus les ordres peuvent être courts. Le questionnaire t’attend.", "k": 4}]}
+]}

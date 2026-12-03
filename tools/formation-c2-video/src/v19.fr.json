@@ -1,0 +1,46 @@
+{"id":"v19","module":"m09","titre":"Expérimentation II. MOE, MOP et l’interprétation des résultats","questions":[2, 3, 10],"scenes":[
+{"g": "titre", "chap": "Ouverture", "acc": "#6CC49C", "d": {"kick": "Leçon 19 · Mesures", "num": "19", "titre": "MOE, MOP : mesurer ce qui compte", "sous": "Et ne pas se tromper en lisant les résultats"},"beats":[
+ {"say": "L’offre de Thales le demande explicitement : savoir distinguer les mesures d’efficacité et les mesures de performance.", "k": 0},
+ {"say": "Dans cette leçon : ces deux mesures, la hiérarchie de l’OTAN, comment rédiger une mesure utilisable, et comment lire les résultats sans se tromper.", "tts": "Dans cette leçon : ces deux mesures, la hiérarchie de l’Otan, comment rédiger une mesure utilisable, et comment lire les résultats sans se tromper.", "k": 1}]},
+{"g": "duo", "chap": "MOP et MOE", "acc": "#6CC49C", "d": {"titre": "Deux questions", "a": {"t": "MOP · performance", "items": [{"t": "Faisons-nous les choses correctement?", "k": 1}, {"t": "Ex. : patrouilles effectuées", "k": 1}]}, "b": {"t": "MOE · efficacité", "items": [{"t": "Faisons-nous les bonnes choses?", "k": 2}, {"t": "Ex. : baisse des incidents", "k": 2}]}},"beats":[
+ {"say": "La distinction tient en deux questions.", "k": 0},
+ {"say": "La mesure de performance : faisons-nous les choses correctement? Elle porte sur l’accomplissement d’une tâche. Par exemple, le nombre de patrouilles effectuées.", "k": 1},
+ {"say": "La mesure d’efficacité : faisons-nous les bonnes choses? Elle porte sur le changement obtenu dans la situation. Par exemple, la baisse des incidents dans le secteur.", "k": 2}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "Une unité fait 100 % de ses patrouilles, mais les incidents ne baissent pas. Que conclure?", "rep": "MOP excellente, MOE nulle : l’activité ne produit pas l’effet voulu."},"beats":[
+ {"say": "À toi. Une unité exécute cent pour cent de ses patrouilles planifiées, mais les incidents dans son secteur ne diminuent pas. Que conclure?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "La mesure de performance est excellente, mais la mesure d’efficacité est nulle. C’est le piège permanent : confondre activité et effet.", "k": 2}]},
+{"g": "echelle", "chap": "La hiérarchie de l’OTAN", "acc": "#8DB8DE", "d": {"kick": "Code des meilleures pratiques, évaluation du C2", "titre": "Cinq niveaux de mesures", "marches": [{"t": "5 · Efficacité politique", "s": "stabilité de la région", "w": 100, "k": 4}, {"t": "4 · Efficacité de la force", "s": "objectifs atteints à temps", "w": 100, "k": 4}, {"t": "3 · Efficacité du C2", "s": "cycle de planification, qualité du plan", "w": 100, "k": 3}, {"t": "2 · Performance (MOP)", "s": "temps pour générer une option", "w": 100, "k": 2}, {"t": "1 · Paramètres dimensionnels", "s": "débit, stockage", "w": 100, "k": 1}]},"beats":[
+ {"say": "L’OTAN étage les mesures en cinq niveaux. En bas, les paramètres dimensionnels : les propriétés physiques, comme le débit.", "tts": "L’Otan étage les mesures en cinq niveaux. En bas, les paramètres dimensionnels : les propriétés physiques, comme le débit.", "k": 1},
+ {"say": "Puis la performance du système : par exemple, le temps pour générer une option.", "k": 2},
+ {"say": "Puis l’efficacité du C2 : l’effet sur le processus, comme la durée du cycle de planification, ou la qualité du plan jugée par des experts.", "k": 3, "tts": "Puis l’efficacité du C deux : l’effet sur le processus, comme la durée du cycle de planification, ou la qualité du plan jugée par des experts."},
+ {"say": "Puis l’efficacité de la force : l’effet sur la mission. Et tout en haut, l’efficacité politique.", "k": 4},
+ {"say": "Plus on monte, plus la mesure compte, et plus elle est difficile à attribuer au système. Un bon plan d’évaluation explique comment chaque niveau mène au suivant.", "k": 4}]},
+{"g": "tableau", "chap": "Une mesure utilisable", "acc": "#E0B157", "d": {"titre": "La fiche d’une mesure", "cols": ["Champ", "Exemple"], "lignes": [["Définition opérationnelle", "De la décision au dernier accusé de réception"], ["Unité · source", "Minutes · journal du C2"], ["Seuil · objectif", "45 min · 30 min"], ["Limites", "Rien sur la qualité de l’ordre"]]},"beats":[
+ {"say": "Une mesure n’est utilisable que si deux personnes, avec les mêmes données, obtiennent le même chiffre. D’où une fiche. Le cœur : la définition opérationnelle. Par exemple, le temps entre la décision du commandant et l’accusé de réception du dernier bataillon.", "k": 1},
+ {"say": "L’unité, et la source des données : ici, des minutes, tirées du journal du système de C2.", "k": 2, "tts": "L’unité, et la source des données : ici, des minutes, tirées du journal du système de C deux."},
+ {"say": "Le seuil, le minimum acceptable, et l’objectif, la valeur visée. Entre les deux, l’espace de compromis.", "k": 3},
+ {"say": "Et les limites. Cette mesure ne dit rien de la qualité de l’ordre. Une bonne mesure est pertinente, mesurable, sensible, fiable, et abordable.", "k": 4}]},
+{"g": "points", "chap": "Le facteur humain", "acc": "#C9A0DC", "d": {"titre": "Mesurer le facteur humain", "items": [{"n": "1", "t": "Charge de travail", "s": "NASA-TLX, six dimensions"}, {"n": "2", "t": "Conscience de la situation", "s": "SAGAT : on gèle et on interroge"}, {"n": "3", "t": "Utilisabilité", "s": "SUS, score sur 100"}, {"n": "4", "t": "Qualité de la décision", "s": "jugée à l’aveugle par des experts"}]},"beats":[
+ {"say": "Pour un outil d’aide à la décision, le facteur humain compte. La charge de travail se mesure avec le questionnaire NASA-TLX.", "k": 1, "tts": "Pour un outil d’aide à la décision, le facteur humain compte. La charge de travail se mesure avec le questionnaire Nasa T L X."},
+ {"say": "La conscience de la situation, avec la méthode SAGAT : on gèle la simulation, et on interroge les participants.", "k": 2, "tts": "La conscience de la situation, avec la méthode Sagate : on gèle la simulation, et on interroge les participants."},
+ {"say": "L’utilisabilité, avec l’échelle SUS : dix questions, un score sur cent.", "k": 3, "tts": "L’utilisabilité, avec l’échelle S U S : dix questions, un score sur cent."},
+ {"say": "Et la qualité de la décision, jugée à l’aveugle par des experts. Dernier principe : une donnée qui ne sert aucune mesure ne se collecte pas.", "k": 4}]},
+{"g": "tableau", "chap": "Deux façons de se tromper", "acc": "#E58377", "d": {"titre": "Deux façons de se tromper", "cols": ["", "Pas d’effet réel", "Un effet réel"], "lignes": [["On conclut à un effet", "Erreur de type I", "Bonne conclusion"], ["On conclut : aucun effet", "Bonne conclusion", "Erreur de type II"]]},"beats":[
+ {"say": "Lire des résultats, c’est risquer deux erreurs. L’erreur de type un : conclure à un effet qui n’existe pas. Une fausse alarme.", "k": 1},
+ {"say": "L’erreur de type deux : manquer un effet qui existe.", "k": 2},
+ {"say": "La puissance d’une expérience, c’est la probabilité de détecter un effet qui existe. Et les expériences de défense ont peu de participants, donc peu de puissance.", "k": 2}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "Six équipes, aucune différence détectée entre les deux conditions. Que conclure?", "rep": "Pas « l’outil ne sert à rien » : avec si peu d’équipes, la puissance est faible."},"beats":[
+ {"say": "À toi. Une expérience avec six équipes ne détecte aucune différence entre les deux conditions. Que conclure?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "Surtout pas que l’outil ne sert à rien. Avec si peu d’équipes, la puissance est faible. Nous n’avons rien détecté ne veut pas dire il n’y a rien.", "k": 2}]},
+{"g": "chiffre", "chap": "Significatif ou important", "acc": "#E0B157", "d": {"kick": "Significatif ne veut pas dire important", "gros": "20 s", "leg": "gagnées sur un cycle de six heures", "det": "Réel, et inutile. Toujours rapporter la taille de l’effet."},"beats":[
+ {"say": "Dernier piège. Avec assez de données, une différence minuscule devient statistiquement significative.", "k": 0},
+ {"say": "Gagner vingt secondes sur un cycle de planification de six heures…", "k": 1},
+ {"say": "… c’est réel, et inutile. Il faut toujours rapporter la taille de l’effet, et la confronter au seuil opérationnel. Et rappelle-toi : la valeur p n’est pas la probabilité que l’hypothèse soit vraie.", "k": 2}]},
+{"g": "recap", "chap": "À retenir", "d": {"titre": "À retenir", "items": ["MOP : faire les choses correctement. MOE : faire les bonnes choses.", "Cinq niveaux : plus on monte, plus ça compte, plus c’est dur à attribuer.", "Une mesure utilisable donne le même chiffre à deux personnes.", "Rien détecté ne veut pas dire rien; significatif ne veut pas dire important."]},"beats":[
+ {"say": "À retenir. La mesure de performance : faire les choses correctement. La mesure d’efficacité : faire les bonnes choses.", "k": 1},
+ {"say": "Cinq niveaux de mesures : plus on monte, plus ça compte, et plus c’est difficile à attribuer.", "k": 2},
+ {"say": "Une mesure utilisable donne le même chiffre à deux personnes différentes.", "k": 3},
+ {"say": "Et ne rien détecter ne veut pas dire qu’il n’y a rien. Significatif ne veut pas dire important. Le questionnaire t’attend.", "k": 4}]}
+]}

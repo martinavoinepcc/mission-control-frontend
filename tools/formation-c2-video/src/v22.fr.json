@@ -1,0 +1,41 @@
+{"id":"v22","module":"m14","titre":"Études de cas I. Cuba 1962 et le Golfe 1991","questions":[6, 7, 8],"scenes":[
+{"g": "titre", "chap": "Ouverture", "acc": "#E58377", "d": {"kick": "Leçon 22 · Études de cas", "num": "22", "titre": "Quand centraliser se justifie", "sous": "La crise de Cuba, 1962, et la guerre du Golfe, 1991"},"beats":[
+ {"say": "Faut-il centraliser le commandement, ou le décentraliser? L’histoire ne donne pas une réponse, elle en donne plusieurs.", "k": 0},
+ {"say": "Dans cette leçon, deux cas où la centralisation se justifiait : la crise des missiles de Cuba, et la guerre du Golfe.", "k": 1}]},
+{"g": "chaine", "chap": "Cuba, octobre 1962", "acc": "#E58377", "d": {"kick": "Crise des missiles, octobre 1962", "titre": "La Maison-Blanche suit chaque navire", "rangs": [[{"t": "Missiles soviétiques découverts à Cuba", "k": 1}], [{"t": "Kennedy choisit une « quarantaine » navale", "s": "plutôt qu’une frappe", "k": 2}], [{"t": "La Maison-Blanche suit les navires", "s": "et veut décider de chaque interception", "k": 3}]]},"beats":[
+ {"say": "Octobre 1962. Des missiles soviétiques sont découverts à Cuba.", "tts": "Octobre mille neuf cent soixante-deux. Des missiles soviétiques sont découverts à Cuba.", "k": 1},
+ {"say": "Le président Kennedy réunit un comité restreint, et choisit une quarantaine navale plutôt qu’une frappe.", "k": 2},
+ {"say": "Centralisation extrême : la Maison-Blanche suit la position de navires individuels, et veut décider elle-même de chaque interception. La Marine y voit une ingérence dans la conduite tactique.", "k": 3}]},
+{"g": "citation", "chap": "Pourquoi c’était justifié", "acc": "#E58377", "d": {"texte": "Chaque geste tactique était un signal stratégique entre puissances nucléaires.", "qui": "Quand une erreur locale peut déclencher une catastrophe, le politique garde la main."},"beats":[
+ {"say": "Pourquoi c’était justifié? Parce que chaque geste tactique était un signal stratégique, entre puissances nucléaires.", "k": 0},
+ {"say": "Quand une erreur locale peut déclencher une catastrophe, le politique garde la main.", "k": 1}]},
+{"g": "reseau", "chap": "Le sous-marin B-59", "acc": "#C9A0DC", "d": {"kick": "La limite du contrôle", "titre": "Le sous-marin B-59", "centre": {"t": "Moscou", "x": 20, "y": 30}, "noeuds": [{"t": "Sous-marin B-59", "x": 78, "y": 44, "k": 1, "casse": true}, {"t": "Un officier : Arkhipov", "x": 78, "y": 66, "k": 2, "de": 0, "seul": true}], "alerte": {"t": "Torpille nucléaire?", "k": 2, "y": 14}},"beats":[
+ {"say": "Mais le contrôle n’était pas total. À bord du sous-marin soviétique B-59, harcelé, et sans liaison avec Moscou…", "k": 1, "tts": "Mais le contrôle n’était pas total. À bord du sous-marin soviétique B cinquante-neuf, harcelé, et sans liaison avec Moscou…"},
+ {"say": "… c’est le refus d’un seul officier, Vassili Arkhipov, qui a empêché le tir d’une torpille nucléaire.", "k": 2},
+ {"say": "Même le C2 le plus centralisé dépend, au bout de la chaîne, du jugement d’individus coupés du centre.", "k": 2, "tts": "Même le C deux le plus centralisé dépend, au bout de la chaîne, du jugement d’individus coupés du centre."}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "Que montre l’épisode du sous-marin B-59?", "rep": "Même le C2 le plus centralisé dépend du jugement d’individus coupés du centre."},"beats":[
+ {"say": "À toi. Que montre l’épisode du sous-marin B-59?", "k": 0, "tts": "À toi. Que montre l’épisode du sous-marin B cinquante-neuf?"},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "Que même le C2 le plus centralisé dépend, au bout de la chaîne, du jugement d’individus coupés du centre.", "k": 2, "tts": "Que même le C deux le plus centralisé dépend, au bout de la chaîne, du jugement d’individus coupés du centre."}]},
+{"g": "chiffre", "chap": "Le Golfe, 1991", "acc": "#E0B157", "d": {"kick": "Guerre du Golfe, 1991", "gros": "≈ 30 pays", "leg": "une coalition pour libérer le Koweït", "det": "Commandement américain sous Schwarzkopf, en parallèle d’un commandement arabe coordonné"},"beats":[
+ {"say": "Deuxième cas : la guerre du Golfe, en 1991. Une coalition d’une trentaine de pays libère le Koweït.", "tts": "Deuxième cas : la guerre du Golfe, en mille neuf cent quatre-vingt-onze. Une coalition d’une trentaine de pays libère le Koweït.", "k": 1},
+ {"say": "Le commandement est américain, sous le général Schwarzkopf, en parallèle d’un commandement arabe coordonné.", "k": 2}]},
+{"g": "duo", "chap": "Le principe aérien", "acc": "#E0B157", "d": {"titre": "Contrôle centralisé, exécution décentralisée", "a": {"t": "Centralisé", "items": [{"t": "Un commandant unique de l’aviation", "k": 1}, {"t": "Un ordre de mission aérienne quotidien", "k": 1}]}, "b": {"t": "Décentralisé", "items": [{"t": "Les équipages exécutent", "k": 2}]}},"beats":[
+ {"say": "Pour l’aviation, un principe qu’il faut connaître par cœur.", "k": 0},
+ {"say": "Un commandant unique de la composante aérienne répartit toutes les sorties, par un ordre de mission aérienne quotidien. Le contrôle est centralisé.", "k": 1},
+ {"say": "Et l’exécution est décentralisée. Ça a permis de concentrer l’effort aérien et de synchroniser. La loi Goldwater-Nichols, en 1986, avait renforcé les commandants interarmées de théâtre face aux armées.", "tts": "Et l’exécution est décentralisée. Ça a permis de concentrer l’effort aérien et de synchroniser. La loi Goldwater-Nichols, en mille neuf cent quatre-vingt-six, avait renforcé les commandants interarmées de théâtre face aux armées.", "k": 2}]},
+{"g": "tableau", "chap": "Les limites de 1991", "acc": "#8DB8DE", "d": {"titre": "Trois limites, trois capacités d’aujourd’hui", "cols": ["Limite en 1991", "A engendré"], "lignes": [["Ordre aérien trop lent pour les Scud", "Les liaisons de données"], ["Systèmes incompatibles entre armées", "L’image opérationnelle commune"], ["Tirs fratricides", "Le suivi des forces amies"]]},"beats":[
+ {"say": "Mais trois limites. L’ordre de mission aérienne était préparé plus d’une journée à l’avance : trop lent pour les cibles mobiles, comme les lanceurs de Scud.", "k": 1},
+ {"say": "Des systèmes incompatibles entre armées : l’ordre a dû être livré par avion aux porte-avions.", "k": 2},
+ {"say": "Et des tirs fratricides, faute d’identification des forces amies.", "k": 3},
+ {"say": "Ces trois limites ont directement engendré les liaisons de données, l’image opérationnelle commune, et le suivi des forces amies.", "k": 3}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "Quel principe résume le C2 aérien de la coalition en 1991?", "rep": "Contrôle centralisé, exécution décentralisée."},"beats":[
+ {"say": "À toi. Quel principe résume le C2 aérien de la coalition en 1991?", "tts": "À toi. Quel principe résume le C deux aérien de la coalition en mille neuf cent quatre-vingt-onze?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "Contrôle centralisé, exécution décentralisée.", "k": 2}]},
+{"g": "recap", "chap": "À retenir", "d": {"titre": "À retenir", "items": ["Cuba : quand l’erreur est irréparable, le politique garde la main.", "Mais le bout de la chaîne reste humain : Arkhipov.", "Golfe : contrôle centralisé, exécution décentralisée.", "Les limites de 1991 ont créé les liaisons de données, l’image commune et le suivi des forces amies."]},"beats":[
+ {"say": "À retenir. À Cuba, quand l’erreur est irréparable, le politique garde la main.", "k": 1},
+ {"say": "Mais le bout de la chaîne reste humain : souviens-toi d’Arkhipov.", "k": 2},
+ {"say": "Dans le Golfe : contrôle centralisé, exécution décentralisée.", "k": 3},
+ {"say": "Et les limites de 1991 ont donné naissance aux capacités d’aujourd’hui. Le questionnaire t’attend.", "tts": "Et les limites de mille neuf cent quatre-vingt-onze ont donné naissance aux capacités d’aujourd’hui. Le questionnaire t’attend.", "k": 4}]}
+]}

@@ -1,0 +1,62 @@
+{"id":"v12","module":"m05","titre":"Fondements de la modélisation et de la simulation","questions":[0, 3, 15],"scenes":[
+{"g": "titre", "chap": "Ouverture", "acc": "#6CC49C", "d": {"kick": "Leçon 12 · Modélisation et simulation", "num": "12", "titre": "Tout modèle est faux", "sous": "La question est : est-il adéquat pour l’usage prévu?"},"beats":[
+ {"say": "Voici la phrase la plus importante de toute la simulation : tout modèle est faux. Par construction, il simplifie.", "k": 0},
+ {"say": "La seule question utile est donc : est-il adéquat pour l’usage prévu? On ne juge jamais un modèle dans l’absolu. Toujours par rapport à un objectif.", "k": 1}]},
+{"g": "duo", "chap": "Modèle et simulation", "acc": "#6CC49C", "d": {"titre": "La recette et la cuisson", "a": {"t": "Modèle", "items": [{"t": "Une représentation simplifiée", "k": 1}, {"t": "La recette", "k": 1}]}, "b": {"t": "Simulation", "items": [{"t": "L’exécution d’un modèle dans le temps", "k": 2}, {"t": "La cuisson", "k": 2}]}},"beats":[
+ {"say": "Commençons par deux définitions.", "k": 0},
+ {"say": "Un modèle est une représentation simplifiée d’un système, d’une entité ou d’un processus.", "k": 1},
+ {"say": "Une simulation, c’est l’exécution de ce modèle dans le temps. Le modèle est la recette; la simulation, la cuisson.", "k": 2}]},
+{"g": "points", "chap": "Les usages", "acc": "#E0B157", "d": {"titre": "Cinq grands usages en défense", "items": [{"n": "1", "t": "Entraînement"}, {"n": "2", "t": "Analyse"}, {"n": "3", "t": "Expérimentation"}, {"n": "4", "t": "Acquisition"}, {"n": "5", "t": "Répétition de mission"}]},"beats":[
+ {"say": "En défense, la simulation a cinq grands usages. L’entraînement, individuel, collectif ou d’état-major. L’analyse, pour comparer des options.", "k": 2},
+ {"say": "L’expérimentation, pour éprouver un concept avant d’investir. L’acquisition, pour préciser des exigences et réduire les risques.", "k": 4},
+ {"say": "Et la répétition de mission : tester un plan réel avant de l’exécuter.", "k": 5},
+ {"say": "L’usage dicte tout le reste. Une simulation d’entraînement doit être crédible et tourner en temps réel. Une simulation d’analyse doit être reproductible, et tourner des centaines de fois plus vite.", "k": 5}]},
+{"g": "tableau", "chap": "Réel, virtuel, constructif", "acc": "#8DB8DE", "d": {"titre": "Réel, virtuel, constructif", "cols": ["Catégorie", "Personnes", "Systèmes"], "lignes": [["Réelle", "Réelles", "Réels"], ["Virtuelle", "Réelles", "Simulés"], ["Constructive", "Simulées", "Simulés"]]},"beats":[
+ {"say": "Trois catégories de simulation. Réelle : des personnes réelles, avec des systèmes réels. Par exemple, une manœuvre instrumentée sur le terrain.", "k": 1},
+ {"say": "Virtuelle : des personnes réelles, dans des systèmes simulés. Un simulateur de vol, de conduite ou de tir.", "k": 2},
+ {"say": "Constructive : personnes et systèmes simulés. Des humains donnent les ordres, mais ce sont des modèles qui déterminent l’exécution et le résultat. MAK et MASA, cités dans l’offre, appartiennent à cette famille.", "k": 3, "tts": "Constructive : personnes et systèmes simulés. Des humains donnent les ordres, mais ce sont des modèles qui déterminent l’exécution et le résultat. Mak et Massa, cités dans l’offre, appartiennent à cette famille."}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "Un équipage réel s’entraîne dans un simulateur de char relié en réseau. Quelle catégorie?", "rep": "Virtuelle : des personnes réelles dans un système simulé."},"beats":[
+ {"say": "À toi. Un équipage réel s’entraîne dans un simulateur de char, relié à un réseau. Quelle catégorie de simulation?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "Virtuelle. Des personnes réelles, dans un système simulé.", "k": 2}]},
+{"g": "points", "chap": "LVC et forces générées", "acc": "#8DB8DE", "d": {"titre": "Combiner et automatiser", "items": [{"n": "LVC", "t": "Les trois ensemble", "s": "le défi : un combat équitable"}, {"n": "CGF", "t": "Forces générées par ordinateur", "s": "un opérateur donne les tâches, le logiciel le détail"}]},"beats":[
+ {"say": "Le LVC combine les trois dans un même environnement. Un pilote dans un simulateur vole avec un avion réel, contre des adversaires générés par ordinateur.", "k": 1, "tts": "Le L V C combine les trois dans un même environnement. Un pilote dans un simulateur vole avec un avion réel, contre des adversaires générés par ordinateur."},
+ {"say": "La difficulté n’est pas de relier les systèmes. C’est d’obtenir un combat équitable : que les différences entre simulateurs, terrain, capteurs, latence, ne décident pas du résultat à la place des décisions.", "k": 1},
+ {"say": "Ces adversaires sont des forces générées par ordinateur, ou semi-automatisées. Semi, parce qu’un opérateur leur donne des tâches de haut niveau, et le logiciel gère le détail : itinéraire, formation, réaction.", "k": 2}]},
+{"g": "points", "chap": "Résolution et fidélité", "acc": "#E58377", "d": {"titre": "Trois mots souvent confondus", "items": [{"n": "1", "t": "Résolution", "s": "le niveau de détail"}, {"n": "2", "t": "Fidélité", "s": "la ressemblance avec le réel"}, {"n": "3", "t": "Exactitude", "s": "la justesse des résultats"}]},"beats":[
+ {"say": "Trois mots souvent confondus. La résolution : le niveau de détail. Chaque véhicule, ou l’unité entière?", "k": 1},
+ {"say": "La fidélité : le degré de ressemblance avec le réel.", "k": 2},
+ {"say": "L’exactitude : la justesse des résultats.", "k": 3},
+ {"say": "Piège : haute résolution ne veut pas dire haute fidélité. Un modèle très détaillé, nourri de données douteuses, est précis… et faux.", "k": 3}]},
+{"g": "duo", "chap": "Entité ou agrégé", "acc": "#E58377", "d": {"titre": "Deux niveaux de résolution", "a": {"t": "Niveau entité", "items": [{"t": "Plateformes, individus", "k": 1}, {"t": "Section à bataillon", "k": 1}, {"t": "Beaucoup d’opérateurs", "k": 1}]}, "b": {"t": "Niveau agrégé", "items": [{"t": "L’unité", "k": 2}, {"t": "Brigade à corps, théâtre", "k": 2}, {"t": "Peu d’opérateurs", "k": 2}]}},"beats":[
+ {"say": "Au niveau entité, l’objet de base est la plateforme ou l’individu. On l’emploie de la section au bataillon, avec beaucoup d’opérateurs.", "k": 1},
+ {"say": "Au niveau agrégé, l’objet de base est l’unité. De la brigade au corps, avec peu d’opérateurs. Idéal pour un exercice de poste de commandement.", "k": 2},
+ {"say": "La modélisation multirésolution fait cohabiter les deux : une unité agrégée se désagrège en entités dans une zone d’intérêt, puis se réagrège. L’état doit rester cohérent dans les deux sens.", "k": 2}]},
+{"g": "duo", "chap": "Faire avancer le temps", "acc": "#C9A0DC", "d": {"titre": "Faire avancer le temps", "a": {"t": "Pas de temps", "items": [{"t": "Un incrément fixe", "k": 1}, {"t": "Naturel pour le temps réel", "k": 1}]}, "b": {"t": "Événements discrets", "items": [{"t": "D’un événement au suivant", "k": 2}, {"t": "Idéal pour la logistique", "k": 2}]}},"beats":[
+ {"say": "Comment le temps avance-t-il dans une simulation? Deux façons.", "k": 0},
+ {"say": "Par pas de temps : l’horloge avance d’un incrément fixe, et tout est recalculé à chaque pas. Naturel pour le temps réel.", "k": 1},
+ {"say": "Par événements discrets : l’horloge saute d’un événement au suivant. Efficace quand il ne se passe rien pendant de longues périodes, comme en logistique. Et dès qu’un humain est dans la boucle, le temps réel s’impose presque toujours.", "k": 2}]},
+{"g": "points", "chap": "Le hasard", "acc": "#C9A0DC", "d": {"titre": "Déterministe ou stochastique", "items": [{"n": "1", "t": "Déterministe", "s": "mêmes entrées, même résultat"}, {"n": "2", "t": "Stochastique", "s": "des tirages pseudo-aléatoires"}, {"n": "3", "t": "Fixer la graine", "s": "pour reproduire une exécution"}, {"n": "4", "t": "Monte-Carlo", "s": "répéter, puis étudier la distribution"}]},"beats":[
+ {"say": "Un modèle déterministe donne toujours le même résultat pour les mêmes entrées.", "k": 1},
+ {"say": "Un modèle stochastique tire des nombres pseudo-aléatoires. Deux exécutions diffèrent.", "k": 2},
+ {"say": "Sauf si on fixe la graine du générateur. L’exécution devient reproductible : indispensable pour déboguer et pour rejouer.", "k": 3},
+ {"say": "Avec un modèle stochastique, une seule exécution ne prouve rien. La méthode de Monte-Carlo répète l’exécution avec des graines différentes, et étudie la distribution des résultats.", "k": 4}]},
+{"g": "chiffre", "chap": "Combien de répétitions?", "acc": "#E0B157", "d": {"kick": "Combien de répétitions?", "gros": "62", "leg": "pour un écart type de 20 et une précision de ± 5", "det": "n = (1,96 × s / E)², arrondi vers le haut"},"beats":[
+ {"say": "Combien de répétitions faut-il? Prenons un exemple : un écart type de vingt, et une précision voulue de plus ou moins cinq, à quatre-vingt-quinze pour cent de confiance. Réponse : soixante-deux répétitions.", "k": 1},
+ {"say": "La formule : n égale un virgule quatre-vingt-seize fois l’écart type, divisé par la précision voulue, le tout au carré. Arrondi vers le haut.", "k": 2},
+ {"say": "À retenir surtout : pour diviser l’incertitude par deux, il faut quatre fois plus de répétitions.", "k": 2}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "« Le plan A est meilleur, la simulation l’a montré », après une seule exécution stochastique. Ton avis?", "rep": "Une exécution ne prouve rien : il faut répéter et comparer les distributions."},"beats":[
+ {"say": "À toi. Une étude conclut : le plan A est meilleur, la simulation l’a montré. Sur la base d’une seule exécution d’un modèle stochastique. Ton avis?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "Une seule exécution ne prouve rien. Il faut répéter, puis comparer les distributions de résultats.", "k": 2}]},
+{"g": "tableau", "chap": "Vérification, validation, accréditation", "acc": "#6CC49C", "d": {"titre": "Vérifier, valider, accréditer", "cols": ["Étape", "Question", "Par qui"], "lignes": [["Vérification", "Construit correctement?", "Développeurs, essais"], ["Validation", "Le bon modèle pour l’usage?", "Experts, analystes"], ["Accréditation", "Accepté pour cet usage?", "L’autorité utilisatrice"]]},"beats":[
+ {"say": "Enfin, comment faire confiance à un modèle? En trois étapes. La vérification : le modèle est-il construit correctement, conformément à sa spécification?", "k": 1},
+ {"say": "La validation : est-ce le bon modèle? Représente-t-il le réel assez bien pour l’usage prévu? Par jugement d’experts, comparaison à des données réelles, ou analyse de sensibilité.", "k": 2},
+ {"say": "L’accréditation : l’autorité qui va utiliser le modèle l’accepte officiellement, pour cet usage précis. Pas le développeur.", "k": 3},
+ {"say": "Et elle vaut pour un usage. Un modèle accrédité pour entraîner un état-major ne l’est pas pour décider d’un achat d’équipement.", "k": 3}]},
+{"g": "recap", "chap": "À retenir", "d": {"titre": "À retenir", "items": ["Tout modèle est faux; on le juge selon l’usage prévu.", "Réel, virtuel, constructif; MAK et MASA sont constructifs.", "Une exécution stochastique ne prouve rien.", "Vérifier : bien construit. Valider : le bon modèle. Accréditer : pour un usage."]},"beats":[
+ {"say": "À retenir. Tout modèle est faux. On le juge toujours selon l’usage prévu.", "k": 1},
+ {"say": "Réel, virtuel, constructif. MAK et MASA sont des outils constructifs.", "k": 2, "tts": "Réel, virtuel, constructif. Mak et Massa sont des outils constructifs."},
+ {"say": "Une seule exécution stochastique ne prouve rien.", "k": 3},
+ {"say": "Et vérifier, c’est bien construire; valider, c’est construire le bon modèle; accréditer, c’est l’accepter pour un usage. Le questionnaire t’attend.", "k": 4}]}
+]}

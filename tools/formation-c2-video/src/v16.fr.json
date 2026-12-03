@@ -1,0 +1,62 @@
+{"id":"v16","module":"m08","titre":"Le wargaming professionnel","questions":[1, 5, 8],"scenes":[
+{"g": "titre", "chap": "Ouverture", "acc": "#E58377", "d": {"kick": "Leçon 16 · Wargaming", "num": "16", "titre": "Le wargaming professionnel", "sous": "Des gens qui décident, face à un adversaire qui pense"},"beats":[
+ {"say": "Le wargaming n’est pas un jeu de société pour militaires. C’est un outil sérieux, pour échouer sans danger avant d’échouer pour vrai.", "k": 0},
+ {"say": "Dans cette leçon : ce qu’est un wargame, ses formats, ses cellules, son cycle de vie, et ce qu’il peut vraiment dire.", "k": 1}]},
+{"g": "citation", "chap": "La définition", "acc": "#E58377", "d": {"texte": "Des représentations d’un conflit où l’on peut échouer sans danger, où des personnes décident et font face aux conséquences.", "qui": "D’après le Manuel de wargaming de l’OTAN, 2023"},"beats":[
+ {"say": "Le Manuel de wargaming de l’OTAN, en 2023, définit les wargames comme des représentations d’un conflit, dans un environnement où l’on peut échouer sans danger.", "tts": "Le Manuel de wargaming de l’Otan, en deux mille vingt-trois, définit les wargames comme des représentations d’un conflit, dans un environnement où l’on peut échouer sans danger.", "k": 0},
+ {"say": "Des personnes y prennent des décisions, et font face aux conséquences de ces décisions. La définition classique de Peter Perla va dans le même sens.", "k": 1}]},
+{"g": "points", "chap": "Trois ingrédients", "acc": "#E0B157", "d": {"titre": "Trois ingrédients indispensables", "items": [{"n": "1", "t": "Des joueurs humains qui décident"}, {"n": "2", "t": "Un adversaire qui pense et réagit"}, {"n": "3", "t": "Des conséquences", "s": "les décisions changent la suite"}]},"beats":[
+ {"say": "Trois ingrédients sont donc indispensables. Des joueurs humains qui décident.", "k": 1},
+ {"say": "Un adversaire qui pense, et qui réagit.", "k": 2},
+ {"say": "Et des conséquences : les décisions changent la suite. Une simulation peut servir de moteur d’arbitrage, mais faire tourner un logiciel sans joueurs qui décident, ce n’est pas du wargaming.", "k": 3}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "500 exécutions d’une simulation de campagne, sans intervention humaine. Est-ce un wargame?", "rep": "Non : aucun joueur ne décide. C’est une analyse par simulation."},"beats":[
+ {"say": "À toi. Une équipe fait tourner cinq cents fois une simulation de campagne, sans intervention humaine, et présente la distribution des résultats. Est-ce un wargame?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "Non. Aucun joueur ne décide. C’est une analyse par simulation, utile, mais pas un wargame.", "k": 2}]},
+{"g": "duo", "chap": "Deux finalités", "acc": "#8DB8DE", "d": {"titre": "Pourquoi jouer?", "a": {"t": "Éducatif", "items": [{"t": "Le produit : des joueurs plus compétents", "k": 1}, {"t": "Cherche l’engagement", "k": 1}]}, "b": {"t": "Analytique", "items": [{"t": "Le produit : des connaissances", "k": 2}, {"t": "Cherche la traçabilité", "k": 2}]}},"beats":[
+ {"say": "Deux grandes finalités, et elles commandent toute la conception.", "k": 0},
+ {"say": "Le jeu éducatif, ou d’entraînement : son produit, ce sont des joueurs plus compétents. Il cherche l’engagement et la variété.", "k": 1},
+ {"say": "Le jeu analytique : son produit, ce sont des connaissances. Il cherche la traçabilité : qui a décidé quoi, pourquoi, avec quelle information.", "k": 2}]},
+{"g": "tableau", "chap": "Les formats", "acc": "#8DB8DE", "d": {"titre": "Quatre formats", "cols": ["Format", "Idéal pour", "Limite"], "lignes": [["Séminaire", "Problèmes nouveaux, stratégique", "Les voix fortes dominent"], ["Matriciel", "Beaucoup d’acteurs, zone grise", "Dépend de l’animation"], ["À règles", "Tactique, comparaison rigoureuse", "Long à concevoir"], ["Par ordinateur", "Grande échelle, répétabilité", "La boîte noire"]]},"beats":[
+ {"say": "Quatre formats. Le séminaire : une discussion structurée autour d’un scénario. Idéal pour un problème nouveau, au niveau stratégique. Limite : les voix fortes dominent.", "k": 1},
+ {"say": "Le matriciel : chacun propose une action et ses arguments, les autres argumentent contre, et l’arbitre tranche. Idéal avec beaucoup d’acteurs, et des facteurs non militaires.", "k": 2},
+ {"say": "Le jeu à règles, l’héritier du Kriegsspiel prussien de 1824 : carte, pions, tables. Rigoureux, mais long à concevoir.", "tts": "Le jeu à règles, l’héritier du Kriegsspiel prussien de mille huit cent vingt-quatre : carte, pions, tables. Rigoureux, mais long à concevoir.", "k": 3},
+ {"say": "Et le jeu assisté par ordinateur : grande échelle et répétabilité. Son risque : trop faire confiance à la boîte noire. Ajoute une distinction : un jeu ouvert montre tout à tous; un jeu fermé ne donne à chaque camp que ce qu’il aurait su.", "k": 4}]},
+{"g": "cycle", "chap": "Les cellules", "acc": "#C9A0DC", "d": {"titre": "Les cellules", "noeuds": [{"t": "Bleue", "s": "nos forces"}, {"t": "Rouge", "s": "l’adversaire"}, {"t": "Blanche", "s": "le contrôle"}, {"t": "Verte", "s": "alliés, civils, neutres"}]},"beats":[
+ {"say": "Les joueurs sont répartis en cellules. La bleue : nos forces et leur commandement.", "k": 1},
+ {"say": "La rouge : l’adversaire, joué par des gens qui cherchent à gagner selon sa logique, pas à suivre le plan bleu.", "k": 2},
+ {"say": "La blanche : le contrôle. Elle dirige le jeu, arbitre, gère le temps et injecte des événements.", "k": 3},
+ {"say": "Et la verte : les alliés, les partenaires, la population, les organisations civiles.", "k": 4}]},
+{"g": "duo", "chap": "Le rouge", "acc": "#C9A0DC", "d": {"titre": "Le défaut le plus répandu", "a": {"t": "Un bon rouge", "items": [{"t": "Ses propres objectifs", "k": 1}, {"t": "Sa doctrine, la liberté de surprendre", "k": 1}]}, "b": {"t": "Le red teaming", "items": [{"t": "Un examen critique indépendant", "k": 2}, {"t": "Pas forcément un jeu", "k": 2}]}},"beats":[
+ {"say": "Le défaut le plus répandu : une cellule rouge complaisante.", "k": 0},
+ {"say": "Un bon rouge a ses propres objectifs, sa propre doctrine, et la liberté de surprendre.", "k": 1},
+ {"say": "Ne le confonds pas avec le red teaming : l’examen critique indépendant d’un plan, sans nécessairement de jeu.", "tts": "Ne le confonds pas avec le « red teaming » : l’examen critique indépendant d’un plan, sans nécessairement de jeu.", "k": 2}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "Le rouge met le plan bleu en échec dès le 2e tour. Le commanditaire veut rejouer. Bonne idée?", "rep": "Non : c’est le résultat le plus précieux. On l’analyse, on ne l’efface pas."},"beats":[
+ {"say": "À toi. Pendant un wargame analytique, le rouge exploite une faiblesse et met le plan bleu en échec dès le deuxième tour. Le commanditaire veut rejouer le tour. Bonne idée?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "Non. C’est exactement ce que le jeu devait révéler. On l’analyse, on ne l’efface pas. Sinon, on fabrique un jeu de démonstration.", "k": 2}]},
+{"g": "echelle", "chap": "L’arbitrage", "acc": "#6CC49C", "d": {"titre": "Quatre façons d’arbitrer", "marches": [{"t": "Libre", "s": "le jugement d’experts", "w": 100}, {"t": "Semi-rigide", "s": "des tables, ajustables", "w": 100}, {"t": "Rigide", "s": "règles et tables strictes", "w": 100}, {"t": "Consensuel", "s": "les joueurs s’entendent", "w": 100}]},"beats":[
+ {"say": "L’arbitrage détermine le résultat des actions. Libre : le jugement d’experts.", "k": 1},
+ {"say": "Semi-rigide : des tables comme guide, que l’arbitre peut ajuster.", "k": 2},
+ {"say": "Rigide : règles et tables appliquées strictement. Et consensuel : les joueurs s’entendent sur l’issue plausible.", "k": 4},
+ {"say": "Deux principes pour toutes : l’arbitrage doit être transparent, et enregistré. L’analyste doit distinguer ce qui vient des décisions de ce qui vient du dé. Et dans un jeu matriciel, le plus précieux, ce n’est pas le dé : c’est la liste des arguments.", "k": 4}]},
+{"g": "frise", "chap": "Le cycle de vie", "acc": "#E0B157", "d": {"titre": "Le cycle de vie, selon l’OTAN", "ev": [{"d": "1", "t": "Concevoir", "s": "une question bornée; le plan d’analyse dès maintenant"}, {"d": "2", "t": "Développer", "s": "puis un essai à blanc"}, {"d": "3", "t": "Exécuter", "s": "tours de jeu, séance à chaud"}, {"d": "4", "t": "Analyser", "s": "observations, constats, recommandations"}]},"beats":[
+ {"say": "Le manuel de l’OTAN décrit quatre phases. Concevoir : une question bornée avec le commanditaire, pas un objectif vague. Et le plan de collecte des données s’écrit maintenant, pas après le jeu.", "tts": "Le manuel de l’Otan décrit quatre phases. Concevoir : une question bornée avec le commanditaire, pas un objectif vague. Et le plan de collecte des données s’écrit maintenant, pas après le jeu.", "k": 1},
+ {"say": "Développer : scénario, règles, outils. Puis un essai à blanc, pour trouver ce qui casse. Un jeu jamais testé échoue devant le commanditaire.", "k": 2},
+ {"say": "Exécuter : des tours de jeu, et chaque soir une séance à chaud, tant que les impressions sont fraîches.", "k": 3},
+ {"say": "Analyser : distinguer les observations, ce qui s’est passé, les constats, ce que ça signifie, et les recommandations.", "k": 4}]},
+{"g": "points", "chap": "Ce qu’un wargame peut dire", "acc": "#8DB8DE", "d": {"titre": "Ni prédictif, ni reproductible. Mais…", "items": [{"n": "1", "t": "Des décisions et leurs raisons"}, {"n": "2", "t": "Des problèmes non anticipés"}, {"n": "3", "t": "Des hypothèses à tester ailleurs"}]},"beats":[
+ {"say": "Un wargame n’est ni prédictif, ni reproductible. Il ne produit aucune preuve statistique. Ce qu’il produit de valable : des décisions, et leurs justifications.", "k": 1},
+ {"say": "Des problèmes non anticipés : frictions, dépendances, lacunes d’un plan.", "k": 2},
+ {"say": "Et des hypothèses, à tester ensuite par l’analyse, la simulation ou l’exercice. C’est le cycle de recherche décrit par Perla.", "k": 3}]},
+{"g": "points", "chap": "Les pièges", "acc": "#E58377", "d": {"titre": "Cinq pièges classiques", "items": [{"n": "1", "t": "Le jeu de démonstration"}, {"n": "2", "t": "Le chiffre trompeur"}, {"n": "3", "t": "La boîte noire"}, {"n": "4", "t": "Le combat contre le scénario"}, {"n": "5", "t": "L’effet de fin de partie"}]},"beats":[
+ {"say": "Cinq pièges classiques. Le jeu de démonstration, conçu pour confirmer une conclusion déjà choisie. Le chiffre trompeur : « Bleu gagne dans soixante-dix pour cent des cas », après trois parties.", "k": 2},
+ {"say": "La boîte noire : un résultat que personne dans la salle ne peut expliquer. Le combat contre le scénario : des joueurs qui contestent au lieu de jouer.", "k": 4},
+ {"say": "Et l’effet de fin de partie : des risques insensés au dernier tour. C’est pourquoi on cache souvent le nombre de tours.", "k": 5},
+ {"say": "La règle déontologique du métier : le concepteur doit pouvoir dire non à un commanditaire qui veut un résultat, plutôt qu’une réponse.", "k": 5}]},
+{"g": "recap", "chap": "À retenir", "d": {"titre": "À retenir", "items": ["Un wargame : des joueurs qui décident, un adversaire qui pense, des conséquences.", "Un bon rouge cherche à gagner, pas à suivre le plan bleu.", "Arbitrage transparent et enregistré; les arguments valent plus que le dé.", "Un wargame révèle des questions; il ne prédit pas."]},"beats":[
+ {"say": "À retenir. Un wargame, c’est des joueurs qui décident, un adversaire qui pense, et des conséquences.", "k": 1},
+ {"say": "Un bon rouge cherche à gagner, pas à suivre le plan bleu.", "k": 2},
+ {"say": "L’arbitrage est transparent et enregistré, et les arguments valent plus que le dé.", "k": 3},
+ {"say": "Et un wargame révèle des questions. Il ne prédit pas. Le questionnaire t’attend.", "k": 4}]}
+]}

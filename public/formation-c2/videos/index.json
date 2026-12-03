@@ -1,2 +1,9 @@
-[{"id":"v01","module":"m14","titre":{"fr":"Histoire du C2 — I. De la voix au réseau","en":"History of C2 — I. From voice to network"},"min":6,"duree":312,"pret":true,"questions":[0,1,2]},
-{"id":"v02","module":"m14","titre":{"fr":"Histoire du C2 — II. Le Canada, de 1958 à 2025","en":"History of C2 — II. Canada, 1958 to 2025"},"min":4,"duree":239,"pret":true,"questions":[3,4,5]}]
+[{"id": "v01", "module": "m14", "titre": {"fr": "Histoire du C2 — I. De la voix au réseau", "en": "History of C2 — I. From voice to network"}, "min": 6, "duree": 312, "pret": true, "questions": [0, 1, 2]},
+{"id": "v02", "module": "m14", "titre": {"fr": "Histoire du C2 — II. Le Canada, de 1958 à 2025", "en": "History of C2 — II. Canada, 1958 to 2025"}, "min": 4, "duree": 239, "pret": true, "questions": [3, 4, 5]},
+{"id": "v03", "module": "m01", "titre": {"fr": "Fondements I. Commander n’est pas contrôler", "en": "Foundations I. Command is not control"}, "min": 6, "duree": 323, "pret": true, "questions": [0, 1, 13]},
+{"id": "v04", "module": "m01", "titre": {"fr": "Fondements II. Décider, déléguer, commander par l’intention", "en": "Foundations II. Decide, delegate, command by intent"}, "min": 7, "duree": 396, "pret": true, "questions": [3, 4, 7]},
+{"id": "v05", "module": "m13", "titre": {"fr": "Contexte canadien I. Qui décide, et le NORAD", "en": "Canadian context I. Who decides, and NORAD"}, "min": 6, "duree": 327, "pret": true, "questions": [0, 3, 7]},
+{"id": "v06", "module": "m13", "titre": {"fr": "Contexte canadien II. La Lettonie, l’écosystème et la sécurité", "en": "Canadian context II. Latvia, the ecosystem and security"}, "min": 6, "duree": 358, "pret": true, "questions": [9, 15, 16]},
+{"id": "v07", "module": "m04", "titre": {"fr": "Doctrine de l’OTAN et opérations multidomaines", "en": "NATO doctrine and multi-domain operations"}, "min": 7, "duree": 363, "pret": true, "questions": [1, 5, 6]},
+{"id": "v08", "module": "m02", "titre": {"fr": "Planifier I. Les processus et l’analyse du problème", "en": "Planning I. Processes and understanding the problem"}, "min": 6, "duree": 316, "pret": true, "questions": [0, 3, 4]},
+{"id": "v09", "module": "m02", "titre": {"fr": "Planifier II. Éprouver, ordonner, synchroniser", "en": "Planning II. Test, order, synchronize"}, "min": 5, "duree": 280, "pret": true, "questions": [6, 8, 10]}]

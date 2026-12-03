@@ -1,0 +1,62 @@
+{"id":"v17","module":"m10","titre":"Conception d’exercices et de scénarios","questions":[4, 5, 10],"scenes":[
+{"g": "titre", "chap": "Ouverture", "acc": "#E0B157", "d": {"kick": "Leçon 17 · Conception d’exercices", "num": "17", "titre": "Construire un exercice", "sous": "Les types, les rôles, le scénario et les intrants"},"beats":[
+ {"say": "Un exercice ne s’improvise pas. Derrière chaque message que reçoit un état-major entraîné, il y a une équipe, un scénario, et un objectif.", "k": 0},
+ {"say": "Dans cette leçon, on construit un exercice de A à Z.", "k": 1}]},
+{"g": "echelle", "chap": "Les types d’exercices", "acc": "#E0B157", "d": {"titre": "Quatre types d’exercices", "marches": [{"t": "TTX · sur table", "s": "rien n’est déployé; coût minimal", "w": 64}, {"t": "CPX · poste de commandement", "s": "l’état-major est réel, les unités simulées", "w": 76}, {"t": "CAX · assisté par ordinateur", "s": "forces jouées par une simulation constructive", "w": 88}, {"t": "FTX · sur le terrain", "s": "troupes et matériel; coûteux", "w": 100}]},"beats":[
+ {"say": "Quatre types d’exercices, du plus léger au plus lourd. L’exercice sur table : les participants autour d’une table, rien n’est déployé. Pour discuter des plans, des rôles, des procédures.", "k": 1},
+ {"say": "L’exercice de poste de commandement : l’état-major et ses systèmes sont réels, les unités subordonnées sont simulées.", "k": 2},
+ {"say": "L’exercice assisté par ordinateur : comme le précédent, mais les forces sont jouées par une simulation constructive. Grande échelle, peu de troupes.", "k": 3},
+ {"say": "Et l’exercice sur le terrain : les troupes et le matériel. Le plus réaliste, et le plus coûteux. La logique est toujours la même : on commence par discuter, on finit par déployer.", "k": 4}]},
+{"g": "points", "chap": "Trois buts différents", "acc": "#8DB8DE", "d": {"titre": "Exercice, wargame, expérience", "items": [{"n": "1", "t": "L’exercice entraîne", "s": "une audience, à des objectifs connus"}, {"n": "2", "t": "Le wargame explore", "s": "des décisions"}, {"n": "3", "t": "L’expérience teste", "s": "une hypothèse"}]},"beats":[
+ {"say": "Trois activités se ressemblent, mais diffèrent par le but. L’exercice entraîne une audience à des objectifs connus.", "k": 1},
+ {"say": "Le wargame explore des décisions.", "k": 2},
+ {"say": "L’expérience teste une hypothèse. Mélanger les trois est possible, mais l’un en souffre toujours. En général l’expérience, parce que l’entraînement a priorité.", "k": 3}]},
+{"g": "points", "chap": "Les rôles", "acc": "#C9A0DC", "d": {"titre": "Qui fait quoi", "items": [{"n": "OSE", "t": "Programme", "s": "but, objectifs, ressources"}, {"n": "OCE", "t": "Conduit", "s": "planification et exécution"}, {"n": "ODE", "t": "Dirige", "s": "le contrôle de l’exercice"}, {"n": "EXCON", "t": "Le contrôle", "s": "supérieurs, subordonnés, voisins simulés"}]},"beats":[
+ {"say": "Les rôles, selon l’OTAN. L’officier qui programme l’exercice en fixe le but, les objectifs et les ressources.", "tts": "Les rôles, selon l’Otan. L’officier qui programme l’exercice en fixe le but, les objectifs et les ressources.", "k": 1},
+ {"say": "L’officier qui conduit l’exercice est responsable de sa planification et de son exécution.", "k": 2},
+ {"say": "L’officier qui dirige l’exercice le soutient, et commande le contrôle de l’exercice.", "k": 3},
+ {"say": "Ce contrôle, l’EXCON, comprend des cellules qui jouent l’échelon supérieur, les échelons subordonnés, les voisins, les civils et les médias.", "k": 4, "tts": "Ce contrôle, l’Ex-con, comprend des cellules qui jouent l’échelon supérieur, les échelons subordonnés, les voisins, les civils et les médias."}]},
+{"g": "citation", "chap": "La règle d’or", "acc": "#C9A0DC", "d": {"texte": "L’audience ne doit pas voir l’EXCON.", "qui": "Elle parle aux cellules comme à de vrais interlocuteurs."},"beats":[
+ {"say": "Au centre, l’audience d’entraînement : tout le reste existe pour elle. Et la règle d’or : l’audience ne doit pas voir le contrôle de l’exercice.", "k": 0},
+ {"say": "Elle interagit avec les cellules qui jouent ses supérieurs, ses subordonnés et ses voisins, comme si c’étaient de vrais interlocuteurs.", "k": 1}]},
+{"g": "chaine", "chap": "Les objectifs", "acc": "#6CC49C", "d": {"titre": "Un objectif d’entraînement", "rangs": [[{"t": "La tâche", "s": "ce que l’audience doit faire", "k": 1}, {"t": "Les conditions", "s": "dans quelle situation, avec quels moyens", "k": 2}, {"t": "La norme", "s": "le niveau de réussite attendu", "k": 3}]]},"beats":[
+ {"say": "Tout part des objectifs d’entraînement. Un objectif s’écrit en trois parties. La tâche : ce que l’audience doit faire.", "k": 1},
+ {"say": "Les conditions : dans quelle situation, avec quels moyens.", "k": 2},
+ {"say": "Et la norme : le niveau de réussite attendu. Sans norme, on ne peut pas évaluer.", "k": 3}]},
+{"g": "duo", "chap": "Le scénario", "acc": "#8DB8DE", "d": {"titre": "Les deux couches d’un scénario", "a": {"t": "Le cadre", "items": [{"t": "Géographie, pays, acteurs, forces", "k": 1}, {"t": "Stable, réutilisable", "k": 1}]}, "b": {"t": "La situation", "items": [{"t": "La crise et l’état initial", "k": 2}, {"t": "Ce qui va arriver", "k": 2}]}},"beats":[
+ {"say": "Le scénario, c’est le monde fictif où l’audience travaille. Il a deux couches.", "k": 0},
+ {"say": "Le cadre : la géographie, les pays, l’histoire, les acteurs, les forces. Stable, réutilisable d’un exercice à l’autre. Le cadre américain DATE, par exemple, fournit des pays fictifs entièrement documentés.", "k": 1, "tts": "Le cadre : la géographie, les pays, l’histoire, les acteurs, les forces. Stable, réutilisable d’un exercice à l’autre. Le cadre américain Date, par exemple, fournit des pays fictifs entièrement documentés."},
+ {"say": "Et la situation : la crise, l’état initial, et ce qui va arriver. Pour décrire la dimension civile, on utilise la grille ASCOPE : zones, structures, capacités, organisations, personnes, événements.", "k": 2, "tts": "Et la situation : la crise, l’état initial, et ce qui va arriver. Pour décrire la dimension civile, on utilise la grille Ascope : zones, structures, capacités, organisations, personnes, événements."},
+ {"say": "Un principe : le réseau d’entités, qui dirige quoi, qui finance qui, doit exister avant le premier intrant. C’est lui que les analystes devront reconstituer.", "k": 2}]},
+{"g": "echelle", "chap": "La liste d’événements", "acc": "#E58377", "d": {"kick": "MEL/MIL à l’OTAN", "titre": "Du général au précis", "marches": [{"t": "Trame", "s": "« Dégradation de la sécurité sur l’axe nord »", "w": 100}, {"t": "Événement", "s": "« Fermeture du pont principal »", "w": 92}, {"t": "Incident", "s": "« Un convoi est immobilisé au nord du pont »", "w": 84}, {"t": "Intrant", "s": "compte rendu radio du chef de convoi, 14 h 20", "w": 76}]},"beats":[
+ {"say": "Le contrôle déroule un script : la liste d’événements. Elle a quatre niveaux. La trame : un fil narratif relié à des objectifs.", "k": 1},
+ {"say": "L’événement : une situation majeure qui exige une réponse.", "k": 2},
+ {"say": "L’incident : un fait précis dans l’événement.", "k": 3},
+ {"say": "Et l’intrant : le message concret remis à l’audience, par un canal, à une heure. Par exemple, le compte rendu radio du chef de convoi.", "k": 4}]},
+{"g": "points", "chap": "La fiche d’un intrant", "acc": "#E58377", "d": {"titre": "La fiche d’un intrant", "items": [{"n": "1", "t": "Heure, ou condition de déclenchement"}, {"n": "2", "t": "De qui, à qui, par quel canal"}, {"n": "3", "t": "Le contenu exact"}, {"n": "4", "t": "L’objectif servi"}, {"n": "5", "t": "L’action attendue"}]},"beats":[
+ {"say": "Chaque intrant a sa fiche. L’heure de diffusion, ou une condition de déclenchement. La source simulée, le destinataire, et le canal : courriel, radio, rapport de renseignement, média.", "k": 2},
+ {"say": "Le contenu exact. L’objectif d’entraînement servi.", "k": 4},
+ {"say": "Et l’action attendue de l’audience : ce que l’évaluateur va chercher à observer.", "k": 5}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "Un intrant n’a ni objectif d’entraînement, ni action attendue. Qu’en faire?", "rep": "Le relier à un objectif, ou le retirer : sinon, c’est du bruit."},"beats":[
+ {"say": "À toi. Un intrant de la liste n’est relié à aucun objectif d’entraînement, et n’a pas d’action attendue. Qu’en faire?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "Le relier à un objectif, ou le retirer. Sinon, c’est du bruit. Un peu de bruit délibéré est légitime, mais seulement s’il sert un objectif, comme apprendre à trier l’information.", "k": 2}]},
+{"g": "points", "chap": "Scripté ou dynamique", "acc": "#6CC49C", "d": {"titre": "Trois sortes d’intrants", "items": [{"n": "1", "t": "Scriptés", "s": "écrits d’avance"}, {"n": "2", "t": "Dynamiques", "s": "rédigés en réaction à l’audience"}, {"n": "3", "t": "Conditionnels", "s": "écrits d’avance, partent si une condition est remplie"}]},"beats":[
+ {"say": "Trois sortes d’intrants. Les scriptés, écrits d’avance.", "k": 1},
+ {"say": "Les dynamiques, rédigés pendant l’exercice, en réaction aux décisions de l’audience.", "k": 2},
+ {"say": "Et les conditionnels : écrits d’avance, mais ils ne partent que si une condition est remplie. Par exemple, quand la simulation signale qu’un drone a détecté une unité. Ce couplage garde l’histoire cohérente avec ce que l’audience voit dans son système de C2.", "k": 3, "tts": "Et les conditionnels : écrits d’avance, mais ils ne partent que si une condition est remplie. Par exemple, quand la simulation signale qu’un drone a détecté une unité. Ce couplage garde l’histoire cohérente avec ce que l’audience voit dans son système de C deux."}]},
+{"g": "tableau", "chap": "Évaluer", "acc": "#8DB8DE", "d": {"kick": "Échelle issue du HSEEP", "titre": "Rattacher les observations aux objectifs", "cols": ["Cote", "Signification"], "lignes": [["P", "Exécuté sans difficulté"], ["S", "Avec quelques difficultés"], ["M", "Avec des difficultés majeures"], ["U", "Non exécuté"]]},"beats":[
+ {"say": "Pendant l’exercice, plusieurs évaluateurs rattachent leurs observations aux objectifs. Une échelle courante : P, exécuté sans difficulté.", "k": 1},
+ {"say": "S, avec quelques difficultés.", "k": 2},
+ {"say": "M, avec des difficultés majeures.", "k": 3},
+ {"say": "Et U, non exécuté.", "k": 4}]},
+{"g": "duo", "chap": "Les enseignements", "acc": "#E0B157", "d": {"titre": "Identifié n’est pas appris", "a": {"t": "Enseignement identifié", "items": [{"t": "On a constaté le problème", "k": 1}]}, "b": {"t": "Enseignement retenu", "items": [{"t": "Une correction mise en œuvre", "k": 2}, {"t": "Et vérifiée", "k": 2}]}},"beats":[
+ {"say": "Enfin, la revue après action confronte ce qui était prévu, ce qui s’est passé, et pourquoi.", "k": 0},
+ {"say": "Mais attention : un enseignement n’est d’abord qu’identifié. On a constaté le problème.", "k": 1},
+ {"say": "Il n’est retenu, appris, que lorsqu’une action corrective a été mise en œuvre, et vérifiée. Des outils comme EASE, de l’entreprise canadienne H2 Analytics, soutiennent tout ce cycle : entités, intrants, simulation, suivi et évaluation.", "k": 2, "tts": "Il n’est retenu, appris, que lorsqu’une action corrective a été mise en œuvre, et vérifiée. Des outils comme Ease, de l’entreprise canadienne Hdeux Analytics, soutiennent tout ce cycle : entités, intrants, simulation, suivi et évaluation."}]},
+{"g": "recap", "chap": "À retenir", "d": {"titre": "À retenir", "items": ["Tâche, conditions, norme : sans norme, pas d’évaluation.", "Trame, événement, incident, intrant.", "Un intrant sans objectif ni action attendue est du bruit.", "Les intrants conditionnels couplent le script à la simulation."]},"beats":[
+ {"say": "À retenir. Un objectif d’entraînement : tâche, conditions, norme. Sans norme, pas d’évaluation.", "k": 1},
+ {"say": "La liste d’événements va de la trame à l’événement, à l’incident, puis à l’intrant.", "k": 2},
+ {"say": "Un intrant sans objectif ni action attendue, c’est du bruit.", "k": 3},
+ {"say": "Et les intrants conditionnels couplent le script à la simulation. Le questionnaire t’attend.", "k": 4}]}
+]}

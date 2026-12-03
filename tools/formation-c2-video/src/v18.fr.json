@@ -1,0 +1,47 @@
+{"id":"v18","module":"m09","titre":"Expérimentation I. Concevoir une expérience solide","questions":[4, 5, 6],"scenes":[
+{"g": "titre", "chap": "Ouverture", "acc": "#8DB8DE", "d": {"kick": "Leçon 18 · Expérimentation", "num": "18", "titre": "Concevoir une expérience solide", "sous": "Prouver qu’un outil change vraiment quelque chose"},"beats":[
+ {"say": "Un nouvel outil d’aide à la décision rend-il vraiment un état-major meilleur? Pour le savoir, il faut une expérience.", "k": 0},
+ {"say": "Et une expérience mal conçue ne prouve rien. Dans cette leçon, on apprend à en concevoir une solide.", "k": 1}]},
+{"g": "duo", "chap": "Qu’est-ce qu’une expérience", "acc": "#8DB8DE", "d": {"titre": "Changer pour observer", "a": {"t": "Expérience", "items": [{"t": "On change délibérément quelque chose", "k": 1}, {"t": "Pour observer l’effet", "k": 1}]}, "b": {"t": "À ne pas confondre", "items": [{"t": "Démonstration : on montre que ça marche", "k": 2}, {"t": "Exercice : on entraîne", "k": 2}]}},"beats":[
+ {"say": "Une expérience change délibérément quelque chose, pour observer ce que ce changement produit.", "k": 1},
+ {"say": "C’est ce qui la distingue d’une démonstration, où l’on montre que ça marche, et d’un exercice, où l’on entraîne.", "k": 2}]},
+{"g": "frise", "chap": "Une campagne", "acc": "#6CC49C", "d": {"titre": "Une campagne d’expériences", "ev": [{"d": "1", "t": "Découverte", "s": "faire émerger des hypothèses"}, {"d": "2", "t": "Test d’hypothèse", "s": "établir une cause et un effet"}, {"d": "3", "t": "Démonstration", "s": "montrer aux décideurs"}]},"beats":[
+ {"say": "Une idée mûrit par une campagne d’expériences. D’abord, la découverte : on met un outil entre les mains d’un état-major, et on observe. On fait émerger des hypothèses.", "k": 1},
+ {"say": "Ensuite, les tests d’hypothèses : établir une relation de cause à effet.", "k": 2},
+ {"say": "Et à la fin, la démonstration : montrer une conclusion établie à ceux qui décident. À l’OTAN et au Canada, cette démarche s’appelle développement de concepts et expérimentation.", "tts": "Et à la fin, la démonstration : montrer une conclusion établie à ceux qui décident. À l’Otan et au Canada, cette démarche s’appelle développement de concepts et expérimentation.", "k": 3}]},
+{"g": "citation", "chap": "L’hypothèse", "acc": "#E0B157", "d": {"texte": "Si [capacité], alors [effet mesurable], dans [conditions].", "qui": "La forme canonique d’une hypothèse"},"beats":[
+ {"say": "Une hypothèse testable a une forme canonique. Si telle capacité, alors tel effet mesurable…", "k": 0},
+ {"say": "… dans telles conditions. Par exemple : si l’état-major dispose de l’assistant de planification, alors le temps de production d’un ordre diminue, dans un scénario donné.", "k": 1}]},
+{"g": "points", "chap": "Les variables", "acc": "#E0B157", "d": {"titre": "Quatre sortes de variables", "items": [{"n": "1", "t": "Indépendante", "s": "ce qu’on fait varier"}, {"n": "2", "t": "Dépendante", "s": "ce qu’on mesure"}, {"n": "3", "t": "De contrôle", "s": "ce qu’on garde constant"}, {"n": "4", "t": "Parasites", "s": "ce qui varie malgré nous"}]},"beats":[
+ {"say": "Quatre sortes de variables. L’indépendante : ce qu’on fait varier, par exemple avec ou sans l’outil.", "k": 1},
+ {"say": "La dépendante : ce qu’on mesure. Le temps, la qualité, la charge de travail.", "k": 2},
+ {"say": "Les variables de contrôle : ce qu’on maintient constant, comme le scénario ou l’effectif.", "k": 3},
+ {"say": "Et les variables parasites : ce qui varie malgré nous, et qui peut expliquer le résultat. L’expérience des participants, la fatigue, l’apprentissage.", "k": 4}]},
+{"g": "points", "chap": "Les quatre conditions", "acc": "#C9A0DC", "d": {"kick": "GUIDEx", "titre": "Quatre conditions d’une bonne expérience", "items": [{"n": "1", "t": "Employer la capacité", "s": "elle marche, on sait s’en servir"}, {"n": "2", "t": "Détecter un changement", "s": "des mesures sensibles"}, {"n": "3", "t": "Isoler la cause", "s": "validité interne"}, {"n": "4", "t": "Relier au réel", "s": "validité externe"}]},"beats":[
+ {"say": "Le guide de référence, le GUIDEx, est produit par un programme de coopération technique auquel le Canada participe. Il fixe quatre conditions. Un : pouvoir employer la nouvelle capacité. Elle fonctionne, et les participants savent s’en servir.", "k": 1, "tts": "Le guide de référence, le Guide-ex, est produit par un programme de coopération technique auquel le Canada participe. Il fixe quatre conditions. Un : pouvoir employer la nouvelle capacité. Elle fonctionne, et les participants savent s’en servir."},
+ {"say": "Deux : pouvoir détecter un changement. Des mesures assez sensibles, un bruit assez faible.", "k": 2},
+ {"say": "Trois : pouvoir isoler la cause. Le changement vient de la capacité, pas d’autre chose. C’est la validité interne.", "k": 3},
+ {"say": "Quatre : pouvoir relier les résultats aux opérations réelles. C’est la validité externe.", "k": 4}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "L’outil tombe en panne à répétition, et les participants n’ont eu que 20 minutes de formation. Quelle condition échoue?", "rep": "La première : pouvoir employer la capacité. On mesure une panne, pas l’outil."},"beats":[
+ {"say": "À toi. Pendant une expérience, le nouvel outil tombe en panne à répétition, et les participants n’ont reçu que vingt minutes de formation. Quelle condition échoue?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "La première : pouvoir employer la capacité. On mesure une panne et un manque de formation, pas l’outil.", "k": 2}]},
+{"g": "curseur", "chap": "Interne ou externe", "acc": "#C9A0DC", "d": {"titre": "Deux validités qui tirent en sens opposés", "g": "Validité interne", "dr": "Validité externe", "pts": [{"x": 15, "t": "Laboratoire", "s": "isole bien la cause, peu réaliste"}, {"x": 85, "t": "Grand exercice", "s": "réaliste, mais peu contrôlé"}]},"beats":[
+ {"say": "Attention : les conditions trois et quatre tirent en sens opposés.", "k": 0},
+ {"say": "Un laboratoire très contrôlé isole bien la cause, mais ressemble peu au réel.", "k": 1},
+ {"say": "Un grand exercice ressemble au réel, mais on n’y contrôle presque rien. Aucune expérience ne maximise les quatre conditions. D’où la campagne, qui combine des événements de natures différentes.", "k": 2}]},
+{"g": "tableau", "chap": "Les menaces", "acc": "#E58377", "d": {"titre": "Menaces à la validité interne", "cols": ["Menace", "Parade"], "lignes": [["Apprentissage", "Alterner l’ordre des conditions"], ["Groupes différents", "Affectation aléatoire, ou les deux conditions"], ["Scénarios inégaux", "Scénarios équivalents, croisés"], ["Nouveauté, volonté de plaire", "À surveiller"]]},"beats":[
+ {"say": "Quatre menaces classiques à la validité interne. L’apprentissage : les participants s’améliorent d’un essai à l’autre. Parade : alterner l’ordre des conditions entre les groupes.", "k": 1},
+ {"say": "Les différences entre groupes : l’équipe qui a l’outil est aussi la plus expérimentée. Parade : l’affectation aléatoire, ou chaque équipe passe dans les deux conditions.", "k": 2},
+ {"say": "Le scénario : le second est plus facile. Parade : des scénarios équivalents, croisés avec les conditions.", "k": 3},
+ {"say": "Et l’effet de nouveauté, ou la volonté de plaire à l’expérimentateur.", "k": 4}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "Chaque équipe fait d’abord l’essai sans l’outil, puis avec. Toutes s’améliorent. Quel problème?", "rep": "L’apprentissage : il faut alterner l’ordre des conditions."},"beats":[
+ {"say": "À toi. Chaque équipe réalise deux essais : d’abord sans l’outil, puis avec. Toutes s’améliorent au second essai. Quel est le problème?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "L’apprentissage. Elles s’améliorent peut-être simplement parce qu’elles ont déjà joué. Il faut alterner l’ordre des conditions entre les équipes.", "k": 2}]},
+{"g": "recap", "chap": "À retenir", "d": {"titre": "À retenir", "items": ["Découverte, test d’hypothèse, démonstration.", "Si capacité, alors effet mesurable, dans des conditions.", "Employer, détecter, isoler, relier.", "Apprentissage, groupes, scénarios : alterner et répartir au hasard."]},"beats":[
+ {"say": "À retenir. Une campagne va de la découverte au test d’hypothèse, puis à la démonstration.", "k": 1},
+ {"say": "Une hypothèse : si telle capacité, alors tel effet mesurable, dans telles conditions.", "k": 2},
+ {"say": "Quatre conditions : employer, détecter, isoler, relier.", "k": 3},
+ {"say": "Et contre les menaces, on alterne l’ordre et on répartit au hasard. Le questionnaire t’attend.", "k": 4}]}
+]}

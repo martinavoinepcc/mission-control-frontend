@@ -1,0 +1,56 @@
+{"id":"v20","module":"m11","titre":"Du besoin opérationnel aux exigences et aux cas d’utilisation","questions":[1, 8, 12],"scenes":[
+{"g": "titre", "chap": "Ouverture", "acc": "#7CCBE6", "d": {"kick": "Leçon 20 · Exigences", "num": "20", "titre": "Traduire un besoin en exigences", "sous": "Le cœur du poste : parler les deux langues"},"beats":[
+ {"say": "L’opérationnel parle en effets et en frustrations : je perds vingt minutes à ressaisir les positions.", "k": 0},
+ {"say": "L’ingénieur a besoin d’énoncés précis, vérifiables, sans ambiguïté. Entre les deux, quelqu’un doit comprendre les deux langues. C’est le cœur du poste.", "k": 1}]},
+{"g": "echelle", "chap": "Du besoin à l’exigence", "acc": "#7CCBE6", "d": {"titre": "Du besoin à l’exigence", "marches": [{"t": "Besoin", "s": "Quel problème résoudre?", "w": 100}, {"t": "Exigence opérationnelle", "s": "Que doit pouvoir faire l’utilisateur?", "w": 100}, {"t": "Exigence fonctionnelle", "s": "Que doit faire le système?", "w": 100}, {"t": "Non fonctionnelle · contrainte", "s": "Avec quelles qualités, dans quelles limites?", "w": 100}]},"beats":[
+ {"say": "La chaîne a plusieurs niveaux. Le besoin : quel problème faut-il résoudre? Par exemple : l’état-major de brigade met trop de temps à diffuser un ordre fragmentaire.", "k": 1},
+ {"say": "L’exigence opérationnelle : que doit pouvoir faire l’utilisateur? La brigade doit pouvoir diffuser l’ordre à tous ses bataillons en moins de trente minutes.", "k": 2},
+ {"say": "L’exigence fonctionnelle : que doit faire le système? Préremplir l’ordre fragmentaire à partir de l’ordre en vigueur.", "k": 3},
+ {"say": "Puis les exigences non fonctionnelles, les qualités, comme un brouillon en moins de dix secondes. Et les contraintes : fonctionner sur le réseau classifié, sans Internet.", "k": 4}]},
+{"g": "citation", "chap": "La règle clé", "acc": "#E58377", "d": {"texte": "Une exigence dit quoi, jamais comment.", "qui": "« Le système doit utiliser un grand modèle de langage » est une solution déguisée."},"beats":[
+ {"say": "La règle clé : une exigence dit quoi, jamais comment.", "k": 0},
+ {"say": "Le système doit utiliser un grand modèle de langage? C’est une solution déguisée en exigence. Elle ferme des options sans que personne l’ait décidé.", "k": 1}]},
+{"g": "points", "chap": "Les mots interdits", "acc": "#E58377", "d": {"titre": "Les mots qui rendent une exigence invérifiable", "items": [{"n": "✕", "t": "« convivial », « rapide », « robuste »"}, {"n": "✕", "t": "« si possible », « etc. », « et/ou »"}, {"n": "✓", "t": "Un chiffre, une condition, un critère"}]},"beats":[
+ {"say": "Une bonne exigence est nécessaire, non ambiguë, singulière, réalisable, et surtout vérifiable. Certains mots la tuent : convivial, rapide, robuste.", "k": 1},
+ {"say": "Si possible, et cetera, et barre oblique ou.", "k": 2},
+ {"say": "Remplace-les par un chiffre, une condition, un critère. Et en français, le verbe d’obligation est « doit ». « Devrait » n’est qu’un souhait.", "k": 3}]},
+{"g": "tableau", "chap": "Les gabarits EARS", "acc": "#6CC49C", "d": {"titre": "Cinq patrons EARS", "cols": ["Patron", "Forme"], "lignes": [["Ubiquitaire", "Le système doit…"], ["Événement", "Quand…, le système doit…"], ["État", "Tant que…, le système doit…"], ["Indésirable · optionnel", "Si…, alors… · Là où…"]]},"beats":[
+ {"say": "La méthode EARS propose cinq patrons qui couvrent presque tout. Ubiquitaire : le système doit horodater chaque piste en temps universel.", "k": 1, "tts": "La méthode Ears propose cinq patrons qui couvrent presque tout. Ubiquitaire : le système doit horodater chaque piste en temps universel."},
+ {"say": "Événement : quand une piste n’a pas été mise à jour depuis cinq minutes, le système doit la marquer comme périmée.", "k": 2},
+ {"say": "État : tant que la liaison avec l’échelon supérieur est coupée, le système doit garder les ordres en file d’attente.", "k": 3},
+ {"say": "Comportement indésirable : si un message reçu est mal formé, alors le système doit le rejeter, et journaliser le rejet. Et optionnel : là où un module est installé, le système doit…", "k": 4}]},
+{"g": "points", "chap": "Le cas d’utilisation", "acc": "#8DB8DE", "d": {"kick": "D’après Alistair Cockburn", "titre": "Un cas d’utilisation", "items": [{"n": "1", "t": "Titre : le but de l’acteur", "s": "« Diffuser un ordre fragmentaire »"}, {"n": "2", "t": "Acteur, préconditions, déclencheur"}, {"n": "3", "t": "Le scénario nominal", "s": "qui fait quoi, étape par étape"}, {"n": "4", "t": "Les variantes et exceptions", "s": "le plus riche"}]},"beats":[
+ {"say": "Un cas d’utilisation décrit comment un acteur atteint un but avec le système. Le titre exprime ce but : diffuser un ordre fragmentaire. Pas : écran de saisie.", "k": 1},
+ {"say": "Ensuite l’acteur principal, par exemple l’officier des opérations de la brigade. Les préconditions, et le déclencheur : le commandant décide de modifier la tâche d’un bataillon.", "k": 2},
+ {"say": "Le scénario nominal : qui fait quoi, étape par étape. Sans détail d’interface.", "k": 3},
+ {"say": "Et les variantes : c’est l’endroit le plus riche. Liaison coupée avec un bataillon? Le système met l’ordre en file d’attente et alerte l’officier. C’est là que surgissent le mode dégradé, les erreurs, et la moitié des exigences.", "k": 4}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "Dans un cas d’utilisation, où découvre-t-on surtout le mode dégradé et les erreurs?", "rep": "Dans les variantes et exceptions."},"beats":[
+ {"say": "À toi. Dans un cas d’utilisation, où découvre-t-on le plus souvent le mode dégradé et la gestion des erreurs?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "Dans les variantes et les exceptions. En agile, on découpe ensuite le cas en récits : en tant que tel rôle, je veux telle capacité, afin de tel bénéfice.", "k": 2}]},
+{"g": "chaine", "chap": "La traçabilité", "acc": "#C9A0DC", "d": {"titre": "La matrice de traçabilité", "rangs": [[{"t": "Besoin", "k": 1}, {"t": "Exigence opérationnelle", "k": 1}], [{"t": "Exigence système", "k": 2}, {"t": "Conception", "k": 2}], [{"t": "Cas d’essai", "k": 3}]]},"beats":[
+ {"say": "Chaque exigence doit répondre à deux questions. D’où viens-tu? Et comment sait-on que tu es satisfaite? La matrice de traçabilité relie le besoin à l’exigence opérationnelle…", "k": 1},
+ {"say": "… à l’exigence système, à la conception…", "k": 2},
+ {"say": "… et au cas d’essai. Une exigence sans parent est suspecte : personne ne l’a demandée. Un besoin sans exigence, c’est un trou. Une exigence sans essai ne sera pas vérifiée.", "k": 3}]},
+{"g": "echelle", "chap": "Quatre méthodes de vérification", "acc": "#E0B157", "d": {"titre": "Quatre méthodes de vérification", "marches": [{"t": "Inspection", "s": "lire, examiner", "w": 70}, {"t": "Analyse", "s": "calculer, modéliser, simuler", "w": 80}, {"t": "Démonstration", "s": "faire fonctionner et observer", "w": 90}, {"t": "Essai", "s": "mesurer en conditions contrôlées", "w": 100}]},"beats":[
+ {"say": "Quatre méthodes pour vérifier une exigence. L’inspection : on lit, on examine.", "k": 1},
+ {"say": "L’analyse : on calcule, on modélise, on simule.", "k": 2},
+ {"say": "La démonstration : on fait fonctionner, et on observe.", "k": 3},
+ {"say": "Et l’essai : on mesure, dans des conditions contrôlées. La méthode se choisit en écrivant l’exigence. Si aucune ne s’applique, l’exigence doit être réécrite.", "k": 4}]},
+{"g": "duo", "chap": "Vérifier ou valider", "acc": "#E58377", "d": {"titre": "Vérifier n’est pas valider", "a": {"t": "Vérification", "items": [{"t": "Satisfait-il ses exigences?", "k": 1}]}, "b": {"t": "Validation", "items": [{"t": "Répond-il au vrai besoin?", "k": 2}, {"t": "Simulation, expérimentation, wargaming", "k": 2}]}},"beats":[
+ {"say": "Dernière distinction, cruciale.", "k": 0},
+ {"say": "La vérification : le système satisfait-il ses exigences?", "k": 1},
+ {"say": "La validation : répond-il au besoin réel de l’utilisateur? On peut passer tous les essais et livrer un système inutile. C’est là que la simulation, l’expérimentation et le wargaming servent : valider tôt, avec de vrais opérationnels.", "k": 2}]},
+{"g": "question", "chap": "À toi", "d": {"kick": "À toi", "q": "Le système passe tous ses essais, mais les opérationnels refusent de s’en servir. Qu’est-ce qui a manqué?", "rep": "La validation : les exigences ne traduisaient pas le vrai besoin."},"beats":[
+ {"say": "À toi. Un système passe tous ses essais de vérification. Mais les opérationnels refusent de l’utiliser, parce qu’il ne correspond pas à leur façon de travailler. Qu’est-ce qui a manqué?", "k": 0},
+ {"say": "Réfléchis.", "k": 1, "pause": 4},
+ {"say": "La validation. Les exigences étaient satisfaites, mais elles ne traduisaient pas le vrai besoin.", "k": 2}]},
+{"g": "citation", "chap": "La phrase pour l’entrevue", "acc": "#6CC49C", "d": {"texte": "Partir d’un problème opérationnel, le raconter en cas d’utilisation, en tirer des exigences vérifiables…", "qui": "… et définir dès le départ les mesures et le scénario de simulation qui montreront si la solution aide."},"beats":[
+ {"say": "Une phrase à garder pour l’entrevue. Mon rôle est de partir d’un problème opérationnel, de le raconter en cas d’utilisation avec les utilisateurs, et d’en tirer des exigences vérifiables.", "k": 0},
+ {"say": "Et de définir dès le départ les mesures, et le scénario de simulation, qui montreront si la solution aide réellement.", "k": 1}]},
+{"g": "recap", "chap": "À retenir", "d": {"titre": "À retenir", "items": ["Une exigence dit quoi, jamais comment.", "EARS : ubiquitaire, événement, état, indésirable, optionnel.", "Les variantes d’un cas d’utilisation révèlent le mode dégradé.", "Vérifier : les exigences. Valider : le vrai besoin."]},"beats":[
+ {"say": "À retenir. Une exigence dit quoi, jamais comment.", "k": 1},
+ {"say": "EARS : ubiquitaire, événement, état, comportement indésirable, optionnel.", "tts": "Ears : ubiquitaire, événement, état, comportement indésirable, optionnel.", "k": 2},
+ {"say": "Les variantes d’un cas d’utilisation révèlent le mode dégradé.", "k": 3},
+ {"say": "Et vérifier, c’est contrôler les exigences; valider, c’est répondre au vrai besoin. Le questionnaire t’attend.", "k": 4}]}
+]}
