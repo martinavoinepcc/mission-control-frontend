@@ -91,7 +91,8 @@ def main():
             else:
                 f = os.path.join(a.cache, b['_h'] + '.mp3')
                 if not os.path.exists(f):
-                    io.open(f, 'wb').write(synthese(texte, a.voix, a.modele, reglages, cle, langue))
+                    son = synthese(texte, a.voix, a.modele, reglages, cle, langue)  # synthèse d'abord : un refus ne laisse pas de fichier vide
+                    io.open(f, 'wb').write(son)
                     print('  +', texte[:70])
                 seg = vers_pcm(f)
             dernier = bi == len(sc['beats']) - 1
