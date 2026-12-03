@@ -118,6 +118,7 @@
   input.cherche{font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:9px; width:100%; background:var(--surface); color:var(--ink); min-height:44px;}
   @media print{ nav.tabs,.backlink,.sticky-foot,.btn{display:none !important;} body{background:#fff;} .card{box-shadow:none;} }
 </style>
+<link rel="stylesheet" href="/formation-c2/lecteur.css">
 </head>
 <body>
 <div class="wrap">
@@ -136,6 +137,7 @@
   </header>
   <nav class="tabs" id="tabs">
     <a href="#/" data-v="accueil"></a>
+    <a href="#/videos" data-v="videos"></a>
     <a href="#/exigences" data-v="exigences"></a>
     <a href="#/examen" data-v="examen"></a>
     <a href="#/glossaire" data-v="glossaire"></a>
@@ -166,6 +168,8 @@ window.FC2 = { fr: [], en: [], cur: 'fr', mod(m){ this[this.cur].push(m); } };
 <script src="/formation-c2/m12.js"></script>
 <script src="/formation-c2/m13.js"></script>
 <script src="/formation-c2/m14.js"></script>
+<script src="/formation-c2/m15.js"></script>
+<script src="/formation-c2/lecteur.js"></script>
 <script>
 'use strict';
 /* ═══════════════ API Mission Control ═══════════════
@@ -177,7 +181,7 @@ const SLUG = 'formation-c2';
 const SEUIL = 0.85;          // note de passage
 const NB_QUIZ = 14;          // questions tirées par module
 const NB_EXAMEN = 40;        // questions tirées pour l'examen final
-const NB_MODS = 14;
+const NB_MODS = 15;
 function mcToken(){ return localStorage.getItem('mc_token'); }
 async function api(path, opts){
   const res = await fetch(API_URL + path, Object.assign({}, opts, {
@@ -195,7 +199,7 @@ try { LANG = localStorage.getItem('fc2_lang') === 'en' ? 'en' : 'fr'; } catch(_)
 const T = {
   fr: {
     sous: 'Commandement et contrôle, simulation, wargaming — préparation au poste « Spécialiste Simulation, Opérations militaires et C2 ».',
-    tabs: ['Modules', 'Exigences de l’offre', 'Examen final', 'Glossaire', 'Sources et limites'],
+    tabs: ['Modules', 'Leçons vidéo', 'Exigences de l’offre', 'Examen final', 'Glossaire', 'Sources et limites'],
     chargement: 'Chargement…', prive: 'Cette formation est privée. Demande l’accès à l’administrateur.',
     enreg: 'Enregistrement…', enregOk: 'Progression enregistrée', horsLigne: 'Hors ligne : progression gardée sur cet appareil',
     sync: 'Progression synchronisée', horsLigneLocal: 'Hors ligne : progression locale',
@@ -237,7 +241,7 @@ const T = {
   },
   en: {
     sous: 'Command and control, modelling and simulation, wargaming — preparation for the “Simulation, Military Operations and C2 Specialist” position.',
-    tabs: ['Modules', 'Job requirements', 'Final exam', 'Glossary', 'Sources and limits'],
+    tabs: ['Modules', 'Video lessons', 'Job requirements', 'Final exam', 'Glossary', 'Sources and limits'],
     chargement: 'Loading…', prive: 'This course is private. Ask the administrator for access.',
     enreg: 'Saving…', enregOk: 'Progress saved', horsLigne: 'Offline: progress kept on this device',
     sync: 'Progress synchronized', horsLigneLocal: 'Offline: local progress',
@@ -278,12 +282,18 @@ const T = {
     erreurEn: 'Could not load the English version.'
   }
 };
+const TV = {
+  fr: { titre:'Leçons vidéo', intro:'Chaque leçon est narrée et animée. Tu peux reculer autant que tu veux, mais pas avancer au-delà de ce que tu as écouté. À la fin de la vidéo, le questionnaire du module se débloque.', non:'Non commencée', cours:p => 'En cours · ' + p + ' %', vue:'Vue ✓', min:n => 'environ ' + n + ' min', aVenir:'à venir', regarder:'▶ Regarder la leçon vidéo', revoir:'▶ Revoir la leçon vidéo', retour:'← Toutes les leçons', quizOk:'Questionnaire de la leçon réussi', revoirCourt:'Revoir la vidéo', quizVid:'Questionnaire de la leçon', quizVidOk:'questionnaire réussi', module:'Module associé :', lire:'Lire la leçon écrite', quiz:'Passer le questionnaire', quizVerrou:'Le questionnaire se débloque à la fin de la vidéo.', enFr:'Cette leçon n’existe pas encore en anglais : elle joue en français.', absent:'Cette leçon vidéo n’est pas encore disponible.', bandeau:'Nouveau : les leçons en vidéo narrée, à écouter sur ton téléphone.', voir:'Voir les leçons vidéo', lecon:'Leçon' },
+  en: { titre:'Video lessons', intro:'Each lesson is narrated and animated. You can go back as much as you like, but not skip ahead of what you have heard. At the end of the video, the module quiz unlocks.', non:'Not started', cours:p => 'In progress · ' + p + '%', vue:'Watched ✓', min:n => 'about ' + n + ' min', aVenir:'coming soon', regarder:'▶ Watch the video lesson', revoir:'▶ Watch the video lesson again', retour:'← All lessons', quizOk:'Lesson quiz passed', revoirCourt:'Watch the video again', quizVid:'Lesson quiz', quizVidOk:'quiz passed', module:'Related module:', lire:'Read the written lesson', quiz:'Take the quiz', quizVerrou:'The quiz unlocks at the end of the video.', enFr:'This lesson is not yet available in English: it plays in French.', absent:'This video lesson is not available yet.', bandeau:'New: narrated video lessons you can listen to on your phone.', voir:'See the video lessons', lecon:'Lesson' }
+};
+const LVT = () => TV[LANG];
 const L = () => T[LANG];
 
 /* ═══════════════ État ═══════════════ */
 let MODS = FC2.fr.slice().sort((a, b) => a.id.localeCompare(b.id));
 let etat = { v: 1, modules: {}, examen: { tentatives: [] } };
 let quiz = null;             // questionnaire en cours (non persistant)
+let VIDEOS = [], lecteur = null;   // catalogue des leçons vidéo (videos/index.json) et lecteur monté
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const dateFr = iso => new Date(iso).toLocaleDateString(LANG === 'en' ? 'en-CA' : 'fr-CA', { year:'numeric', month:'long', day:'numeric' });
@@ -322,6 +332,7 @@ async function charger(){
     marque(L().horsLigneLocal);
   }
   if(!etat.examen) etat.examen = { tentatives: [] };
+  if(!etat.videos) etat.videos = {};
 }
 
 /* Chargement paresseux des modules anglais. */
@@ -390,6 +401,9 @@ function nouveauQuiz(modId){
     qs = [];
     melange(MODS).forEach(m => { const n = par + (reste-- > 0 ? 1 : 0); melange(m.q).slice(0, n).forEach(q => qs.push(prepare(q, m.id))); });
     qs = melange(qs);
+  } else if(modId.slice(0, 2) === 'v:'){
+    const vd = VIDEOS.find(x => x.id === modId.slice(2)), m = MODS.find(x => x.id === vd.module);
+    qs = melange(vd.questions.map(i => m.q[i]).filter(Boolean)).map(q => prepare(q, m.id));
   } else {
     const m = MODS.find(x => x.id === modId);
     qs = melange(m.q).slice(0, Math.min(NB_QUIZ, m.q.length)).map(q => prepare(q, m.id));
@@ -414,15 +428,60 @@ function vueAccueil(){
     + (ex ? '<span class="pill p-ok">' + L().examReussi + '</span>' : '<span class="pill">' + L().examEtat(n === MODS.length) + '</span>') + '</div>'
     + '<div class="bar ok"><i style="width:' + (100 * n / MODS.length) + '%"></i></div>'
     + '<p class="small muted">' + L().regle(Math.round(SEUIL * 100), NB_QUIZ) + '</p></div>';
+  if(VIDEOS.some(v => v.pret)) h += '<a class="card row" href="#/videos" style="margin-top:12px;justify-content:space-between;text-decoration:none;color:inherit;border-color:var(--accent)"><strong>' + LVT().bandeau + '</strong><span class="btn btn-primary btn-sm">' + LVT().voir + '</span></a>';
   h += '<div class="stack" style="margin-top:12px">' + MODS.map((m, i) =>
     '<a class="card mod' + (complet(m) ? ' done' : '') + '" href="#/m/' + m.id + '"><div class="n">' + (complet(m) ? '✓' : (i + 1)) + '</div><div><h3>' + esc(m.titre) + '</h3><div class="req">' + esc(m.requis) + ' · ' + esc(m.duree) + '</div></div><div class="st">' + statut(m) + '</div></a>').join('') + '</div>';
   return h;
+}
+function ev(id){ return etat.videos[id] || (etat.videos[id] = { pos:0, max:0, fini:false }); }
+function statutVideo(v){
+  const e = etat.videos[v.id];
+  if(!v.pret) return '<span class="pill">' + LVT().aVenir + '</span>';
+  if(e && e.fini) return '<span class="pill p-ok">' + LVT().vue + ((e.tentatives || []).some(t => t.reussi) ? ' · ' + LVT().quizVidOk : '') + '</span>';
+  if(e && e.max > 5) return '<span class="pill p-acc">' + LVT().cours(Math.min(99, Math.round(100 * e.max / (v.duree || 600)))) + '</span>';
+  return '<span class="pill">' + LVT().non + '</span>';
+}
+function vueVideos(){
+  let h = '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">' + LVT().titre + '</h2><p class="muted">' + LVT().intro + '</p></div><div class="stack" style="margin-top:12px">';
+  h += VIDEOS.map((v, i) => { const m = MODS.find(x => x.id === v.module), fin = etat.videos[v.id] && etat.videos[v.id].fini;
+    return '<a class="card mod' + (fin ? ' done' : '') + '"' + (v.pret ? ' href="#/v/' + v.id + '"' : ' style="opacity:.6"') + '><div class="n">' + (fin ? '✓' : '▶') + '</div><div><h3>' + (i + 1) + '. ' + esc(v.titre[LANG] || v.titre.fr) + '</h3><div class="req">' + (v.min ? LVT().min(v.min) + ' · ' : '') + (m ? esc(m.titre) : '') + '</div></div><div class="st">' + statutVideo(v) + '</div></a>'; }).join('');
+  return h + '</div>';
+}
+function vueVideo(v){
+  const m = MODS.find(x => x.id === v.module), i = VIDEOS.indexOf(v);
+  return '<div class="row" style="justify-content:space-between;margin-bottom:8px"><a class="btn btn-ghost btn-sm" href="#/videos">' + LVT().retour + '</a><span class="pill p-acc">' + LVT().lecon + ' ' + (i + 1) + ' / ' + VIDEOS.length + '</span></div>'
+    + '<h2 class="cond" style="font-size:1.4rem;margin-bottom:8px">' + esc(v.titre[LANG] || v.titre.fr) + '</h2><div id="lecteur"><div class="card">' + L().chargement + '</div></div>'
+    + '<div class="card stack" style="margin-top:12px"><div class="small muted" id="vidNote"></div>' + (m ? '<div><strong>' + LVT().module + '</strong> ' + esc(m.titre) + '</div><div class="row"><a class="btn btn-ghost btn-sm" href="#/m/' + m.id + '">' + LVT().lire + '</a><span id="vidQuiz"></span></div>' : '') + '</div>';
+}
+function boutonQuizVideo(v){
+  const z = $('#vidQuiz'), m = MODS.find(x => x.id === v.module); if(!z || !m) return;
+  const fin = (etat.videos[v.id] || {}).fini;
+  z.innerHTML = (v.questions ? (fin ? '<a class="btn btn-primary btn-sm" href="#/q/v:' + v.id + '">' + LVT().quizVid + '</a>' : '<span class="small muted">' + LVT().quizVerrou + '</span>') : '')
+    + (toutLu(m) ? ' <a class="btn btn-ghost btn-sm" href="#/q/' + m.id + '">' + LVT().quiz + '</a>' : '');
+}
+async function monterVideo(v){
+  boutonQuizVideo(v);
+  let lecon = null, langue = LANG;
+  const lire = async l => { const r = await fetch('/formation-c2/videos/' + v.id + '.' + l + '.json', { cache:'no-cache' }); return r.ok ? r.json() : null; };
+  try { lecon = await lire(LANG); if(!lecon && LANG !== 'fr'){ lecon = await lire('fr'); langue = 'fr'; if(lecon) $('#vidNote').textContent = LVT().enFr; } } catch(_){}
+  const z = $('#lecteur'); if(!z) return;
+  if(!lecon){ z.innerHTML = '<div class="card">' + LVT().absent + '</div>'; return; }
+  if(lecteur){ lecteur.detruire(); lecteur = null; }
+  const m = MODS.find(x => x.id === v.module);
+  lecteur = LV.monter(z, lecon, ev(v.id), { langue: LANG, cc: !!etat.cc, lienQuiz: v.questions ? '#/q/v:' + v.id : (m ? '#/q/' + m.id : ''),
+    surCc: on => { etat.cc = on; sauver(); },
+    surProgres: p => { const e = ev(v.id); e.pos = p.pos; e.max = Math.max(e.max || 0, p.max); if(p.fini) e.fini = true; sauver(); },
+    surFin: () => { const e = ev(v.id); e.fini = true; if(!e.date) e.date = new Date().toISOString();
+      /* Le questionnaire du module se débloque quand toutes les vidéos du module ont été vues. */
+      if(m && VIDEOS.filter(x => x.module === m.id).every(x => (etat.videos[x.id] || {}).fini)){ const x = em(m.id); m.sections.forEach((_, k) => { x.lu[k] = true; }); if(complet(m) && !x.complete) x.complete = new Date().toISOString(); }
+      sauver(); boutonQuizVideo(v); } });
 }
 function vueModule(m){
   const e = em(m.id), idx = MODS.indexOf(m);
   let h = '<div class="card stack lecon"><div class="row" style="justify-content:space-between"><span class="pill p-acc">' + L().moduleXdeY(idx + 1, MODS.length) + '</span>' + statut(m) + '</div>'
     + '<h2 style="font-size:1.6rem">' + esc(m.titre) + '</h2><p class="muted"><strong>' + L().lienOffre + '</strong> ' + esc(m.requis) + '</p>'
     + '<h4>' + L().objectifs + '</h4><ul>' + m.objectifs.map(o => '<li>' + o + '</li>').join('') + '</ul>'
+    + (VIDEOS.some(v => v.module === m.id && v.pret) ? '<div class="row">' + VIDEOS.filter(v => v.module === m.id && v.pret).map(v => '<a class="btn btn-primary" href="#/v/' + v.id + '">' + (etat.videos[v.id] && etat.videos[v.id].fini ? LVT().revoir : LVT().regarder) + '</a>').join('') + '</div>' : '')
     + '<div class="sommaire">' + m.sections.map((s, i) => '<a href="#s' + i + '" data-anc="s' + i + '" class="' + (e.lu[i] ? 'on' : '') + '">' + (i + 1) + '. ' + esc(s.t) + '</a>').join('') + '</div></div>';
   m.sections.forEach((s, i) => {
     h += '<section class="card lecon" id="s' + i + '" style="margin-top:12px; scroll-margin-top:70px"><div class="fil">' + esc(L().fil(idx + 1, m.titre, i + 1, m.sections.length)) + '</div><h2>' + (i + 1) + '. ' + esc(s.t) + '</h2>' + s.h
@@ -468,19 +527,21 @@ function htmlQuestion(p, k){
   return h + '</section>';
 }
 function vueQuiz(modId){
-  const exam = modId === 'examen', m = exam ? null : MODS.find(x => x.id === modId);
-  if(!exam && !toutLu(m)) return '<div class="card">' + L().lisDabord + ' <a href="#/m/' + m.id + '">' + L().retourLecon + '</a></div>';
+  const vid = modId.slice(0, 2) === 'v:' ? VIDEOS.find(x => x.id === modId.slice(2)) : null;
+  const exam = modId === 'examen', m = exam ? null : MODS.find(x => x.id === (vid ? vid.module : modId));
+  if(vid && !(etat.videos[vid.id] || {}).fini) return '<div class="card">' + LVT().quizVerrou + ' <a href="#/v/' + vid.id + '">' + LVT().regarder + '</a></div>';
+  if(!vid && !exam && !toutLu(m)) return '<div class="card">' + L().lisDabord + ' <a href="#/m/' + m.id + '">' + L().retourLecon + '</a></div>';
   if(exam && nbComplets() < MODS.length) return vueExamenVerrou();
   if(!quiz || quiz.modId !== modId) nouveauQuiz(modId);
   const total = quiz.qs.length, besoin = Math.ceil(total * SEUIL - 1e-9);
-  let h = '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">' + (exam ? L().examen : L().questionnaire + esc(m.titre)) + '</h2>';
+  let h = '<div class="card stack"><h2 class="cond" style="font-size:1.5rem">' + (exam ? L().examen : L().questionnaire + esc(vid ? (vid.titre[LANG] || vid.titre.fr) : m.titre)) + '</h2>';
   if(quiz.corrige){
     const b = quiz.qs.filter(juste).length, r = b >= besoin;
-    h += '<div class="row"><div class="score" style="color:var(--' + (r ? 'ok' : 'bad') + ')">' + b + ' / ' + total + '</div><div><div class="verdict ' + (r ? 'ok' : 'ko') + '">' + (r ? (exam ? L().examOk : L().modReussi) : L().nonAtteint) + ' — ' + pct(Math.round(100 * b / total)) + '</div>'
+    h += '<div class="row"><div class="score" style="color:var(--' + (r ? 'ok' : 'bad') + ')">' + b + ' / ' + total + '</div><div><div class="verdict ' + (r ? 'ok' : 'ko') + '">' + (r ? (exam ? L().examOk : vid ? LVT().quizOk : L().modReussi) : L().nonAtteint) + ' — ' + pct(Math.round(100 * b / total)) + '</div>'
       + '<div class="small muted">' + L().fallait(besoin, total, Math.round(SEUIL * 100)) + '</div></div></div>'
       + (r ? '' : '<p>' + L().relis + '</p>')
       + '<div class="row"><button class="btn btn-primary" data-act="refaire">' + (r ? L().ameliorer : L().reprendre) + '</button>'
-      + (exam ? '' : '<a class="btn btn-ghost" href="#/m/' + m.id + '">' + L().retourLecon + '</a>') + '<a class="btn btn-ghost" href="#/">' + L().tous + '</a></div>';
+      + (exam ? '' : vid ? '<a class="btn btn-ghost" href="#/v/' + vid.id + '">' + LVT().revoirCourt + '</a><a class="btn btn-ghost" href="#/videos">' + LVT().retour + '</a>' : '<a class="btn btn-ghost" href="#/m/' + m.id + '">' + L().retourLecon + '</a>') + '<a class="btn btn-ghost" href="#/">' + L().tous + '</a></div>';
   } else {
     h += '<p class="muted">' + L().intro(total, besoin) + '</p>';
   }
@@ -501,7 +562,7 @@ function vueExamen(){
   if(t.length) h += '<ul class="small" style="margin-left:20px">' + t.slice().reverse().map(x => '<li>' + dateFr(x.date) + ' — ' + x.bonnes + ' / ' + x.total + ' (' + pct(Math.round(100 * x.bonnes / x.total)) + ') ' + (x.reussi ? '<span class="pill p-ok">' + L().reussi + '</span>' : '<span class="pill p-bad">' + L().echoue + '</span>') + '</li>').join('') + '</ul>';
   return h + '</div>';
 }
-const EXIG = [['e',['m01','m03']],['e',['m02','m01']],['e',['m05','m06','m09']],['e',['m07','m06']],['e',['m09']],['e',['m11']],['e',['m12']],['a',['m04','m02']],['a',['m04']],['a',['m08','m09','m10']],['a',['m03']],['a',['m06','m07']],['c',['m13']],['x',['m13','m14']]];
+const EXIG = [['e',['m01','m03']],['e',['m02','m01']],['e',['m05','m06','m09']],['e',['m07','m06']],['e',['m09']],['e',['m11']],['e',['m12']],['a',['m04','m02']],['a',['m04']],['a',['m08','m09','m10']],['a',['m03']],['a',['m06','m07']],['c',['m13']],['x',['m13','m14','m15']]];
 function vueExigences(){
   const c = L().exigCols;
   return '<div class="card lecon"><h2>' + L().exigTitre + '</h2><p class="muted">' + L().exigSous + '</p><div class="tw"><table><thead><tr>' + c.map(x => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>'
@@ -523,9 +584,12 @@ function vueSources(){
 /* ═══════════════ Routage et événements ═══════════════ */
 function rendre(){
   const h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
-  let v = 'accueil', html;
+  let v = 'accueil', html, aMonter = null;
+  if(lecteur){ lecteur.detruire(); lecteur = null; }
   if(p[0] === 'm' && MODS.find(m => m.id === p[1])){ html = vueModule(MODS.find(m => m.id === p[1])); }
-  else if(p[0] === 'q' && (p[1] === 'examen' || MODS.find(m => m.id === p[1]))){ html = vueQuiz(p[1]); if(p[1] === 'examen') v = 'examen'; }
+  else if(p[0] === 'q' && (p[1] === 'examen' || MODS.find(m => m.id === p[1]) || (p[1].slice(0, 2) === 'v:' && VIDEOS.find(x => x.id === p[1].slice(2) && x.questions)))){ html = vueQuiz(p[1]); if(p[1] === 'examen') v = 'examen'; }
+  else if(p[0] === 'videos'){ v = 'videos'; html = vueVideos(); }
+  else if(p[0] === 'v' && VIDEOS.find(x => x.id === p[1] && x.pret)){ v = 'videos'; html = vueVideo(VIDEOS.find(x => x.id === p[1])); aMonter = VIDEOS.find(x => x.id === p[1]); }
   else if(p[0] === 'examen'){ v = 'examen'; html = vueExamen(); }
   else if(p[0] === 'exigences'){ v = 'exigences'; html = vueExigences(); }
   else if(p[0] === 'glossaire'){ v = 'glossaire'; html = vueGlossaire(); }
@@ -533,6 +597,7 @@ function rendre(){
   else html = vueAccueil();
   if(p[0] !== 'q') quiz = null;
   $('#vue').innerHTML = html;
+  if(aMonter) monterVideo(aMonter);
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   majCompte();
 }
@@ -591,6 +656,7 @@ function remettre(){
   const total = quiz.qs.length, bonnes = quiz.qs.filter(juste).length, ok = bonnes >= Math.ceil(total * SEUIL - 1e-9);
   const tent = { date: new Date().toISOString(), bonnes, total, reussi: ok, duree: Math.round((Date.now() - quiz.debut) / 1000), langue: LANG };
   if(quiz.modId === 'examen') etat.examen.tentatives.push(tent);
+  else if(quiz.modId.slice(0, 2) === 'v:'){ const e = ev(quiz.modId.slice(2)); (e.tentatives = e.tentatives || []).push(tent); }
   else { const m = MODS.find(x => x.id === quiz.modId), e = em(m.id); e.tentatives.push(tent); if(complet(m) && !e.complete) e.complete = tent.date; }
   sauver(); rendre(); window.scrollTo(0, 0);
 }
@@ -601,6 +667,7 @@ else (async () => {
   $('#vue').innerHTML = '<div class="card">' + L().chargement + '</div>';
   if(LANG === 'en'){ try { await chargerEn(); MODS = FC2.en.slice().sort((a, b) => a.id.localeCompare(b.id)); } catch(_){ LANG = 'fr'; habiller(); } }
   await charger();
+  try { VIDEOS = await fetch('/formation-c2/videos/index.json', { cache:'no-cache' }).then(r => r.ok ? r.json() : []); } catch(_){ VIDEOS = []; }
   routeCourante = location.hash; rendre();
 })().catch(() => {});
 </script>
