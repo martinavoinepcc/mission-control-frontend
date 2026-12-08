@@ -26,6 +26,7 @@ const APP_PRIORITY: Record<string, number> = {
   carriere: -30, // 2026-10-07 : Carrière (privée Martin) tout en haut de son tableau de bord
   'formation-c2': -28, // 2026-12-02 : Formation C2 (privée Martin), juste après Carrière
   wargame: -27, // 2026-12-02 : atelier Wargame (privé Martin)
+  'pop-quiz': -26, // 2026-12-08 : pop quiz à répétition espacée (privé Martin)
   'projet-chalet': -20, // 2026-10-01 : app unifiée (remplace Notre Chalet + Chantier Chalet) tout en haut
   pieces: -20, // demande Martin 2026-08-14 : Notre Chalet (pièce par pièce) tout en haut
   budget: -10, // demande Martin 2026-07-14 : Budget en premier (seuls les parents l'ont)
