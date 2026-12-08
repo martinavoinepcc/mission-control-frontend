@@ -90,8 +90,12 @@ export default function LoginPage() {
       setStoredUser(user);
       setStatusText('ACCÈS ACCORDÉ');
       await new Promise((r) => setTimeout(r, 500));
+      const retour = sessionStorage.getItem('mc_retour');
+      sessionStorage.removeItem('mc_retour');
       if (user.mustChangePassword) {
         router.push('/change-password');
+      } else if (retour && /^\/pop-quiz\.html(\?e=\d+)?$/.test(retour)) {
+        window.location.href = retour; // arrivé ici depuis une notification du pop quiz
       } else if (user.profile === 'GUEST') {
         router.push('/apps/projet-chalet/'); // invité externe : directement au Projet chalet
       } else if (user.role === 'ADMIN') {

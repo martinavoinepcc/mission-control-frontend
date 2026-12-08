@@ -33,10 +33,32 @@ export default function ServiceWorkerRegistrar() {
 
     navigator.serviceWorker.addEventListener('message', onMessage);
 
+    // Notification du pop quiz touchée alors que l'app s'ouvre sur un autre écran :
+    // le service worker a noté la destination, on y va (valable 2 minutes, une fois).
+    const reprendre = async () => {
+      if (document.visibilityState !== 'visible' || !('caches' in window)) return;
+      try {
+        const cache = await caches.open('mc-nav');
+        const rep = await cache.match('/__mc_destination');
+        if (!rep) return;
+        const d = await rep.json();
+        await cache.delete('/__mc_destination');
+        if (Date.now() - d.at < 120_000 && /^\/pop-quiz\.html(\?e=\d+)?$/.test(d.url)) {
+          window.location.href = d.url;
+        }
+      } catch (_e) {}
+    };
+    // Deux essais : la note peut arriver juste après l'ouverture de l'app.
+    const reprises = [window.setTimeout(reprendre, 0), window.setTimeout(reprendre, 1500)];
+    const auRetour = () => { window.setTimeout(reprendre, 300); };
+    document.addEventListener('visibilitychange', auRetour);
+
     // Register après l'hydratation initiale pour éviter de ralentir le first paint.
     const t = window.setTimeout(register, 400);
     return () => {
       window.clearTimeout(t);
+      reprises.forEach((r) => window.clearTimeout(r));
+      document.removeEventListener('visibilitychange', auRetour);
       try {
         navigator.serviceWorker.removeEventListener('message', onMessage);
       } catch (_e) {}

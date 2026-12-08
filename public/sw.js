@@ -7,7 +7,19 @@
 //    partir du `badge` count fourni dans le payload push (count global de
 //    messages non-lus pour cet user, calcule cote backend a chaque envoi).
 
-const SW_VERSION = '2026-05-28-v2-badge';
+const SW_VERSION = '2026-12-08-v3-lien-direct';
+
+// Destination d'une notification touchée, notée pour l'app : sur iPhone, une app
+// fermée peut s'ouvrir sur son écran d'accueil au lieu de l'adresse demandée.
+// (Limité au pop quiz ; lu par ServiceWorkerRegistrar.)
+async function noterDestination(href) {
+  const u = new URL(href);
+  if (u.pathname !== '/pop-quiz.html') return;
+  try {
+    const cache = await caches.open('mc-nav');
+    await cache.put('/__mc_destination', new Response(JSON.stringify({ url: u.pathname + u.search, at: Date.now() })));
+  } catch (_e) {}
+}
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -45,6 +57,9 @@ self.addEventListener('push', (event) => {
     },
   };
   if (payload.image) options.image = payload.image;
+  // Notification « déclarative » (web_push 8030) : si on la réaffiche ici, on garde
+  // l'adresse que le système doit ouvrir au toucher (ignoré ailleurs).
+  if (payload.web_push === 8030 && payload.notification) options.navigate = payload.notification.navigate;
 
   // V2.10 : badge OS (App Badge API) — chiffre rouge sur l'icone PWA, mis a
   // jour cote SW depuis le push (le client peut etre ferme). Le backend envoie
@@ -64,10 +79,13 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/dashboard';
+  const demande = (event.notification.data && event.notification.data.url)
+    || event.notification.navigate || '/dashboard';
+  const targetUrl = new URL(demande, self.location.origin).href;
 
   event.waitUntil(
     (async () => {
+      await noterDestination(targetUrl);
       const allClients = await self.clients.matchAll({
         type: 'window',
         includeUncontrolled: true,
@@ -83,8 +101,7 @@ self.addEventListener('notificationclick', (event) => {
           let navigated = false;
           if ('navigate' in client) {
             try {
-              await client.navigate(targetUrl);
-              navigated = true;
+              navigated = !!(await client.navigate(targetUrl));
             } catch (_e) {
               navigated = false;
             }
