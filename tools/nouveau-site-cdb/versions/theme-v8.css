@@ -1,0 +1,162 @@
+/* Version 8 — En douceur. Pour les gens nerveux : la page s'éclaire lentement comme une aube, rien ne saute, rien ne crie.
+   Une seule famille, Nunito, très légère et très grande. Formes : galets et arches. */
+.v8 {
+  --ink: #23423f; --text: #42605c; --muted: #64807b;
+  --teal: #2b7370; --teal-2: #3b8a85; --teal-d: #24504d; --aqua: #9fdcd5;
+  --mist: rgba(255,255,255,.62); --mist-2: #dcebe8; --sand: transparent; --line: rgba(43,115,112,.16);
+  --r: 30px; --r-lg: 44px; --shadow: 0 18px 50px rgba(52,98,92,.12);
+  --serif: 'Nunito', 'Segoe UI', system-ui, sans-serif; --sans: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  font-size: 18.5px; line-height: 1.75;
+  background: linear-gradient(180deg, #dfeeeb 0%, #eaf3f0 14%, #f5f5f1 38%, #faf1e9 68%, #fbe6da 100%);
+}
+.v8 h1, .v8 .h-1, .v8 .h-2, .v8 h2, .v8 h3 { font-weight: 300; letter-spacing: -.025em; }
+.v8 .h-2, .v8 .z8-h { font-size: clamp(36px, 4.6vw, 64px); line-height: 1.12; font-weight: 300; color: var(--ink); text-wrap: balance; }
+.v8 h1 em, .v8 .h-2 em { font-style: normal; color: var(--teal-2); }
+.v8 .eyebrow { letter-spacing: 0; text-transform: none; font-size: 17px; font-weight: 600; color: var(--teal-2); }
+.v8 .eyebrow::before { display: none; }
+.v8 .btn { font-weight: 700; min-height: 58px; padding: 0 30px; box-shadow: none; }
+.v8 .btn:hover { transform: none; box-shadow: 0 0 0 8px rgba(59,138,133,.12); }
+.v8 .btn.outline { box-shadow: none; --bg: rgba(255,255,255,.7); }
+.v8 .btn.outline:hover { --bg: #fff; --fg: var(--teal-d); box-shadow: 0 0 0 8px rgba(255,255,255,.5); }
+.v8 .topbar { background: rgba(36,80,77,.78); }
+.v8 .header { background: rgba(234,243,240,.72); }
+.v8 .header.scrolled { background: rgba(247,246,242,.86); border-color: transparent; box-shadow: none; }
+.v8 .nav .nl:hover, .v8 .nav .nl[aria-current="page"] { background: rgba(255,255,255,.7); }
+.v8 .mmenu { background: #eaf3f0; }
+.v8 .burger { border: 0; }
+.js .v8 .rv { transform: translateY(22px); transition-duration: 1.6s; }
+.js .v8 .rv.in { transform: none; }
+
+/* Ouverture */
+.v8 .z8 { text-align: center; padding: clamp(40px, 5vw, 72px) 0 clamp(40px, 5vw, 64px); overflow: hidden; }
+.v8 .z8 h1 { font-size: clamp(18px, 1.5vw, 21px); font-weight: 600; letter-spacing: 0; color: var(--teal-2); }
+.v8 .z8-big { font-size: clamp(42px, 6.6vw, 98px); font-weight: 300; line-height: 1.06; letter-spacing: -.04em; color: var(--ink); margin: 14px 0 0; }
+.v8 .z8-breath { position: relative; width: min(1100px, calc(100% - 48px)); margin: clamp(48px, 6vw, 84px) auto clamp(54px, 7vw, 92px); }
+.v8 .z8-pill { position: relative; z-index: 2; border-radius: 999px; overflow: hidden; aspect-ratio: 1.82 / 1; animation: z8in 10s ease-in-out infinite; }
+.v8 .z8-pill img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
+.v8 .halo { position: absolute; inset: 0; border-radius: 999px; background: rgba(255,255,255,.5); animation: z8halo 10s ease-in-out infinite; }
+.v8 .halo.b { --k: 2; opacity: .6; } .v8 .halo.c { --k: 3; opacity: .35; }
+@keyframes z8halo { 0%, 100% { transform: scale(1.015, 1.03); } 40% { transform: scale(calc(1 + var(--k, 1) * .05), calc(1 + var(--k, 1) * .115)); } }
+@keyframes z8in { 0%, 100% { transform: scale(.985); } 40% { transform: scale(1.012); } }
+.v8 .z8-guide { position: absolute; z-index: 3; left: 50%; bottom: -26px; width: 168px; height: 52px; margin: 0 0 0 -84px; border-radius: 999px; background: #fff; box-shadow: var(--shadow); }
+.v8 .z8-guide span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 19px; font-weight: 600; color: var(--teal); animation: z8a 10s linear infinite; }
+.v8 .z8-guide span + span { animation-name: z8b; }
+@keyframes z8a { 0%, 36% { opacity: 1; } 42%, 94% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes z8b { 0%, 36% { opacity: 0; } 42%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.v8 .z8-foot .lead { margin: 0 auto; font-size: clamp(20px, 1.7vw, 24px); color: var(--text); }
+.v8 .z8-foot .actions { justify-content: center; margin-top: 28px; }
+
+.v8 .z8-sec { padding: clamp(70px, 10vw, 150px) 0; }
+.v8 .z8-narrow { text-align: center; max-width: 860px !important; margin: 0 auto; }
+.v8 .z8-p { font-size: clamp(19px, 1.6vw, 22px); line-height: 1.7; margin: 24px 0 0; max-width: 34em; }
+.v8 .z8-narrow .z8-p { margin-left: auto; margin-right: auto; }
+.v8 .z8-two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 7vw, 110px); align-items: center; }
+.v8 .z8-two.top { align-items: start; }
+.v8 .z8-two.top .z8-p:first-child { margin-top: 8px; }
+.v8 .z8-two .link-arrow { margin-top: 26px; min-height: 44px; }
+.v8 .z8-center { text-align: center; margin: 56px 0 0; }
+
+/* La ligne qui s'apaise */
+.v8 .z8-wave { margin: 0 calc(50% - 50vw) clamp(36px, 5vw, 70px); }
+.v8 .z8-wave svg { display: block; width: 100%; height: clamp(130px, 17vw, 240px); overflow: visible; }
+.v8 .z8-wave path { fill: none; stroke: var(--teal-2); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.v8 .z8-wave figcaption { display: flex; justify-content: space-between; max-width: 1200px; margin: 18px auto 0; padding: 0 var(--pad); font-size: 17px; color: var(--teal-2); }
+
+/* Air, eau tiède, poudre fine : trois galets qui se mêlent */
+.v8 .z8-drops { position: relative; aspect-ratio: 1; max-width: 500px; width: 100%; margin: 0 auto; }
+.v8 .z8-drops span { position: absolute; width: 56%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: clamp(19px, 1.9vw, 26px); font-weight: 600; color: var(--ink); mix-blend-mode: multiply; animation: z8float 13s ease-in-out infinite; }
+.v8 .z8-drops span:nth-child(1) { left: 22%; top: 2%; background: #e4efee; }
+.v8 .z8-drops span:nth-child(2) { left: 2%; bottom: 6%; background: #a9ddd7; animation-delay: -4s; }
+.v8 .z8-drops span:nth-child(3) { right: 2%; bottom: 6%; background: #fbd9c6; animation-delay: -8s; }
+@keyframes z8float { 50% { transform: translate(3%, -5%) scale(1.04); } }
+
+.v8 .z8-arch { border-radius: 999px 999px 44px 44px; overflow: hidden; aspect-ratio: 4 / 5; max-width: 440px; width: 100%; margin: 0 auto; }
+.v8 .z8-arch img { width: 100%; height: 100%; object-fit: cover; }
+.v8 .z8-quote { margin: 0; }
+.v8 .z8-quote p { font-size: clamp(29px, 3.5vw, 48px); font-weight: 300; line-height: 1.25; letter-spacing: -.02em; color: var(--ink); margin: 0; text-wrap: pretty; }
+.v8 .z8-quote cite { display: block; margin-top: 26px; font-style: normal; color: var(--muted); }
+
+/* Galets de l'équipe */
+.v8 .pebbles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 44px 28px; margin-top: 64px; }
+.v8 .pb { text-align: center; text-decoration: none; color: var(--text); }
+.v8 .pb:nth-child(even) { margin-top: 38px; }
+.v8 .pb .ph { position: relative; width: min(100%, 196px); aspect-ratio: 1; margin: 0 auto 16px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 0 rgba(255,255,255,.8); transition: box-shadow .8s var(--ease); }
+.v8 .pb:hover .ph { box-shadow: 0 0 0 14px rgba(255,255,255,.75); }
+.v8 .pb .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; transition: opacity .9s; }
+.v8 .pb .ph img.alt { opacity: 0; }
+.v8 .pb b { display: block; font-weight: 700; font-size: 19px; color: var(--ink); line-height: 1.3; }
+.v8 .pb span { font-size: 16px; color: var(--muted); }
+
+.v8 .z8-list { list-style: none; margin: 60px 0 0; padding: 0; columns: 2; column-gap: clamp(36px, 6vw, 90px); }
+.v8 .z8-list li { break-inside: avoid; }
+.v8 .z8-list a { display: block; padding: 16px 22px; border-radius: 28px; text-decoration: none; transition: background .6s; }
+.v8 .z8-list a:hover { background: rgba(255,255,255,.75); }
+.v8 .z8-list b { display: block; font-size: clamp(23px, 2vw, 29px); font-weight: 400; letter-spacing: -.015em; color: var(--ink); line-height: 1.3; }
+.v8 .z8-list span { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); font-size: 16px; }
+.v8 .zarts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 56px; }
+.v8 .zart { display: flex; flex-direction: column; justify-content: space-between; gap: 34px; min-height: 250px; padding: 36px; border-radius: var(--r-lg); background: rgba(255,255,255,.66); text-decoration: none; transition: background .6s, opacity 1.6s var(--ease), transform 1.6s var(--ease); }
+.v8 .zart:hover { background: #fff; }
+.v8 .zart h3 { font-size: 26px; font-weight: 400; line-height: 1.28; }
+.v8 .zart span { color: var(--muted); font-size: 16px; }
+
+/* Reste du site */
+.v8 .phero { background: none; text-align: center; padding-top: clamp(40px, 5vw, 70px); }
+.v8 .phero h1, .v8 .phero .lead { margin-left: auto; margin-right: auto; }
+.v8 .phero h1 { font-size: clamp(36px, 5vw, 68px); line-height: 1.1; }
+.v8 .crumbs, .v8 .meta-row, .v8 .phero .status { justify-content: center; }
+.v8 .wide-photo .photo { border-radius: 60px; }
+.v8 .svc-fig { margin-top: 48px; }
+.v8 .svc-fig img { width: 100%; aspect-ratio: 2.4 / 1; object-fit: cover; object-position: 50% 35%; border-radius: 999px; background: #fff; }
+.v8 .card, .v8 .acard, .v8 .ccard, .v8 .howto > div { background: rgba(255,255,255,.66); border: 0; }
+.v8 .card:hover, .v8 .acard:hover { background: #fff; transform: none; box-shadow: none; }
+.v8 .card .no { display: none; }
+.v8 .card h3, .v8 .acard h3 { font-weight: 400; font-size: 25px; }
+.v8 .member { text-align: center; }
+.v8 .member .ph { border-radius: 50%; aspect-ratio: 1; }
+.v8 .member .ph img { object-position: 50% 22%; }
+.v8 .member h3 { font-weight: 700; }
+.v8 .member .role { letter-spacing: 0; text-transform: none; font-size: 16px; font-weight: 400; color: var(--muted); }
+.v8 .member .open { justify-content: center; }
+.v8 .team-grid .group-label { justify-content: center; border: 0; }
+.v8 .chips { justify-content: center; }
+.v8 .chip { border: 0; background: rgba(255,255,255,.7); }
+.v8 .chip[aria-pressed="true"] { background: var(--teal); }
+.v8 .section.mist { background: none; }
+.v8 .prose { font-size: 18.5px; }
+.v8 .prose h2 { font-weight: 400; }
+.v8 .prose blockquote { background: rgba(255,255,255,.66); border-left: 0; border-radius: 30px; padding: 26px 30px; }
+.v8 .aside-card, .v8 .hours-box, .v8 .fin-card { background: rgba(255,255,255,.66); }
+.v8 .fin-card .seal { border: 0; }
+.v8 .pn a { border: 0; background: rgba(255,255,255,.66); border-radius: 26px; } .v8 .pn a:hover { background: #fff; }
+.v8 .cta-band { background: none; color: var(--text); padding: clamp(80px, 11vw, 160px) 0; }
+.v8 .cta-band .wrap { grid-template-columns: 1fr; text-align: center; max-width: 900px; }
+.v8 .cta-band .eyebrow { display: none; }
+.v8 .cta-band h2 { color: var(--ink); margin: 0; }
+.v8 .cta-band p { margin: 22px auto 0; font-size: 20px; }
+.v8 .cta-band .actions { justify-content: center; }
+.v8 .cta-band .btn.light { --bg: var(--teal); --fg: #fff; }
+.v8 .cta-band .btn.ghost-light { --bg: rgba(255,255,255,.75); --fg: var(--teal); box-shadow: none; }
+.v8 .cta-band .btn.ghost-light:hover { --bg: #fff; box-shadow: 0 0 0 8px rgba(255,255,255,.45); }
+.v8 .hours-card { background: rgba(255,255,255,.6); border: 0; max-width: 520px; width: 100%; margin: 0 auto; border-radius: var(--r-lg); padding: 34px 40px; }
+.v8 .hours-card h3 { color: var(--ink); }
+.v8 .cta-band .hours li { border-color: var(--line); } .v8 .cta-band .hours li.today { color: var(--teal); }
+.v8 .footer { background: rgba(255,255,255,.5); }
+.v8 .footer h4 { letter-spacing: 0; text-transform: none; font-size: 18px; }
+@media (max-width: 1020px) { .v8 .z8-two { grid-template-columns: 1fr; } .v8 .pebbles { grid-template-columns: repeat(3, 1fr); } .v8 .zarts { grid-template-columns: 1fr; } .v8 .zart { min-height: 0; } }
+@media (max-width: 720px) {
+  .v8 { font-size: 17.5px; }
+  .v8 .z8-pill { aspect-ratio: 1.45 / 1; }
+  .v8 .z8-breath { width: calc(100% - 40px); }
+  .v8 .z8-foot .btn, .v8 .cta-band .btn { width: 100%; }
+  .v8 .pebbles { grid-template-columns: 1fr 1fr; gap: 34px 16px; }
+  .v8 .pb .ph { width: 138px; }
+  .v8 .z8-list { columns: 1; margin-top: 36px; } .v8 .z8-list a { padding: 14px 10px; }
+  .v8 .z8-wave figcaption { font-size: 15px; }
+  .v8 .svc-fig img { aspect-ratio: 1.5 / 1; border-radius: 60px; }
+  .v8 .hours-card { padding: 28px 24px; }
+  .v8 .wide-photo .photo { border-radius: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v8 .z8-pill, .v8 .halo, .v8 .z8-drops span, .v8 .z8-guide span { animation: none !important; }
+  .v8 .z8-guide { display: none; }
+}

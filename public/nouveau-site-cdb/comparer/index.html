@@ -47,6 +47,10 @@
     <button type="button" data-v="v4">V4<small>Sobre</small></button>
     <button type="button" data-v="v5">V5<small>Prestige</small></button>
     <button type="button" data-v="v6">V6<small>Grand spectacle</small></button>
+    <button type="button" data-v="v7">V7<small>Guidée</small></button>
+    <button type="button" data-v="v8">V8<small>En douceur</small></button>
+    <button type="button" data-v="v9">V9<small>Techno 3D</small></button>
+    <button type="button" data-v="v10">V10<small>Zéro garde-fou</small></button>
   </div></nav>
   <a class="open" href="../" target="_blank" rel="noopener" title="Ouvrir cette version seule"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Ouvrir seule</span></a>
 </div>
@@ -54,7 +58,7 @@
 <script>
 (() => {
   const base = location.pathname.replace(/comparer\/?(index\.html)?$/, '');   // …/nouveau-site-cdb/
-  const VERS = { v3: '', v4: 'v4/', v5: 'v5/', v6: 'v6/' };
+  const VERS = { v3: '', v4: 'v4/', v5: 'v5/', v6: 'v6/', v7: 'v7/', v8: 'v8/', v9: 'v9/', v10: 'v10/' };
   const q = new URLSearchParams(location.search);
   if (q.get('mc') === '1') { try { sessionStorage.setItem('cdb-mc', '1'); } catch (e) {} }
   let fromMC = q.get('mc') === '1';
@@ -85,7 +89,7 @@
     try {
       const p = frame.contentWindow.location.pathname;
       if (!p.startsWith(base)) return;
-      page = clean(p.slice(base.length).replace(/^v\d\//, ''));
+      page = clean(p.slice(base.length).replace(/^v\d+\//, ''));
       sync();
       document.title = frame.contentDocument.title + ' · ' + v.toUpperCase();
     } catch (e) {}

@@ -3,7 +3,7 @@ import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 import fs from 'fs';
 
 const ROOT = 'http://localhost:8765';
-const VERSION = process.env.CDB_VERSION || ''; // '' = V3 (racine), sinon v4, v5 ou v6
+const VERSION = process.env.CDB_VERSION || ''; // '' = V3 (racine), sinon v4 à v10
 const BASE = ROOT + '/nouveau-site-cdb/' + (VERSION ? VERSION + '/' : '');
 const results = [];
 const ok = (name, pass, detail = '') => { results.push({ name, pass: !!pass, detail }); };
