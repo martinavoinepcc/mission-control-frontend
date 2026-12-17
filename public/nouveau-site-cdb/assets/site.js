@@ -4,8 +4,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const root = document.documentElement;
+  document.documentElement.classList.add('js');
   const CLINIC = {
     tel: '+14186633333', telLabel: '418-663-3333',
     mail: 'reception@centredentaireblanchette.ca',
@@ -25,45 +24,6 @@
   }
   window.cdbToast = toast;
 
-  /* ---------- Préchargeur (une fois par visite) ---------- */
-  const pre = $('.preloader');
-  let seen = false;
-  try { seen = sessionStorage.getItem('cdb-seen') === '1'; } catch (e) {}
-  if (pre) {
-    if (seen || reduce) { pre.remove(); }
-    else {
-      try { sessionStorage.setItem('cdb-seen', '1'); } catch (e) {}
-      document.body.classList.add('locked');
-      const finish = () => { pre.classList.add('done'); document.body.classList.remove('locked'); setTimeout(() => pre.remove(), 1300); document.dispatchEvent(new Event('cdb:ready')); };
-      setTimeout(finish, 1500);
-    }
-  }
-  const ready = !pre || seen || reduce;
-
-  /* ---------- Transitions entre pages ---------- */
-  const curtain = $('.curtain');
-  if (curtain && !reduce) {
-    if (sessionStorage && (() => { try { return sessionStorage.getItem('cdb-nav') === '1'; } catch (e) { return false; } })()) {
-      curtain.classList.add('cover');
-      try { sessionStorage.removeItem('cdb-nav'); } catch (e) {}
-      requestAnimationFrame(() => requestAnimationFrame(() => { curtain.classList.remove('cover'); curtain.classList.add('leave'); setTimeout(() => curtain.classList.remove('leave'), 900); }));
-    }
-    document.addEventListener('click', (e) => {
-      const a = e.target.closest('a[href]');
-      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      if (a.target === '_blank' || a.hasAttribute('download')) return;
-      const url = new URL(a.href, location.href);
-      if (url.origin !== location.origin || !/^https?:/.test(url.protocol)) return;
-      if (url.pathname === location.pathname && url.hash) return;
-      if (!url.pathname.includes('/nouveau-site-cdb/') && location.pathname.includes('/nouveau-site-cdb/')) return;
-      e.preventDefault();
-      try { sessionStorage.setItem('cdb-nav', '1'); } catch (err) {}
-      curtain.classList.add('cover');
-      setTimeout(() => { location.href = url.href; }, 480);
-    });
-    window.addEventListener('pageshow', (ev) => { if (ev.persisted) curtain.classList.remove('cover', 'leave'); });
-  }
-
   /* ---------- En-tête ---------- */
   const header = $('.header');
   let lastY = scrollY;
@@ -71,8 +31,6 @@
     const y = scrollY;
     if (!header) return;
     header.classList.toggle('scrolled', y > 30);
-    if (!document.body.classList.contains('menu-open')) header.classList.toggle('hide', y > 400 && y > lastY + 4);
-    if (y < lastY - 4 || y < 400) header.classList.remove('hide');
     lastY = y;
   }
 
@@ -91,131 +49,21 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu-open')) setMenu(false); });
   }
 
-  /* ---------- Texte découpé en mots ---------- */
-  $$('[data-split]').forEach(el => {
-    const walk = (node) => {
-      Array.from(node.childNodes).forEach(n => {
-        if (n.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach(part => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-            const w = document.createElement('span'); w.className = 'w';
-            const i = document.createElement('span'); i.textContent = part; w.appendChild(i); frag.appendChild(w);
-          });
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1) walk(n);
-      });
-    };
-    walk(el);
-    el.classList.add('split');
-    $$('.w > span', el).forEach((s, i) => { s.style.transitionDelay = (0.05 + i * 0.045) + 's'; });
-  });
-
-  /* ---------- Révélations au défilement ---------- */
+  /* ---------- Apparition douce au défilement ---------- */
   const io = new IntersectionObserver((entries) => {
-    entries.forEach(en => { if (en.isIntersecting) { const t = en.target; if (!t.dataset.rvProxy) t.classList.add('in'); (t._rvKids || []).forEach(k => k.classList.add('in')); io.unobserve(t); } });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-  /* Un élément masqué par clip-path ne « croise » jamais l'écran : on observe son parent à la place. */
-  const startReveals = () => {
-    $$('.rv, .split, .mask-img').forEach(el => io.observe(el));
-    $$('.clip-up').forEach(el => { const par = el.parentElement; if (!par.matches('.rv, .split, .mask-img')) par.dataset.rvProxy = '1'; (par._rvKids = par._rvKids || []).push(el); io.observe(par); });
-  };
-  if (ready) startReveals(); else document.addEventListener('cdb:ready', () => setTimeout(startReveals, 250), { once: true });
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.1 });
+  $$('.rv').forEach(el => io.observe(el));
 
-  /* ---------- Mots qui s'allument ---------- */
-  const statements = $$('[data-words]');
-  statements.forEach(el => {
-    const ems = (el.dataset.words || '').split('|').map(s => s.trim().toLowerCase()).filter(Boolean);
-    const words = el.textContent.trim().split(/\s+/);
-    el.innerHTML = words.map(w => `<span class="wd${ems.some(e => w.toLowerCase().replace(/[.,]/g, '') === e) ? ' em' : ''}">${w}</span>`).join(' ');
-  });
-
-  /* ---------- Compteurs ---------- */
-  const cio = new IntersectionObserver((entries) => {
-    entries.forEach(en => {
-      if (!en.isIntersecting) return;
-      const el = en.target; cio.unobserve(el);
-      const to = parseFloat(el.dataset.count); const from = parseFloat(el.dataset.from || 0);
-      if (reduce) { el.textContent = to; return; }
-      const t0 = performance.now(), dur = 1800;
-      const tick = (t) => { const p = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(1 - p, 4); el.textContent = Math.round(from + (to - from) * e); if (p < 1) requestAnimationFrame(tick); };
-      requestAnimationFrame(tick);
-    });
-  }, { threshold: 0.4 });
-  $$('[data-count]').forEach(el => cio.observe(el));
-
-  /* ---------- Boucle de défilement : parallaxe, photo qui s'ouvre, défilement horizontal ---------- */
-  const parallax = $$('[data-parallax]');
-  const expands = $$('.expand');
-  const hs = $$('.hscroll');
+  /* ---------- Défilement : en-tête et barre de lecture ---------- */
   const readbar = $('.readbar');
-  const wide = () => innerWidth > 900 && !reduce;
-  function sizeH() {
-    hs.forEach(h => {
-      const track = $('.track', h);
-      if (!wide()) { h.style.height = ''; track.style.transform = ''; return; }
-      const dist = track.scrollWidth - innerWidth;
-      h.style.height = (innerHeight + Math.max(0, dist)) + 'px';
-      h._dist = dist;
-    });
-  }
   function frame() {
-    const vh = innerHeight;
     onScrollHeader();
-    if (!reduce) parallax.forEach(el => {
-      const r = el.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) return;
-      const sp = parseFloat(el.dataset.parallax) || 0.1;
-      el.style.transform = `translate3d(0, ${((r.top + r.height / 2) - vh / 2) * -sp}px, 0) scale(${el.dataset.scale || 1})`;
-    });
-    expands.forEach(ex => {
-      const r = ex.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / (r.height - vh)));
-      const e = 1 - Math.pow(1 - Math.min(1, p * 1.35), 3);
-      ex.style.setProperty('--ci', (18 * (1 - e)) + '%');
-      ex.style.setProperty('--cx', (22 * (1 - e)) + '%');
-      ex.style.setProperty('--cr', (300 * (1 - e)) + 'px');
-      ex.style.setProperty('--cs', (1.25 - 0.25 * e).toFixed(3));
-      ex.style.setProperty('--co', Math.max(0, (p - 0.45) / 0.35).toFixed(3));
-    });
-    if (wide()) hs.forEach(h => {
-      const r = h.getBoundingClientRect(); const dist = h._dist || 0;
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, h.offsetHeight - vh)));
-      $('.track', h).style.transform = `translate3d(${-dist * p}px,0,0)`;
-      h.style.setProperty('--p', p.toFixed(3));
-    });
-    if (readbar) {
-      const art = $('article'); if (art) { const r = art.getBoundingClientRect(); const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh))); readbar.style.setProperty('--rp', p.toFixed(3)); }
-    }
+    if (readbar) { const art = $('article'); if (art) { const r = art.getBoundingClientRect(); const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight))); readbar.style.setProperty('--rp', p.toFixed(3)); } }
   }
   let ticking = false;
-  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; frame(); }); } };
-  addEventListener('scroll', req, { passive: true });
-  addEventListener('resize', () => { sizeH(); req(); });
-  addEventListener('load', () => { sizeH(); req(); });
-  sizeH(); frame();
-
-  /* ---------- Mots qui s'allument (au défilement) ---------- */
-  if (statements.length) {
-    const lit = () => statements.forEach(el => {
-      const r = el.getBoundingClientRect(); const vh = innerHeight;
-      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
-      const wds = $$('.wd', el); const n = Math.round(p * wds.length * 1.1);
-      wds.forEach((w, i) => w.classList.toggle('lit', reduce || i < n));
-    });
-    addEventListener('scroll', () => requestAnimationFrame(lit), { passive: true }); lit();
-  }
-
-  /* ---------- Phrases qui tournent ---------- */
-  $$('.rbox').forEach(box => {
-    const items = $$('span', box); if (items.length < 2) return;
-    let i = 0; items[0].classList.add('on');
-    setInterval(() => {
-      const cur = items[i]; cur.classList.remove('on'); cur.classList.add('out');
-      setTimeout(() => cur.classList.remove('out'), 900);
-      i = (i + 1) % items.length; items[i].classList.add('on');
-    }, 2600);
-  });
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; frame(); }); } }, { passive: true });
+  frame();
 
   /* ---------- Heures d'ouverture en direct (heure de Québec) ---------- */
   function nowQc() {
@@ -234,55 +82,10 @@
   }
   $$('[data-open-status]').forEach(el => {
     const s = openStatus();
-    el.innerHTML = `<span class="st ${s.open ? 'is-open' : ''}"><i></i>${s.text}</span><small>${s.sub}</small>`;
+    el.innerHTML = `<span class="st ${s.open ? 'is-open' : ''}"><i></i>${s.text}</span><span>${s.sub}</span>`;
   });
   const dnow = nowQc().day;
   $$('.hours li[data-day]').forEach(li => li.classList.toggle('today', parseInt(li.dataset.day, 10) === dnow));
-
-  /* ---------- Carrousel à glisser ---------- */
-  $$('[data-drag]').forEach(el => {
-    let down = false, sx = 0, sl = 0, moved = 0, v = 0, lx = 0, raf;
-    el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; moved = 0; sx = lx = e.clientX; sl = el.scrollLeft; cancelAnimationFrame(raf); });
-    addEventListener('pointermove', e => {
-      if (!down) return; const dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx));
-      if (moved > 5) el.classList.add('grabbing');
-      v = e.clientX - lx; lx = e.clientX; el.scrollLeft = sl - dx;
-    });
-    addEventListener('pointerup', () => {
-      if (!down) return; down = false;
-      setTimeout(() => el.classList.remove('grabbing'), 0);
-      const glide = () => { v *= 0.94; el.scrollLeft -= v; if (Math.abs(v) > 0.5) raf = requestAnimationFrame(glide); };
-      if (!reduce) glide();
-    });
-    el.addEventListener('click', e => { if (moved > 5) { e.preventDefault(); e.stopPropagation(); } }, true);
-  });
-
-  /* ---------- Boutons magnétiques ---------- */
-  if (fine && !reduce) $$('[data-magnetic]').forEach(el => {
-    el.addEventListener('pointermove', e => {
-      const r = el.getBoundingClientRect();
-      el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.25}px, ${(e.clientY - r.top - r.height / 2) * 0.35}px)`;
-    });
-    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
-  });
-
-  /* ---------- Curseur ---------- */
-  if (fine && !reduce) {
-    const c = document.createElement('div'); c.className = 'cursor'; c.innerHTML = '<b></b>';
-    const d = document.createElement('div'); d.className = 'cursor-dot';
-    document.body.append(c, d); root.classList.add('has-cursor');
-    let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
-    addEventListener('pointermove', e => { if (!e.clientX && !e.clientY) return; root.classList.add('cursor-live'); mx = e.clientX; my = e.clientY; d.style.transform = `translate(${mx}px,${my}px)`; }, { passive: true });
-    const loop = () => { cx += (mx - cx) * 0.18; cy += (my - cy) * 0.18; c.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); };
-    loop();
-    document.addEventListener('pointerover', e => {
-      const lab = e.target.closest('[data-cursor]');
-      const hot = e.target.closest('a, button, input, select, textarea, label');
-      c.classList.toggle('label', !!lab); $('b', c).textContent = lab ? lab.dataset.cursor : '';
-      c.classList.toggle('big', !lab && !!hot);
-    });
-    document.addEventListener('pointerleave', () => root.classList.remove('cursor-live'));
-  }
 
   /* ---------- Copier ---------- */
   $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
@@ -291,7 +94,7 @@
     catch (e) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copié : ' + txt); } catch (er) { toast(txt); } ta.remove(); }
   }));
 
-  /* ---------- Équipe : filtres, inclinaison, fenêtre bio ---------- */
+  /* ---------- Équipe : filtres et fenêtre bio ---------- */
   const grid = $('.team-grid');
   if (grid) {
     const chips = $$('.chip');
@@ -299,25 +102,10 @@
       const f = ch.dataset.filter;
       chips.forEach(c => c.setAttribute('aria-pressed', String(c === ch)));
       const items = $$('.member, .group-label', grid);
-      const first = new Map(items.map(el => [el, el.getBoundingClientRect()]));
       items.forEach(el => el.classList.toggle('is-hidden', !(f === 'all' || el.dataset.group === f)));
       if (reduce) return;
-      items.forEach(el => {
-        if (el.classList.contains('is-hidden')) return;
-        const a = first.get(el), b = el.getBoundingClientRect();
-        if (!a.width) { el.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.2,.75,.15,1)' }); return; }
-        el.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.2,.75,.15,1)' });
-      });
+      items.forEach(el => { if (!el.classList.contains('is-hidden')) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease-out' }); });
     }));
-    if (fine && !reduce) $$('.member .ph').forEach(ph => {
-      ph.addEventListener('pointermove', e => {
-        const r = ph.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        ph.style.transform = `perspective(900px) rotateY(${(x - .5) * 10}deg) rotateX(${(.5 - y) * 10}deg)`;
-        ph.style.setProperty('--mx', (x * 100) + '%'); ph.style.setProperty('--my', (y * 100) + '%');
-      });
-      ph.addEventListener('pointerleave', () => { ph.style.transform = ''; });
-    });
-
     const bio = $('#bio'), scrim = $('.scrim');
     const data = JSON.parse($('#team-data').textContent);
     const withBio = data.filter(p => p.bio);
@@ -329,14 +117,14 @@
       $('.bp img', bio).src = p.img; $('.bp img', bio).alt = 'Portrait de ' + p.name;
       $('.bt', bio).innerHTML = `
         <span class="eyebrow">${esc(p.role)}</span>
-        <h2 class="h-l" id="bio-title">${esc(p.name)}</h2>
+        <h2 id="bio-title">${esc(p.name)}</h2>
         ${p.creds.length ? `<ul class="creds">${p.creds.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
-        ${p.paras.map(t => `<p class="lead">${esc(t)}</p>`).join('')}
+        ${p.paras.map(t => `<p>${esc(t)}</p>`).join('')}
         ${p.quote.length ? `<blockquote class="quote">${p.quote.map(t => `<p>${esc(t)}</p>`).join('')}</blockquote>` : ''}
         <div class="navb">
-          <button class="btn ghost sm" data-step="-1" type="button">← Précédent</button>
-          <button class="btn ghost sm" data-step="1" type="button">Suivant →</button>
-          <a class="btn emerald sm" href="${CLINIC.messenger}" target="_blank" rel="noopener">Prendre rendez-vous</a>
+          <button class="btn outline sm" data-step="-1" type="button">← Précédent</button>
+          <button class="btn outline sm" data-step="1" type="button">Suivant →</button>
+          <a class="btn sm" href="${CLINIC.messenger}" target="_blank" rel="noopener">Prendre rendez-vous</a>
         </div>`;
       $$('[data-step]', bio).forEach(b => b.addEventListener('click', () => { const n = withBio[(current + parseInt(b.dataset.step, 10) + withBio.length) % withBio.length]; $('.bt', bio).scrollTop = 0; openBio(n.slug); }));
       bio.classList.add('open'); scrim.classList.add('on'); document.body.classList.add('locked');
@@ -365,7 +153,7 @@
         else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
       }
     });
-    if (location.hash.length > 1) setTimeout(() => openBio(decodeURIComponent(location.hash.slice(1)), false), ready ? 300 : 1700);
+    if (location.hash.length > 1) setTimeout(() => openBio(decodeURIComponent(location.hash.slice(1)), false), 300);
   }
 
   /* ---------- Formulaire de contact (maquette : ouvre le courriel) ---------- */
