@@ -1,0 +1,4 @@
+# MAQUETTE — au lancement, remplacer par « Allow: / »
+User-agent: *
+Disallow: /
+Sitemap: https://centredentaireblanchette.ca/sitemap.xml

@@ -4,6 +4,7 @@
 
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
+  faTooth,
   faHouse,
   faRobot,
   faGraduationCap,
@@ -97,6 +98,7 @@ export const APP_ICONS: Record<string, IconDefinition> = {
   'door-open': faDoorOpen,
   'house-chimney': faHouseChimney, // Projet chalet
   'user': faUser,
+  'tooth': faTooth, // Nouveau site Centre dentaire Blanchette
 };
 
 // Fallback si le slug n'est pas mappé

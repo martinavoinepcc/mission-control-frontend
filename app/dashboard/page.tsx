@@ -18,6 +18,20 @@ import { listConversations } from '@/lib/messagerie-api';
 import { setAppBadge } from '@/lib/app-badge';
 import Avatar from '@/components/Avatar';
 
+// Maquette du nouveau site du Centre dentaire Blanchette (2026-12-17).
+const NOUVEAU_SITE_CDB: App = {
+  id: -1001,
+  slug: 'nouveau-site-cdb',
+  name: 'Nouveau site Centre dentaire Blanchette',
+  description: 'Maquette interactive du nouveau site de la clinique',
+  url: '/nouveau-site-cdb/',
+  icon: 'tooth',
+  color: '#0F4C44',
+  isMockup: false,
+  isActive: true,
+  realm: 'WORK',
+};
+
 // Ordre de priorité des tuiles dans le dashboard — messagerie d'abord.
 const APP_PRIORITY: Record<string, number> = {
   // Plus petite valeur = première tuile. « martin » doit rester devant Carrière et devant QScale/Logifox (Travail).
@@ -27,6 +41,7 @@ const APP_PRIORITY: Record<string, number> = {
   'formation-c2': -28, // 2026-12-02 : Formation C2 (privée Martin), juste après Carrière
   wargame: -27, // 2026-12-02 : atelier Wargame (privé Martin)
   'pop-quiz': -26, // 2026-12-08 : pop quiz à répétition espacée (privé Martin)
+  'nouveau-site-cdb': -25, // 2026-12-17 : maquette du nouveau site du Centre dentaire Blanchette (Travail, Martin seul)
   'projet-chalet': -20, // 2026-10-01 : app unifiée (remplace Notre Chalet + Chantier Chalet) tout en haut
   pieces: -20, // demande Martin 2026-08-14 : Notre Chalet (pièce par pièce) tout en haut
   budget: -10, // demande Martin 2026-07-14 : Budget en premier (seuls les parents l'ont)
@@ -82,7 +97,11 @@ function DashboardInner() {
 
         setUser(data.user);
 
-        setApps(data.apps);
+        // Tuile « Nouveau site Centre dentaire Blanchette » : ajoutée ici (pas en BD) et seulement
+        // pour le compte qui a déjà la tuile privée « martin ». Le site est statique, dans /public/nouveau-site-cdb/.
+        const hasMartin = data.apps.some((a) => a.slug === 'martin');
+        const hasCdb = data.apps.some((a) => a.slug === 'nouveau-site-cdb');
+        setApps(hasMartin && !hasCdb ? [...data.apps, NOUVEAU_SITE_CDB] : data.apps);
 
         if (data.user.mustChangePassword) router.push('/change-password');
 
@@ -712,6 +731,7 @@ Bientôt disponible.`);
         else if (app.slug === 'assistant') window.location.href = '/apps/heimdall/';
         else if (app.slug === 'projet-chalet') window.location.href = '/apps/projet-chalet/';
         else if (app.slug === 'martin') window.location.href = '/apps/martin/';
+        else if (app.slug === 'nouveau-site-cdb') window.location.href = '/nouveau-site-cdb/';
         else if (app.url) window.location.href = app.url; // toute autre app interne déclarée en BD
       }}
       className={cardClass}
