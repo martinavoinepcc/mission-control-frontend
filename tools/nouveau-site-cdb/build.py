@@ -170,6 +170,15 @@ for k, b in enumerate(blocks):
 # ------------------------------------------------------------------ Gabarits
 def rel(depth): return '../' * depth
 
+# ---- Versions : V3 = version de base (inchangée, à la racine). V4 à V6 = variantes dans /v4/, /v5/, /v6/.
+VAR = None
+VARIANTS = {
+    'v4': ('Sobre et professionnelle', 'family=Sora:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700', '#0b3b3a'),
+    'v5': ('Prestige', 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600;700', '#0c2524'),
+    'v6': ('Grand spectacle', 'family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Onest:wght@400;500;600;700', '#071c1c'),
+}
+PHRASE = 'Une équipe professionnelle, passionnée et attentionnée'
+
 ICON = {
     'phone': '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
     'msg': '<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.4 2 2 6.1 2 11.5c0 2.9 1.3 5.4 3.4 7.1V22l3.1-1.7c1.1.3 2.3.5 3.5.5 5.6 0 10-4.1 10-9.5S17.6 2 12 2zm1 12.8-2.6-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.4 5.8z"/></svg>',
@@ -215,7 +224,7 @@ def crumbs_html(items, depth):
 def head(title, desc, path, depth, og_img=OG, extra_ld=()):
     r = rel(depth)
     lds = [jsonld(DENTIST)] + [jsonld(x) for x in extra_ld]
-    return f'''<!doctype html>
+    s = f'''<!doctype html>
 <html lang="fr-CA">
 <head>
 <meta charset="utf-8">
@@ -244,6 +253,14 @@ def head(title, desc, path, depth, og_img=OG, extra_ld=()):
 <link rel="alternate" type="text/plain" href="{r}llms.txt" title="Résumé pour les assistants IA">
 {chr(10).join(lds)}
 </head>'''
+    if VAR:
+        name, fonts, color = VARIANTS[VAR]
+        s = s.replace('<html lang="fr-CA">', f'<html lang="fr-CA" data-version="{VAR}">')
+        s = s.replace('family=Albert+Sans:wght@400;500;600;700&family=Libre+Caslon+Display', fonts)
+        s = s.replace('content="#0e4544"', f'content="{color}"')
+        s = s.replace(f'<link rel="stylesheet" href="{r}assets/site.css?v=3">',
+                      f'<link rel="stylesheet" href="{r}assets/site.css?v=3">\n<link rel="stylesheet" href="{r}assets/versions.css?v=1">\n<link rel="stylesheet" href="{r}assets/theme-{VAR}.css?v=1">')
+    return s
 
 def logo(r, h=128):
     return f'<img src="{r}img/logo-blanchette-128.png" srcset="{r}img/logo-blanchette-64.png 265w, {r}img/logo-blanchette-128.png 530w" sizes="200px" width="530" height="128" alt="Centre dentaire Blanchette">'
@@ -252,7 +269,7 @@ def header(depth, current):
     r = rel(depth)
     links = ''.join(f'<a class="nl" href="{r}{p}"{" aria-current=\"page\"" if current == p else ""}>{n}</a>' for p, n in NAV)
     mlinks = f'<a href="{r}">Accueil</a>' + ''.join(f'<a href="{r}{p}">{n}</a>' for p, n in NAV)
-    return f'''<body>
+    s = f'''<body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <div class="topbar"><div class="wrap">
   <div class="tb"><span>{ICON['pin']}900 Bd Raymond, suite 202, Beauport</span><span class="hrs">{ICON['clock']}Lun. au jeu. 8 h à 17 h · Ven. 8 h à 14 h</span></div>
@@ -274,6 +291,16 @@ def header(depth, current):
   <div class="mfoot"><a class="btn" href="{MSG}" target="_blank" rel="noopener" data-cta="messenger">{ICON['msg']}Prendre rendez-vous</a><a class="btn outline" href="tel:{TEL}" data-cta="tel">{ICON['phone']}{TEL_L}</a></div>
 </div>
 <main id="contenu">'''
+    if VAR:
+        old_top = s[s.index('<div class="topbar">'):s.index('<header class="header"')]
+        new_top = f'''<div class="topbar"><div class="wrap">
+  <div class="tb"><a href="{MAPS}" target="_blank" rel="noopener" data-cta="maps">{ICON['pin']}<span>900 Bd Raymond, suite 202, Beauport</span></a><span class="hrs">{ICON['clock']}Lun. au jeu. 8 h à 17 h · Ven. 8 h à 14 h</span></div>
+  <div class="tb"><a class="tb-mail" href="mailto:{MAIL}" data-cta="mail">{ICON['mail']}<span>{MAIL}</span></a></div>
+</div></div>
+'''
+        s = s.replace(old_top, new_top).replace('<body>', f'<body class="vx {VAR}">', 1)
+        s = s.replace('<div class="mfoot">', f'<div class="mfoot"><p class="mcoord"><a href="{MAPS}" target="_blank" rel="noopener" data-cta="maps">{ICON["pin"]}900 Bd Raymond, suite 202, Beauport</a><a href="mailto:{MAIL}" data-cta="mail">{ICON["mail"]}{MAIL}</a></p>', 1)
+    return s
 
 def hours_list():
     return ''.join(f'<li data-day="{d}"><span>{j}</span><span>{h}</span></li>' for d, j, h in HOURS) + '<li data-day="6"><span>Samedi</span><span>Fermé</span></li><li data-day="0"><span>Dimanche</span><span>Fermé</span></li>'
@@ -299,7 +326,7 @@ def cta_band(depth, title='Besoin d’un rendez-vous à Beauport ? Réponse rapi
 def footer(depth):
     r = rel(depth)
     year = datetime.date.today().year
-    return f'''</main>
+    s = f'''</main>
 <footer class="footer">
   <div class="wrap">
     <div class="fgrid">
@@ -340,11 +367,17 @@ def footer(depth):
 <script src="{r}assets/site.js?v=3" defer></script>
 </body>
 </html>'''
+    if VAR:
+        s = re.sub(r'<div class="preview-pill".*?</div>\n', '', s, count=1)
+        extra = f'<script src="{r}assets/versions.js?v=1" defer></script>'
+        if VAR == 'v6': extra += f'\n<script src="{r}assets/fx-v6.js?v=1" defer></script>'
+        s = s.replace('</body>', extra + '\n</body>', 1)
+    return s
 
 def page(path, depth, title, desc, body, current='', og=OG, ld=()):
     return head(title, desc, path, depth, og, ld) + '\n' + header(depth, current) + '\n' + body + '\n' + footer(depth)
 
-SIZES = {'-1600': ('-960', 1600, 960), '-1024': ('-640', 1024, 640), '-640': ('-400', 640, 400)}
+SIZES = {'-2000': ('-1000', 2000, 1000), '-1600': ('-960', 1600, 960), '-1024': ('-640', 1024, 640), '-640': ('-400', 640, 400)}
 def img(src, alt, depth, w, h, sizes='100vw', eager=False, cls='', extra=''):
     r = rel(depth)
     key = next(k for k in SIZES if k + '.' in src)
@@ -359,7 +392,11 @@ def portrait(p, depth, sizes):
     alt = img(f"equipe/{p['slug']}-alt-640.webp", '', depth, 640, 800, sizes, cls='alt', extra='aria-hidden="true"') if p['alt'] else ''
     return f'<div class="ph">{main}{alt}</div>'
 
+REF = re.compile(r"""(?<=[\s"'(,=])((?:\.\./)*)(img/|assets/|llms\.txt)""")
 def write(rel_path, content):
+    if VAR:
+        rel_path = f'{VAR}/{rel_path}'
+        content = REF.sub(lambda m: m.group(1) + '../' + m.group(2), content)
     p = os.path.join(OUT, rel_path)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, 'w', encoding='utf-8') as f: f.write(content)
@@ -467,8 +504,64 @@ def build_home():
   </div>
 </section>
 {cta_band(d)}'''
+    if VAR:
+        body = re.sub(r'<section class="hero".*?</section>', lambda m: hero_variant(d), body, count=1, flags=re.S)
+        if VAR == 'v6':
+            body = body.replace('<section class="section" aria-labelledby="tech-t">', '<section class="section dark" aria-labelledby="tech-t">', 1)
+            words = ''.join(f'<span>{e(s["name"])}</span><i aria-hidden="true">✦</i>' for s in SERVICES)
+            body = body.replace('<section class="trust"', f'<div class="marquee" aria-hidden="true"><div class="mq">{words}{words}</div></div>\n<section class="trust"', 1)
     write('index.html', page('', d, 'Dentiste à Beauport (ville de Québec) | Centre dentaire Blanchette',
                               'Vos dentistes à Beauport, ville de Québec : implants, CEREC en un rendez-vous, laser Solea sans anesthésie, nettoyage EMS GBT. 418-663-3333.', body))
+
+def hero_variant(d):
+    actions = f'''<div class="actions">
+      <a class="btn" href="{MSG}" target="_blank" rel="noopener" data-cta="messenger">{ICON['msg']}Prendre rendez-vous</a>
+      <a class="btn outline" href="tel:{TEL}" data-cta="tel">{ICON['phone']}{TEL_L}</a>
+    </div>'''
+    photo = img('equipe-scene-2000.webp', 'L’équipe du Centre dentaire Blanchette', d, 2000, 1333, '100vw', True)
+    if VAR == 'v4':  # Sobre : panneau de texte + photo, la phrase posée en ruban sur l'image
+        return f'''<section class="hero hx" aria-labelledby="h1">
+  <div class="hx-grid">
+    <div class="hx-text">
+      <span class="eyebrow rv">Centre dentaire Blanchette &amp; Associés</span>
+      <h1 id="h1" class="rv d1">Vos dentistes à Beauport, ville de Québec</h1>
+      <p class="tagline rv d2">Derrière chaque sourire, il y a une équipe qui prend soin de vous.</p>
+      <div class="rv d3">{actions}</div>
+      <div class="status rv d3" data-open-status aria-live="polite"></div>
+    </div>
+    <figure class="hx-photo">{photo}<figcaption class="ribbon"><span>{PHRASE}</span></figcaption></figure>
+  </div>
+</section>'''
+    if VAR == 'v5':  # Prestige : photo pleine page, phrase en grand sur l'image
+        return f'''<section class="hero hx" aria-labelledby="h1">
+  <div class="hx-bg" data-parallax>{photo}</div>
+  <div class="hx-shade"></div>
+  <div class="wrap hx-in">
+    <span class="eyebrow rv">Centre dentaire Blanchette &amp; Associés · Beauport</span>
+    <p class="hx-phrase rv d1">{PHRASE.replace(', passionnée', ',<br>passionnée')}</p>
+    <h1 id="h1" class="rv d2">Vos dentistes à Beauport, ville de Québec</h1>
+    <p class="lead rv d2">Des soins attentionnés. Une expérience humaine.</p>
+    <div class="rv d3">{actions}</div>
+    <div class="status rv d3" data-open-status aria-live="polite"></div>
+  </div>
+  <a class="hx-down" href="#bienvenue" aria-label="Défiler vers le contenu"><span></span></a>
+</section>'''
+    # v6 — Grand spectacle : photo animée, phrase en texte cinétique
+    words = PHRASE.split(' ')
+    kin = ' '.join(f'<span class="w" style="--i:{i}"><span>{e(w)}</span></span>' for i, w in enumerate(words))
+    return f'''<section class="hero hx" aria-labelledby="h1">
+  <div class="hx-bg">{photo}</div>
+  <div class="hx-shade"></div>
+  <div class="hx-glow" aria-hidden="true"></div>
+  <div class="wrap hx-in">
+    <span class="eyebrow">Centre dentaire Blanchette &amp; Associés · Beauport</span>
+    <p class="hx-kin"><span class="sr">{PHRASE}</span><span aria-hidden="true">{kin}</span></p>
+    <h1 id="h1">Vos dentistes à Beauport, <em>ville de Québec</em></h1>
+    {actions.replace('class="btn"', 'class="btn mag"', 1)}
+    <div class="status" data-open-status aria-live="polite"></div>
+  </div>
+  <div class="hx-scroll" aria-hidden="true">Défiler</div>
+</section>'''
 
 # ================================================================== ÉQUIPE
 def build_team():
@@ -763,12 +856,22 @@ def build_assets():
     os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
     shutil.copy(os.path.join(HERE, 'site.css'), os.path.join(OUT, 'assets', 'site.css'))
     shutil.copy(os.path.join(HERE, 'site.js'), os.path.join(OUT, 'assets', 'site.js'))
+    for f in os.listdir(os.path.join(HERE, 'versions')):
+        shutil.copy(os.path.join(HERE, 'versions', f), os.path.join(OUT, 'assets', f))
     # Favicon : le vrai symbole du logo (PNG intégré dans un SVG)
     import base64
     b64 = base64.b64encode(open(os.path.join(OUT, 'img', 'symbole-180.png'), 'rb').read()).decode()
     write('assets/favicon.svg', f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 180 180"><image width="180" height="180" href="data:image/png;base64,{b64}"/></svg>')
 
+def build_compare():
+    # Page « Comparer les versions » : barre du haut (retour à Mission Control + V3 à V6) et le site dessous
+    write('comparer/index.html', open(os.path.join(HERE, 'comparer.html'), encoding='utf-8').read())
+
 if __name__ == '__main__':
-    build_assets(); build_home(); build_team(); build_services(); build_about(); build_articles(); build_contact(); build_seo()
+    build_assets()
+    for VAR in (None, 'v4', 'v5', 'v6'):
+        build_home(); build_team(); build_services(); build_about(); build_articles(); build_contact()
+    VAR = None
+    build_seo(); build_compare()
     n = sum(len([f for f in fs if f.endswith('.html')]) for _, _, fs in os.walk(OUT))
     print(f'OK : {n} pages HTML dans {OUT}')

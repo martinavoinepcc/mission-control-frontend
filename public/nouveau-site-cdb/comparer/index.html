@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comparer les versions · Nouveau site du Centre dentaire Blanchette</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b2b2a">
+<link rel="icon" href="../img/symbole-32.png" sizes="32x32" type="image/png">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b2b2a; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  .bar { position: fixed; left: 0; right: 0; top: 0; z-index: 5; height: calc(56px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 10px; background: #0b2b2a; color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.08); }
+  .bar a, .bar button { font: inherit; color: inherit; text-decoration: none; }
+  .back, .open { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; flex: none; }
+  .bar .back { background: #fff; color: #0b2b2a; }
+  .bar .back[hidden] { display: none; }
+  .open { border: 1px solid rgba(255,255,255,.3); }
+  .open:hover { background: rgba(255,255,255,.1); }
+  .tag { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.6); white-space: nowrap; flex: none; }
+  .seg { flex: 1; display: flex; justify-content: center; min-width: 0; }
+  .seg div { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.08); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg div::-webkit-scrollbar { display: none; }
+  .seg button { border: 0; background: transparent; cursor: pointer; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; color: rgba(255,255,255,.82); }
+  .seg button small { font-weight: 400; opacity: .75; margin-left: 5px; }
+  .seg button:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .seg button[aria-pressed="true"] { background: #4cd2cb; color: #062424; }
+  .seg button[aria-pressed="true"] small { opacity: .9; }
+  :focus-visible { outline: 2px solid #4cd2cb; outline-offset: 2px; }
+  iframe { position: fixed; left: 0; right: 0; bottom: 0; top: calc(56px + env(safe-area-inset-top)); width: 100%; height: calc(100% - 56px - env(safe-area-inset-top)); border: 0; background: #fff; }
+  .ic { width: 16px; height: 16px; }
+  @media (max-width: 860px) { .tag { display: none; } .seg button small { display: none; } }
+  @media (max-width: 560px) {
+    .bar { gap: 6px; }
+    .back { padding: 0 12px; } .back span, .open span { display: none; }
+    .open { width: 44px; padding: 0; }
+    .seg button { padding: 0 11px; font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="back" href="/dashboard/" hidden aria-label="Retour à Mission Control"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Retour<span>&nbsp;à Mission Control</span></a>
+  <span class="tag">Maquette · versions</span>
+  <nav class="seg" aria-label="Choisir une version"><div>
+    <button type="button" data-v="v3">V3<small>Équilibrée</small></button>
+    <button type="button" data-v="v4">V4<small>Sobre</small></button>
+    <button type="button" data-v="v5">V5<small>Prestige</small></button>
+    <button type="button" data-v="v6">V6<small>Grand spectacle</small></button>
+  </div></nav>
+  <a class="open" href="../" target="_blank" rel="noopener" title="Ouvrir cette version seule"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Ouvrir seule</span></a>
+</div>
+<iframe title="Aperçu du nouveau site" src="about:blank"></iframe>
+<script>
+(() => {
+  const base = location.pathname.replace(/comparer\/?(index\.html)?$/, '');   // …/nouveau-site-cdb/
+  const VERS = { v3: '', v4: 'v4/', v5: 'v5/', v6: 'v6/' };
+  const q = new URLSearchParams(location.search);
+  if (q.get('mc') === '1') { try { sessionStorage.setItem('cdb-mc', '1'); } catch (e) {} }
+  let fromMC = q.get('mc') === '1';
+  try { fromMC = fromMC || sessionStorage.getItem('cdb-mc') === '1'; } catch (e) {}
+  if (fromMC) document.querySelector('.back').hidden = false;
+
+  const frame = document.querySelector('iframe');
+  const open = document.querySelector('.open');
+  const btns = [...document.querySelectorAll('.seg button')];
+  const clean = (p) => /^[a-z0-9\-\/]*$/.test(p || '') ? (p || '').replace(/^\/+/, '') : '';
+  let v = VERS[('v' + (q.get('v') || '3').replace(/^v/, ''))] !== undefined ? 'v' + (q.get('v') || '3').replace(/^v/, '') : 'v3';
+  let page = clean(q.get('p'));
+
+  function sync() {
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    const url = base + VERS[v] + page;
+    open.href = url;
+    const nq = new URLSearchParams({ v: v.slice(1) });
+    if (page) nq.set('p', page);
+    history.replaceState(null, '', location.pathname + '?' + nq);
+  }
+  function go(nv) {
+    v = nv; sync();
+    frame.src = base + VERS[v] + page;
+    const b = btns.find(x => x.dataset.v === v); if (b) b.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  frame.addEventListener('load', () => {
+    try {
+      const p = frame.contentWindow.location.pathname;
+      if (!p.startsWith(base)) return;
+      page = clean(p.slice(base.length).replace(/^v\d\//, ''));
+      sync();
+      document.title = frame.contentDocument.title + ' · ' + v.toUpperCase();
+    } catch (e) {}
+  });
+  btns.forEach(b => b.addEventListener('click', () => { if (b.dataset.v !== v) go(b.dataset.v); }));
+  go(v);
+})();
+</script>
+</body>
+</html>

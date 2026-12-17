@@ -1,0 +1,74 @@
+/* Version 4 — Sobre et professionnelle (inspiration Dentologie, Gadoury : structure claire, blocs sarcelle francs).
+   Titres : Sora. Texte : Source Sans 3. Coins discrets, aucun effet sauf une apparition douce. */
+.v4 {
+  --teal: #145f5e; --teal-2: #157f7d; --teal-d: #0b3b3a; --aqua: #5fd6cf;
+  --mist: #f3f6f6; --mist-2: #e6eded; --sand: #f3f6f6; --line: #dde5e4;
+  --r: 8px; --r-lg: 10px;
+  --serif: 'Sora', system-ui, sans-serif;
+  --sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.v4 { font-size: 18px; }
+.v4 h1, .v4 .h-1, .v4 .h-2, .v4 h3 { font-weight: 600; letter-spacing: -.025em; }
+.v4 h1, .v4 .h-1 { font-size: clamp(34px, 4.4vw, 54px); line-height: 1.1; }
+.v4 .h-2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.15; }
+.v4 h3 { font-size: 20px; line-height: 1.3; }
+.v4 h1 em, .v4 .h-2 em { font-style: normal; color: var(--teal-2); }
+.v4 .eyebrow { letter-spacing: .12em; font-size: 12.5px; font-weight: 700; color: var(--teal-2); }
+.v4 .eyebrow::before { width: 10px; height: 10px; background: var(--aqua); opacity: 1; border-radius: 2px; }
+.v4 .btn { border-radius: 8px; font-weight: 600; letter-spacing: .01em; }
+.v4 .nav .nl { border-radius: 6px; }
+.v4 .burger { border-radius: 8px; }
+.v4 .mmenu nav a { font-weight: 600; font-size: 26px; letter-spacing: -.02em; }
+.v4 .topbar { background: rgba(11,59,58,.9); }
+
+/* Héros : panneau de texte sarcelle à gauche, grande photo d'équipe à droite, la phrase en ruban sur l'image */
+.v4 .hx-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); min-height: min(calc(100svh - 124px), 720px); }
+.v4 .hx-text { background: var(--teal-d); color: rgba(255,255,255,.86); padding: clamp(48px, 6vw, 88px) clamp(28px, 4vw, 64px) clamp(48px, 6vw, 80px) max(var(--pad), calc((100vw - var(--wrap)) / 2)); display: flex; flex-direction: column; justify-content: center; }
+.v4 .hx-text .eyebrow { color: var(--aqua); }
+.v4 .hx-text h1 { color: #fff; margin-top: 22px; }
+.v4 .hx-text .tagline { font-family: var(--sans); font-style: normal; font-size: clamp(19px, 1.6vw, 22px); color: rgba(255,255,255,.84); margin: 20px 0 0; max-width: 520px; line-height: 1.5; }
+.v4 .hx-text .actions { margin-top: 34px; }
+.v4 .hx-text .btn { --bg: #fff; --fg: var(--teal-d); }
+.v4 .hx-text .btn:hover { --bg: var(--mist); --fg: var(--teal-d); }
+.v4 .hx-text .btn.outline { --bg: transparent; --fg: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); }
+.v4 .hx-text .btn.outline:hover { --bg: rgba(255,255,255,.1); }
+.v4 .hx-text .status { color: rgba(255,255,255,.7); }
+.v4 .hx-text .status .st { color: #fff; }
+.v4 .hx-photo { position: relative; margin: 0; background: var(--mist-2); overflow: hidden; }
+.v4 .hx-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+.v4 .ribbon { position: absolute; left: 0; bottom: clamp(24px, 4vw, 48px); margin: 0; max-width: min(560px, 88%); background: #fff; color: var(--teal-d); padding: 18px 28px 18px 24px; border-left: 6px solid var(--aqua); font-family: var(--serif); font-weight: 600; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.3; letter-spacing: -.015em; box-shadow: 0 12px 40px rgba(11,59,58,.18); }
+
+/* Sections : nettes et structurées */
+.v4 .trust { background: #fff; }
+.v4 .trust b { font-family: var(--serif); font-weight: 600; font-size: 24px; letter-spacing: -.02em; }
+.v4 .card, .v4 .tech, .v4 .acard { border-radius: 8px; box-shadow: none; position: relative; overflow: hidden; }
+.v4 .card::before, .v4 .acard::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 3px; background: var(--teal); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
+.v4 .card:hover, .v4 .acard:hover { transform: none; border-color: var(--line); box-shadow: 0 10px 30px rgba(11,59,58,.08); }
+.v4 .card:hover::before, .v4 .acard:hover::before { transform: scaleX(1); }
+.v4 .card .no { color: var(--teal-2); }
+.v4 .tech { border-top: 3px solid var(--teal); }
+.v4 .tech .kpi { font-weight: 700; font-size: 32px; letter-spacing: -.03em; }
+.v4 .points .n { border-radius: 6px; background: var(--teal-d); color: #fff; }
+.v4 .photo, .v4 .tm .ph, .v4 .member .ph { border-radius: 8px; }
+.v4 .phero { background: var(--mist); border-bottom: 1px solid var(--line); }
+.v4 .cta-band { background: var(--teal-d); }
+.v4 .hours-card { border-radius: 10px; }
+.v4 .footer { background: #fff; border-top: 1px solid var(--line); }
+.v4 .chip { border-radius: 6px; }
+.v4 .mbar a { border-radius: 8px; }
+/* Apparition très sobre : fondu seulement */
+.js .v4 .rv { transform: none; transition-duration: .5s; }
+
+@media (max-width: 1020px) {
+  .v4 .hx-grid { grid-template-columns: 1fr; min-height: 0; }
+  .v4 .hx-text { padding: 48px var(--pad) 44px; }
+  .v4 .hx-photo { aspect-ratio: 3 / 2; }
+}
+@media (max-width: 720px) {
+  .v4 { font-size: 17px; }
+  .v4 .hx-text { padding: 36px var(--pad) 34px; }
+  .v4 .hx-text .btn { width: 100%; }
+  .v4 .hx-photo { aspect-ratio: 4 / 3.4; }
+  .v4 .hx-photo img { object-position: 50% 22%; }
+  .v4 .ribbon { left: 0; right: 0; bottom: 0; max-width: none; border-left: 0; border-top: 4px solid var(--aqua); padding: 14px var(--pad); font-size: 17px; box-shadow: none; background: rgba(255,255,255,.94); }
+}

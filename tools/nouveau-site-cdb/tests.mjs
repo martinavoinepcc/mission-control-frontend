@@ -3,7 +3,8 @@ import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 import fs from 'fs';
 
 const ROOT = 'http://localhost:8765';
-const BASE = ROOT + '/nouveau-site-cdb/';
+const VERSION = process.env.CDB_VERSION || ''; // '' = V3 (racine), sinon v4, v5 ou v6
+const BASE = ROOT + '/nouveau-site-cdb/' + (VERSION ? VERSION + '/' : '');
 const results = [];
 const ok = (name, pass, detail = '') => { results.push({ name, pass: !!pass, detail }); };
 
@@ -59,10 +60,14 @@ ok('Courriel : reception@centredentaireblanchette.ca', ext.some(h => h.startsWit
 ok('Messenger s’ouvre dans un nouvel onglet', [...(external.get(expect.messenger) || [])].every(v => v.includes('_blank')), [...(external.get(expect.messenger) || [])].join(','));
 
 // 2. Assets & SEO files
-for (const f of ['sitemap.xml', 'robots.txt', 'llms.txt', 'redirections-301.txt', 'assets/site.css', 'assets/site.js', 'assets/favicon.svg']) {
-  const r = await page.goto(BASE + f); ok('Fichier ' + f, r && r.status() === 200);
+// (fichiers communs à toutes les versions : à la racine de /nouveau-site-cdb/)
+const SHARED = ROOT + '/nouveau-site-cdb/';
+const files = ['sitemap.xml', 'robots.txt', 'llms.txt', 'redirections-301.txt', 'assets/site.css', 'assets/site.js', 'assets/favicon.svg'];
+if (VERSION) files.push('assets/versions.css', 'assets/versions.js', `assets/theme-${VERSION}.css`);
+for (const f of files) {
+  const r = await page.goto(SHARED + f); ok('Fichier ' + f, r && r.status() === 200);
 }
-const sm = await (await page.goto(BASE + 'sitemap.xml')).text();
+const sm = await (await page.goto(SHARED + 'sitemap.xml')).text();
 ok('Plan du site : 28 adresses', (sm.match(/<loc>/g) || []).length === 28, (sm.match(/<loc>/g) || []).length + ' adresses');
 
 // 3. Interactions (desktop)

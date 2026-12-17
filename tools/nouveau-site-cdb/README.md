@@ -19,3 +19,14 @@ Toutes les pages portent `noindex` (maquette). À la mise en ligne : retirer `no
 - Équipe : portraits recadrés au même format (4:5), têtes alignées, une section par rôle; photos de groupe toujours avec une légende.
 - Nancy et Jonathan ne font plus partie de l'équipe : retirés des portraits, gardés dans les photos de groupe.
 - Cellulaire (v3) : barre fixe en bas avec Appeler, Rendez-vous (Messenger) et Courriel; boutons d'au moins 44 px; pastille « maquette » et bulle de clavardage allégées pour ne pas cacher le contenu. Plan et critères : `/mnt/project-files/nouveau-site-cdb/plan.md`.
+
+
+## Versions à comparer (2026-12-17)
+
+- V3 Équilibrée : `/nouveau-site-cdb/` — ne pas toucher (Martin : « elle est excellente »).
+- V4 Sobre et professionnelle : `/nouveau-site-cdb/v4/` (thème `versions/theme-v4.css`).
+- V5 Prestige : `/nouveau-site-cdb/v5/` (thème `versions/theme-v5.css`).
+- V6 Grand spectacle : `/nouveau-site-cdb/v6/` (thème `versions/theme-v6.css` + `versions/fx-v6.js`).
+- Base commune V4 à V6 : `versions/versions.css`, `versions/versions.js` (bandeau adresse + courriel collant et transparent sur ordi; défile sur cellulaire, où la barre du bas les donne déjà).
+- Comparateur : `/nouveau-site-cdb/comparer/?v=4` (source `comparer.html`). Bouton Retour vers Mission Control seulement avec `?mc=1` (lien des tuiles). Sans `?mc=1` : lien public à envoyer, sans connexion, noindex.
+- Tests : `CDB_VERSION=v4 node tests.mjs` (37 tests par variante, 34 pour V3).

@@ -42,6 +42,7 @@ def open_(i): return Image.open(os.path.join(src, f'p{i}.jpg')).convert('RGB')
 # Photo d'accueil : l'équipe, tirée de la bannière 4K de la clinique
 banner = Image.open(os.path.join(logo_dir, 'banner4k.jpg')).convert('RGB')
 save(banner.crop((1500, 0, 3840, 1480)), 'accueil-equipe', [1600, 960])
+save(banner.crop((1560, 0, 3840, 1520)), 'equipe-scene', [2000, 1000])  # versions 4 à 6 : grande photo pleine largeur
 save(open_(46), 'equipe-groupe-formel', [1024, 640])     # toute l'équipe, assise
 save(open_(33), 'equipe-groupe', [1024, 640])            # toute l'équipe, détendue
 save(open_(38), 'duo-dentistes', [1024, 640])            # Dre Ariane Doré et Dre Marie-Josée Blanchette
