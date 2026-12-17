@@ -1,0 +1,30 @@
+# Redirections 301 à poser au lancement (ancienne adresse -> nouvelle)
+/portfolio/laser-solea/  ->  /soins-dentaires/laser-solea/
+/portfolio/nettoyage-dentaire/  ->  /soins-dentaires/nettoyage-ems-gbt/
+/portfolio/restauration-en-ceramique-cerec/  ->  /soins-dentaires/restauration-ceramique-cerec/
+/portfolio/les-implants/  ->  /soins-dentaires/implants-dentaires/
+/portfolio/blanchiment/  ->  /soins-dentaires/blanchiment/
+/portfolio/le-nettoyage-dentaire/  ->  /soins-dentaires/nettoyage-dentaire/
+/portfolio/la-chirurgie-buccale/  ->  /soins-dentaires/chirurgie-buccale/
+/portfolio/les-couronnes/  ->  /soins-dentaires/couronnes/
+/portfolio/facettes/  ->  /soins-dentaires/facettes/
+/portfolio/greffe/  ->  /soins-dentaires/greffe-de-gencives/
+/portfolio/obturation/  ->  /soins-dentaires/obturation/
+/portfolio/parodontie/  ->  /soins-dentaires/parodontie/
+/portfolio/plaque-occlusale/  ->  /soins-dentaires/plaque-occlusale/
+/portfolio/radiographie-numerique-3d/  ->  /soins-dentaires/radiographie-numerique-3d/
+/portfolio/traitement-de-canal/  ->  /soins-dentaires/traitement-de-canal/
+/2018/05/23/bien-se-brosser-dents/  ->  /conseils/bien-se-brosser-dents/
+/2018/05/23/le-bruxisme-comment-le-stress-affecte-vos-dents/  ->  /conseils/le-bruxisme-comment-le-stress-affecte-vos-dents/
+/2018/04/18/meilleurs-aliments-dents-sante/  ->  /conseils/meilleurs-aliments-dents-sante/
+/2018/04/18/dents-sensibles-prevenir/  ->  /conseils/dents-sensibles-prevenir/
+/2016/03/29/directives-a-suivre-pour-les-greffes/  ->  /conseils/directives-a-suivre-pour-les-greffes/
+/2016/03/29/prevention-en-hygiene-dentaire/  ->  /conseils/prevention-en-hygiene-dentaire/
+/2016/03/29/conseils-post-operatoires-suite-a-une-chirurgie-extraction/  ->  /conseils/conseils-post-operatoires-suite-a-une-chirurgie-extraction/
+/notre-equipe-dentaire/  ->  /equipe/
+/a-propos-de-notre-centre-dentaire/  ->  /a-propos/
+/contact/  ->  /contact/
+/conseils/  ->  /conseils/
+/soins-dentaires/  ->  /soins-dentaires/
+/portfolio/soleasleep/  ->  /  (page disparue)
+/financement/  ->  /a-propos/  (page disparue)
