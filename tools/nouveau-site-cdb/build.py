@@ -170,12 +170,16 @@ for k, b in enumerate(blocks):
 # ------------------------------------------------------------------ Gabarits
 def rel(depth): return '../' * depth
 
-# ---- Versions : V3 = version de base (inchangée, à la racine). V4 à V6 = variantes dans /v4/, /v5/, /v6/.
+# ---- Versions : V3 = version de base (inchangée, à la racine). V4 à V10 = variantes dans /v4/ … /v10/.
 VAR = None
 VARIANTS = {
     'v4': ('Sobre et professionnelle', 'family=Sora:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700', '#0b3b3a'),
     'v5': ('Prestige', 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600;700', '#0c2524'),
     'v6': ('Grand spectacle', 'family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Onest:wght@400;500;600;700', '#071c1c'),
+    'v7': ('Guidée', 'family=Overpass:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400', '#0d4947'),
+    'v8': ('En douceur', 'family=Nunito:wght@300;400;600;700', '#dfeeeb'),
+    'v9': ('Techno 3D', 'family=Archivo:wdth,wght@62..125,400..700', '#0b7573'),
+    'v10': ('Zéro garde-fou', 'family=Bagel+Fat+One&family=Figtree:wght@400;500;600;700;800&family=Gochi+Hand', '#0b2e2d'),
 }
 PHRASE = 'Une équipe professionnelle, passionnée et attentionnée'
 
@@ -377,7 +381,7 @@ def footer(depth):
 def page(path, depth, title, desc, body, current='', og=OG, ld=()):
     return head(title, desc, path, depth, og, ld) + '\n' + header(depth, current) + '\n' + body + '\n' + footer(depth)
 
-SIZES = {'-2000': ('-1000', 2000, 1000), '-1600': ('-960', 1600, 960), '-1024': ('-640', 1024, 640), '-640': ('-400', 640, 400)}
+SIZES = {'-2000': ('-1000', 2000, 1000), '-1600': ('-960', 1600, 960), '-1024': ('-640', 1024, 640), '-640': ('-400', 640, 400), '-800': ('-480', 800, 480)}
 def img(src, alt, depth, w, h, sizes='100vw', eager=False, cls='', extra=''):
     r = rel(depth)
     key = next(k for k in SIZES if k + '.' in src)
@@ -399,7 +403,7 @@ def write(rel_path, content):
         content = REF.sub(lambda m: m.group(1) + '../' + m.group(2), content)
     p = os.path.join(OUT, rel_path)
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, 'w', encoding='utf-8') as f: f.write(content)
+    with open(p, 'w', encoding='utf-8', newline='\n') as f: f.write(content)
 
 def svc_card(s, i, prefix):
     return f'''<a class="card rv d{i % 3 + 1}" href="{prefix}{s['slug']}/"><span class="no">{i+1:02d}</span><h3>{e(s['name'])}</h3><p>{e(s['excerpt'])}…</p><span class="go">En savoir plus {ICON['arrow']}</span></a>'''
@@ -409,8 +413,14 @@ def art_card(a, i, prefix, minutes=False):
     return f'''<a class="acard rv d{i % 3 + 1}" href="{prefix}{a['slug']}/"><time datetime="{a['date']}">{t}</time><h3>{e(a['title'])}</h3><span class="more">Lire le conseil {ICON['arrow']}</span></a>'''
 
 # ================================================================== ACCUEIL
+# Les versions 7 à 10 ont chacune leur propre accueil (fichier voisin : « python -I » n'importe pas les voisins, d'où exec).
+exec(compile(open(os.path.join(HERE, 'accueils_v7_v10.py'), encoding='utf-8').read(), 'accueils_v7_v10.py', 'exec'))
+
 def build_home():
     d = 0
+    if VAR in HOMES:
+        return write('index.html', page('', d, 'Dentiste à Beauport (ville de Québec) | Centre dentaire Blanchette',
+                     'Vos dentistes à Beauport, ville de Québec : implants, CEREC en un rendez-vous, laser Solea sans anesthésie, nettoyage EMS GBT. 418-663-3333.', HOMES[VAR](d)))
     acc = read('contenu-accueil.md')
     P = dict(re.findall(r'^(P\d): (.+)$', acc, re.M))
     eng = re.search(r'## NOTRE ENGAGEMENT ENVERS VOUS\n(.+?)\n(.+?)\n', acc).groups()
@@ -631,6 +641,7 @@ def build_services():
 <section class="section flush" aria-label="Liste des soins"><div class="wrap"><div class="grid-3">{cards}</div></div></section>
 <div style="height:clamp(64px,8vw,104px)"></div>
 {cta_band(d)}'''
+    if VAR == 'v7': body = body.replace(f'<div class="grid-3">{cards}</div>', svc_lines('', 'h2'))
     write('soins-dentaires/index.html', page('soins-dentaires/', d, 'Soins dentaires à Beauport, Québec | Centre dentaire Blanchette',
         'Implants, CEREC, laser Solea, nettoyage EMS GBT, blanchiment, facettes, couronnes, chirurgie buccale et plus : tous les soins du Centre dentaire Blanchette à Beauport.',
         body, 'soins-dentaires/', ld=[crumbs_ld(items), itemlist]))
@@ -665,6 +676,9 @@ def build_services():
 </section>
 <div style="height:clamp(64px,8vw,104px)"></div>
 {cta_band(d)}'''
+        if VAR in HOMES and s['slug'] in SVC_PHOTO:  # versions 7 à 10 : photo de la clinique en tête de page
+            fig = f'<figure class="svc-fig">{svc_photo(s["slug"], d, "(max-width: 1280px) 100vw, 1200px", eager=True)}</figure>'
+            body = body.replace('</h1>\n  </div>\n</section>', f'</h1>\n    {fig}\n  </div>\n</section>', 1).replace('<section class="phero"', '<section class="phero has-fig"', 1)
         write(f"soins-dentaires/{s['slug']}/index.html", page(f"soins-dentaires/{s['slug']}/", d, s['title'], s['desc'], body, 'soins-dentaires/', ld=[crumbs_ld(items), proc]))
 
 # ================================================================== À PROPOS
@@ -864,12 +878,12 @@ def build_assets():
     write('assets/favicon.svg', f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 180 180"><image width="180" height="180" href="data:image/png;base64,{b64}"/></svg>')
 
 def build_compare():
-    # Page « Comparer les versions » : barre du haut (retour à Mission Control + V3 à V6) et le site dessous
+    # Page « Comparer les versions » : barre du haut (retour à Mission Control + V3 à V10) et le site dessous
     write('comparer/index.html', open(os.path.join(HERE, 'comparer.html'), encoding='utf-8').read())
 
 if __name__ == '__main__':
     build_assets()
-    for VAR in (None, 'v4', 'v5', 'v6'):
+    for VAR in (None, *VARIANTS):
         build_home(); build_team(); build_services(); build_about(); build_articles(); build_contact()
     VAR = None
     build_seo(); build_compare()

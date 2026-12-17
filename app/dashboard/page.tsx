@@ -19,13 +19,17 @@ import { setAppBadge } from '@/lib/app-badge';
 import Avatar from '@/components/Avatar';
 
 // Maquette du nouveau site du Centre dentaire Blanchette (2026-12-17) : une tuile par version.
-// Chaque tuile ouvre la page « Comparer » (barre du haut : Retour à Mission Control + V3 à V6).
+// Chaque tuile ouvre la page « Comparer » (barre du haut : Retour à Mission Control + V3 à V10).
 // Le site lui-même reste public (sans connexion) pour pouvoir l'envoyer; seules les tuiles sont réservées à Martin.
 const CDB_VERSIONS: [number, string, string][] = [
   [3, 'V3 Équilibrée', 'La version de base, celle que tu as aimée'],
   [4, 'V4 Sobre et professionnelle', 'Structurée, blocs sarcelle, effets minimes'],
   [5, 'V5 Prestige', 'Grande photo pleine page, style éditorial'],
   [6, 'V6 Grand spectacle (full effets)', 'Mouvement partout : photo animée, phrase cinétique'],
+  [7, 'V7 Guidée', 'On choisit son besoin (« J’ai mal »), le site montre le chemin'],
+  [8, 'V8 En douceur', 'Pour les patients nerveux : calme, lent, beaucoup d’air'],
+  [9, 'V9 Techno 3D', 'Une dent 3D montre CEREC, Solea, EMS et la radio'],
+  [10, 'V10 Zéro garde-fou', 'La stagiaire folle : on brosse le site, cartes, laser'],
 ];
 const NOUVEAU_SITE_CDB: App[] = CDB_VERSIONS.map(([n, label, description]) => ({
   id: -1000 - n,
@@ -53,6 +57,10 @@ const APP_PRIORITY: Record<string, number> = {
   'nouveau-site-cdb-v4': -24,
   'nouveau-site-cdb-v5': -23,
   'nouveau-site-cdb-v6': -22,
+  'nouveau-site-cdb-v7': -21.9,
+  'nouveau-site-cdb-v8': -21.8,
+  'nouveau-site-cdb-v9': -21.7,
+  'nouveau-site-cdb-v10': -21.6,
   'projet-chalet': -20, // 2026-10-01 : app unifiée (remplace Notre Chalet + Chantier Chalet) tout en haut
   pieces: -20, // demande Martin 2026-08-14 : Notre Chalet (pièce par pièce) tout en haut
   budget: -10, // demande Martin 2026-07-14 : Budget en premier (seuls les parents l'ont)
