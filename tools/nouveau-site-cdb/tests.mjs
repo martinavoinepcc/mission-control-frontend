@@ -153,6 +153,37 @@ const menuOpen = await mp.evaluate(() => document.documentElement.classList.cont
 await mp.tap('.mmenu a[href*="equipe"]'); await mp.waitForURL(/equipe/, { timeout: 5000 }).catch(() => {});
 ok('Cellulaire : le menu s’ouvre et mène à la bonne page', menuOpen && /equipe/.test(mp.url()), mp.url());
 
+// 5. Cellulaire : barre d'actions fixe, cibles tactiles, photos d'équipe alignées
+const barPages = [];
+for (const path of ['', 'equipe/', 'soins-dentaires/laser-solea/', 'conseils/', 'contact/']) {
+  await mp.goto(BASE + path, { waitUntil: 'load' }); await mp.waitForTimeout(300);
+  await mp.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2)); await mp.waitForTimeout(200);
+  const bar = await mp.evaluate(() => {
+    const n = document.querySelector('.mbar'); if (!n) return null;
+    const r = n.getBoundingClientRect();
+    const links = [...n.querySelectorAll('a')].map(a => ({ h: a.getAttribute('href'), ht: a.getBoundingClientRect().height }));
+    return { visible: getComputedStyle(n).display !== 'none' && r.bottom <= innerHeight + 1 && r.top < innerHeight, links };
+  });
+  const good = bar && bar.visible && bar.links.length === 3 && bar.links[0].h.startsWith('tel:+14186633333') && /m\.me\//.test(bar.links[1].h) && bar.links[2].h.startsWith('mailto:reception@') && bar.links.every(l => l.ht >= 44);
+  if (!good) barPages.push(path || 'accueil');
+}
+ok('Cellulaire : barre Appeler / Rendez-vous / Courriel visible en bas de chaque page', barPages.length === 0, barPages.join(', '));
+await mp.goto(BASE, { waitUntil: 'load' }); await mp.waitForTimeout(300);
+await mp.tap('.burger'); await mp.waitForTimeout(500);
+const barHidden = await mp.evaluate(() => getComputedStyle(document.querySelector('.mbar')).display === 'none');
+ok('Cellulaire : la barre se cache quand le menu est ouvert', barHidden);
+await mp.goto(BASE + 'contact/', { waitUntil: 'load' }); await mp.waitForTimeout(300);
+const smallTaps = await mp.evaluate(() => [...document.querySelectorAll('main a.btn, main a.mini, main button.mini, main .btn')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).length);
+ok('Cellulaire : boutons de la page Contact assez grands pour le doigt (44 px et plus)', smallTaps === 0, String(smallTaps));
+await mp.goto(BASE + 'equipe/', { waitUntil: 'load' }); await mp.waitForTimeout(300);
+const rows = await mp.evaluate(() => { const g = {}; document.querySelectorAll('.team-grid .ph').forEach(ph => { const r = ph.getBoundingClientRect(); if (!r.width) return; const k = Math.round(r.top + scrollY); (g[k] = g[k] || []).push(Math.round(r.height) + 'x' + Math.round(r.width)); }); return Object.values(g); });
+const sameSize = rows.length > 0 && new Set(rows.flat()).size === 1 && rows.every(r => r.length <= 2);
+ok('Cellulaire : portraits d’équipe 2 par rangée, tous du même format', sameSize, JSON.stringify(rows));
+const dctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+const dp = await dctx.newPage(); await dp.goto(BASE, { waitUntil: 'load' });
+const deskBar = await dp.evaluate(() => getComputedStyle(document.querySelector('.mbar')).display);
+ok('Ordinateur : la barre du cellulaire est cachée', deskBar === 'none', deskBar);
+
 await b.close();
 fs.writeFileSync('/tmp/test-results.json', JSON.stringify(results, null, 1));
 for (const r of results) console.log((r.pass ? 'PASS ' : 'FAIL ') + r.name + (r.detail ? '  [' + r.detail + ']' : ''));

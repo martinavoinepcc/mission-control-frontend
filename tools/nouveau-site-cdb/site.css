@@ -338,7 +338,7 @@ figcaption { font-size: 14.5px; color: var(--muted); margin-top: 12px; line-heig
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 .preview-pill { position: fixed; left: 18px; bottom: 18px; z-index: 75; display: inline-flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 999px; padding: 6px 6px 6px 14px; font-size: 13.5px; color: var(--muted); }
 .preview-pill i { width: 8px; height: 8px; border-radius: 50%; background: #e3a33b; flex: none; }
-.preview-pill button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--mist); cursor: pointer; flex: none; }
+.preview-pill button { width: 34px; height: 34px; position: relative; border-radius: 50%; border: 0; background: var(--mist); cursor: pointer; flex: none; }
 
 /* ---------- Apparition douce au défilement ---------- */
 .js .rv { opacity: 0; transform: translateY(16px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
@@ -396,4 +396,28 @@ figcaption { font-size: 14.5px; color: var(--muted); margin-top: 12px; line-heig
   .preview-pill { left: 12px; bottom: 20px; font-size: 12px; max-width: calc(100vw - 100px); }
   .trust li { padding: 20px 12px; }
   .trust b { font-size: 22px; }
+}
+
+/* v3 : cibles tactiles et barre d'actions sur cellulaire */
+.preview-pill button::after { content: ""; position: absolute; inset: -6px; }
+.mbar { display: none; }
+@media (max-width: 720px) {
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .mbar { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
+  .mbar a { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 52px; border-radius: 999px; border: 1px solid var(--line); color: var(--teal); background: #fff; font-weight: 600; font-size: 15px; text-decoration: none; }
+  .mbar a.pri { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .mbar .ico { width: 18px; height: 18px; }
+  .chat-fab { bottom: calc(88px + env(safe-area-inset-bottom)); width: 56px; height: 56px; }
+  .chat { bottom: calc(156px + env(safe-area-inset-bottom)); }
+  .preview-pill { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .menu-open .mbar { display: none; }
+  .mini { min-height: 46px; padding: 0 18px; font-size: 15px; }
+  .ccard .big { display: block; padding: 8px 0; }
+  .form .note { font-size: 15px; }
+  .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .preview-pill { display: none; }
+  .hero .eyebrow::before { display: none; }
+  .chat-fab { width: 52px; height: 52px; right: 14px; }
+  .chat-fab .bub { display: none; }
+  .menu-open .chat-fab, .menu-open .chat { display: none; }
 }
