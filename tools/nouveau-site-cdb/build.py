@@ -240,7 +240,7 @@ def head(title, desc, path, depth, og_img=OG, extra_ld=()):
 <link rel="apple-touch-icon" href="{r}img/symbole-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Libre+Caslon+Display&display=swap">
-<link rel="stylesheet" href="{r}assets/site.css?v=2">
+<link rel="stylesheet" href="{r}assets/site.css?v=3">
 <link rel="alternate" type="text/plain" href="{r}llms.txt" title="Résumé pour les assistants IA">
 {chr(10).join(lds)}
 </head>'''
@@ -328,6 +328,7 @@ def footer(depth):
     <div class="fbottom"><span>© {year} Centre dentaire Blanchette. Tous droits réservés.</span><span>Maquette du nouveau site, aperçu non publié</span></div>
   </div>
 </footer>
+<nav class="mbar" aria-label="Joindre la clinique"><a href="tel:{TEL}" data-cta="tel">{ICON['phone']}<span>Appeler</span></a><a class="pri" href="{MSG}" target="_blank" rel="noopener" data-cta="messenger">{ICON['msg']}<span>Rendez-vous</span></a><a href="mailto:{MAIL}" data-cta="mail">{ICON['mail']}<span>Courriel</span></a></nav>
 <div class="preview-pill" role="note"><i></i>Maquette · aperçu du nouveau site<button type="button" aria-label="Masquer">×</button></div>
 <button class="chat-fab" type="button" aria-label="Ouvrir le clavardage avec Brigitte" aria-expanded="false" aria-controls="chat"><span class="bub">Une question? Brigitte vous répond.</span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></button>
 <section class="chat" id="chat" aria-hidden="true" aria-label="Clavardage avec Brigitte (maquette)">
@@ -336,7 +337,7 @@ def footer(depth):
   <div class="cb" aria-live="polite"></div>
   <div class="cf"><form style="display:flex;gap:8px;width:100%"><label class="sr" for="chat-in">Votre message</label><input id="chat-in" autocomplete="off" placeholder="Écrivez votre message…"><button type="submit" aria-label="Envoyer">{ICON['arrow']}</button></form></div>
 </section>
-<script src="{r}assets/site.js?v=2" defer></script>
+<script src="{r}assets/site.js?v=3" defer></script>
 </body>
 </html>'''
 
