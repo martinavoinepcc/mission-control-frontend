@@ -1,0 +1,29 @@
+/* Versions 4 à 6 — base commune (la version 3 n'utilise pas ce fichier).
+   Bandeau du haut collant : adresse + courriel restent visibles au défilement, avec transparence floutée. */
+.vx { --tbh: 40px; }
+html:has(.vx) { scroll-padding-top: 150px; }
+.vx .topbar { position: sticky; top: 0; z-index: 61; background: rgba(11,55,54,.84); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+.vx .topbar .wrap { min-height: var(--tbh); }
+.vx .topbar a { display: inline-flex; align-items: center; gap: 8px; }
+.vx .header { top: var(--tbh); background: rgba(255,255,255,.8); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); }
+.vx .header.scrolled { background: rgba(255,255,255,.86); }
+.vx .mcoord { display: grid; gap: 10px; margin: 0 0 6px; font-size: 15px; }
+.vx .mcoord a { display: inline-flex; align-items: center; gap: 10px; color: var(--teal); text-decoration: none; min-height: 44px; overflow-wrap: anywhere; }
+.vx .hero.hx { padding: 0; text-align: left; background: none; position: relative; }
+.vx .hero.hx .actions { justify-content: flex-start; }
+.vx .hero.hx .status { justify-content: flex-start; }
+.vx .hero.hx h1, .vx .hero.hx .lead { margin-left: 0; margin-right: 0; }
+@media (max-width: 1020px) {
+  .vx .topbar .hrs { display: none; }
+}
+/* Cellulaire : la barre du bas donne déjà Appeler, Rendez-vous et Courriel; le bandeau d'adresse
+   défile normalement pour garder l'écran libre, et l'en-tête reste collé en haut. */
+@media (max-width: 720px) {
+  html:has(.vx) { scroll-padding-top: 90px; }
+  .vx .topbar { position: relative; font-size: 13.5px; }
+  .vx .topbar .wrap { justify-content: space-between; gap: 10px; }
+  .vx .topbar .tb-mail span { display: none; }
+  .vx .topbar .tb-mail { min-width: 44px; min-height: 44px; justify-content: center; }
+  .vx .topbar .tb-mail .ico { width: 18px; height: 18px; }
+  .vx .header { top: 0; }
+}

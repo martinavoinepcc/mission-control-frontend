@@ -18,19 +18,27 @@ import { listConversations } from '@/lib/messagerie-api';
 import { setAppBadge } from '@/lib/app-badge';
 import Avatar from '@/components/Avatar';
 
-// Maquette du nouveau site du Centre dentaire Blanchette (2026-12-17).
-const NOUVEAU_SITE_CDB: App = {
-  id: -1001,
-  slug: 'nouveau-site-cdb',
-  name: 'Nouveau site Centre dentaire Blanchette',
-  description: 'Maquette interactive du nouveau site de la clinique',
-  url: '/nouveau-site-cdb/',
+// Maquette du nouveau site du Centre dentaire Blanchette (2026-12-17) : une tuile par version.
+// Chaque tuile ouvre la page « Comparer » (barre du haut : Retour à Mission Control + V3 à V6).
+// Le site lui-même reste public (sans connexion) pour pouvoir l'envoyer; seules les tuiles sont réservées à Martin.
+const CDB_VERSIONS: [number, string, string][] = [
+  [3, 'V3 Équilibrée', 'La version de base, celle que tu as aimée'],
+  [4, 'V4 Sobre et professionnelle', 'Structurée, blocs sarcelle, effets minimes'],
+  [5, 'V5 Prestige', 'Grande photo pleine page, style éditorial'],
+  [6, 'V6 Grand spectacle (full effets)', 'Mouvement partout : photo animée, phrase cinétique'],
+];
+const NOUVEAU_SITE_CDB: App[] = CDB_VERSIONS.map(([n, label, description]) => ({
+  id: -1000 - n,
+  slug: n === 3 ? 'nouveau-site-cdb' : `nouveau-site-cdb-v${n}`,
+  name: `Site CDB · ${label}`,
+  description,
+  url: `/nouveau-site-cdb/comparer/?v=${n}&mc=1`,
   icon: 'tooth',
   color: '#0F4C44',
   isMockup: false,
   isActive: true,
   realm: 'WORK',
-};
+}));
 
 // Ordre de priorité des tuiles dans le dashboard — messagerie d'abord.
 const APP_PRIORITY: Record<string, number> = {
@@ -42,6 +50,9 @@ const APP_PRIORITY: Record<string, number> = {
   wargame: -27, // 2026-12-02 : atelier Wargame (privé Martin)
   'pop-quiz': -26, // 2026-12-08 : pop quiz à répétition espacée (privé Martin)
   'nouveau-site-cdb': -25, // 2026-12-17 : maquette du nouveau site du Centre dentaire Blanchette (Travail, Martin seul)
+  'nouveau-site-cdb-v4': -24,
+  'nouveau-site-cdb-v5': -23,
+  'nouveau-site-cdb-v6': -22,
   'projet-chalet': -20, // 2026-10-01 : app unifiée (remplace Notre Chalet + Chantier Chalet) tout en haut
   pieces: -20, // demande Martin 2026-08-14 : Notre Chalet (pièce par pièce) tout en haut
   budget: -10, // demande Martin 2026-07-14 : Budget en premier (seuls les parents l'ont)
@@ -100,8 +111,8 @@ function DashboardInner() {
         // Tuile « Nouveau site Centre dentaire Blanchette » : ajoutée ici (pas en BD) et seulement
         // pour le compte qui a déjà la tuile privée « martin ». Le site est statique, dans /public/nouveau-site-cdb/.
         const hasMartin = data.apps.some((a) => a.slug === 'martin');
-        const hasCdb = data.apps.some((a) => a.slug === 'nouveau-site-cdb');
-        setApps(hasMartin && !hasCdb ? [...data.apps, NOUVEAU_SITE_CDB] : data.apps);
+        const cdb = NOUVEAU_SITE_CDB.filter((t) => !data.apps.some((a) => a.slug === t.slug));
+        setApps(hasMartin ? [...data.apps, ...cdb] : data.apps);
 
         if (data.user.mustChangePassword) router.push('/change-password');
 
@@ -731,7 +742,7 @@ Bientôt disponible.`);
         else if (app.slug === 'assistant') window.location.href = '/apps/heimdall/';
         else if (app.slug === 'projet-chalet') window.location.href = '/apps/projet-chalet/';
         else if (app.slug === 'martin') window.location.href = '/apps/martin/';
-        else if (app.slug === 'nouveau-site-cdb') window.location.href = '/nouveau-site-cdb/';
+        else if (app.slug.startsWith('nouveau-site-cdb')) window.location.href = app.url || '/nouveau-site-cdb/comparer/';
         else if (app.url) window.location.href = app.url; // toute autre app interne déclarée en BD
       }}
       className={cardClass}
