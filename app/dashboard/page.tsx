@@ -18,27 +18,43 @@ import { listConversations } from '@/lib/messagerie-api';
 import { setAppBadge } from '@/lib/app-badge';
 import Avatar from '@/components/Avatar';
 
-// Maquette du nouveau site du Centre dentaire Blanchette (2026-12-17) : une tuile par version.
-// Chaque tuile ouvre la page « Comparer » (barre du haut : Retour à Mission Control + V3 à V10).
-// Le site lui-même reste public (sans connexion) pour pouvoir l'envoyer; seules les tuiles sont réservées à Martin.
-const CDB_VERSIONS: [number, string, string][] = [
-  [3, 'V3 Équilibrée', 'La version de base, celle que tu as aimée'],
-  [4, 'V4 Sobre et professionnelle', 'Structurée, blocs sarcelle, effets minimes'],
-  [5, 'V5 Prestige', 'Grande photo pleine page, style éditorial'],
-  [6, 'V6 Grand spectacle (full effets)', 'Mouvement partout : photo animée, phrase cinétique'],
-  [7, 'V7 Guidée', 'On choisit son besoin (« J’ai mal »), le site montre le chemin'],
-  [8, 'V8 En douceur', 'Pour les patients nerveux : calme, lent, beaucoup d’air'],
-  [9, 'V9 Techno 3D', 'Une dent 3D montre CEREC, Solea, EMS et la radio'],
-  [10, 'V10 Zéro garde-fou', 'La stagiaire folle : on brosse le site, cartes, laser'],
-  [11, 'V11 Bande-annonce', 'Style cinéma : noir, bandes de film, cartons de titre'],
-  [12, 'V12 Plan-séquence', 'Style cinéma : une seule prise qui traverse la clinique'],
-  [13, 'V13 Documentaire', 'Style cinéma : entrevue de Dre Blanchette, sous-titres'],
-  [14, 'V14 Clair-obscur', 'Style cinéma : noir et blanc, projecteur, la couleur revient'],
-  [15, 'V15 Pellicule', 'Style cinéma : film argentique qui défile de côté'],
+// Maquette du nouveau site du Centre dentaire Blanchette (2026-12-17, rangée en dossiers le 2026-12-20).
+// Travail ne montre plus qu'une tuile-dossier ; elle ouvre ?realm=work&dossier=site-cdb : la V3 en vedette et
+// des sous-dossiers par style. Chaque version ouvre la page « Comparer », dont le bouton Retour revient ici.
+// Le site lui-même reste public (sans connexion) pour pouvoir l'envoyer; seule la tuile est réservée à Martin.
+type CdbVersion = [number, string, string];
+const CDB_BASE: CdbVersion = [3, 'V3 Équilibrée', 'La version de base, celle que tu as aimée'];
+const CDB_GROUPS: { key: string; name: string; description: string; versions: CdbVersion[] }[] = [
+  { key: 'sobres', name: 'Sobres et rassurantes', description: 'Claires, posées, faciles à lire', versions: [
+    [4, 'V4 Sobre et professionnelle', 'Structurée, blocs sarcelle, effets minimes'],
+    [7, 'V7 Guidée', 'On choisit son besoin (« J’ai mal »), le site montre le chemin'],
+    [8, 'V8 En douceur', 'Pour les patients nerveux : calme, lent, beaucoup d’air'],
+  ] },
+  { key: 'spectacle', name: 'Prestige et spectacle', description: 'Grandes photos, mouvement, effets', versions: [
+    [5, 'V5 Prestige', 'Grande photo pleine page, style éditorial'],
+    [6, 'V6 Grand spectacle (full effets)', 'Mouvement partout : photo animée, phrase cinétique'],
+    [9, 'V9 Techno 3D', 'Une dent 3D montre CEREC, Solea, EMS et la radio'],
+    [10, 'V10 Zéro garde-fou', 'La stagiaire folle : on brosse le site, cartes, laser'],
+  ] },
+  { key: 'cinema', name: 'Série cinéma', description: 'Les photos bougent comme une caméra quand on défile', versions: [
+    [11, 'V11 Bande-annonce', 'Noir, bandes de film, cartons de titre'],
+    [12, 'V12 Plan-séquence', 'Une seule prise qui traverse la clinique'],
+    [13, 'V13 Documentaire', 'Entrevue de Dre Blanchette, sous-titres'],
+    [14, 'V14 Clair-obscur', 'Noir et blanc, projecteur, la couleur revient'],
+    [15, 'V15 Pellicule', 'Film argentique qui défile de côté'],
+  ] },
+  { key: 'gabarits', name: 'Inspirées des gabarits', description: 'Idées tirées de la page de gabarits animés', versions: [
+    [16, 'V16 Grand titre', 'Un mot géant sur la photo, cartes en verre givré'],
+    [17, 'V17 Vitrine', 'Fond sombre, petites cartes d’info qui flottent'],
+    [18, 'V18 Galerie', 'Photos qui glissent en deux rangées, FAQ'],
+    [19, 'V19 Diagonale', 'Coupe en biais, index des soins en grosses lettres'],
+    [20, 'V20 Monochrome', 'Tout en tons de sarcelle, cadres décalés'],
+  ] },
 ];
-const NOUVEAU_SITE_CDB: App[] = CDB_VERSIONS.map(([n, label, description]) => ({
+const CDB_COUNT = 1 + CDB_GROUPS.reduce((n, g) => n + g.versions.length, 0);
+const cdbApp = ([n, label, description]: CdbVersion): App => ({
   id: -1000 - n,
-  slug: n === 3 ? 'nouveau-site-cdb' : `nouveau-site-cdb-v${n}`,
+  slug: `nouveau-site-cdb-v${n}`,
   name: `Site CDB · ${label}`,
   description,
   url: `/nouveau-site-cdb/comparer/?v=${n}&mc=1`,
@@ -47,7 +63,19 @@ const NOUVEAU_SITE_CDB: App[] = CDB_VERSIONS.map(([n, label, description]) => ({
   isMockup: false,
   isActive: true,
   realm: 'WORK',
-}));
+});
+const NOUVEAU_SITE_CDB: App[] = [{
+  id: -1000,
+  slug: 'nouveau-site-cdb',
+  name: 'Nouveau site · Centre dentaire Blanchette',
+  description: `${CDB_COUNT} versions à comparer, rangées par style`,
+  url: '/dashboard/?realm=work&dossier=site-cdb',
+  icon: 'tooth',
+  color: '#0F4C44',
+  isMockup: false,
+  isActive: true,
+  realm: 'WORK',
+}];
 
 // Ordre de priorité des tuiles dans le dashboard — messagerie d'abord.
 const APP_PRIORITY: Record<string, number> = {
@@ -59,18 +87,6 @@ const APP_PRIORITY: Record<string, number> = {
   wargame: -27, // 2026-12-02 : atelier Wargame (privé Martin)
   'pop-quiz': -26, // 2026-12-08 : pop quiz à répétition espacée (privé Martin)
   'nouveau-site-cdb': -25, // 2026-12-17 : maquette du nouveau site du Centre dentaire Blanchette (Travail, Martin seul)
-  'nouveau-site-cdb-v4': -24,
-  'nouveau-site-cdb-v5': -23,
-  'nouveau-site-cdb-v6': -22,
-  'nouveau-site-cdb-v7': -21.9,
-  'nouveau-site-cdb-v8': -21.8,
-  'nouveau-site-cdb-v9': -21.7,
-  'nouveau-site-cdb-v10': -21.6,
-  'nouveau-site-cdb-v11': -21.5,
-  'nouveau-site-cdb-v12': -21.4,
-  'nouveau-site-cdb-v13': -21.3,
-  'nouveau-site-cdb-v14': -21.2,
-  'nouveau-site-cdb-v15': -21.1,
   'projet-chalet': -20, // 2026-10-01 : app unifiée (remplace Notre Chalet + Chantier Chalet) tout en haut
   pieces: -20, // demande Martin 2026-08-14 : Notre Chalet (pièce par pièce) tout en haut
   budget: -10, // demande Martin 2026-07-14 : Budget en premier (seuls les parents l'ont)
@@ -99,6 +115,10 @@ function DashboardInner() {
   const realmParam = (params.get('realm') || 'family').toUpperCase() as Realm;
 
   const realm: Realm = realmParam === 'WORK' ? 'WORK' : 'FAMILY';
+
+  // Dossier du nouveau site de la clinique (Travail) : ?dossier=site-cdb[&groupe=…]
+  const dossier = params.get('dossier');
+  const groupe = params.get('groupe');
 
 
 
@@ -634,9 +654,13 @@ function DashboardInner() {
 
 
 
-        {/* Grille d'apps */}
+        {/* Grille d'apps (ou dossier du nouveau site de la clinique) */}
 
-        {filteredApps.length === 0 ? (
+        {isWork && dossier === 'site-cdb' && filteredApps.some((a) => a.slug === 'nouveau-site-cdb') ? (
+
+          <CdbFolder groupe={groupe} onNavigate={(url) => router.push(url)} />
+
+        ) : filteredApps.length === 0 ? (
 
           <div className="glass rounded-2xl p-8 text-center text-white/60">
 
@@ -760,7 +784,7 @@ Bientôt disponible.`);
         else if (app.slug === 'assistant') window.location.href = '/apps/heimdall/';
         else if (app.slug === 'projet-chalet') window.location.href = '/apps/projet-chalet/';
         else if (app.slug === 'martin') window.location.href = '/apps/martin/';
-        else if (app.slug.startsWith('nouveau-site-cdb')) window.location.href = app.url || '/nouveau-site-cdb/comparer/';
+        else if (app.slug.startsWith('nouveau-site-cdb')) window.location.href = app.url || '/dashboard/?realm=work&dossier=site-cdb';
         else if (app.url) window.location.href = app.url; // toute autre app interne déclarée en BD
       }}
       className={cardClass}
@@ -771,3 +795,74 @@ Bientôt disponible.`);
   );
 }
 
+
+// Dossier « Nouveau site · Centre dentaire Blanchette » : la V3 en vedette, puis un sous-dossier par style.
+function CdbFolder({ groupe, onNavigate }: { groupe: string | null; onNavigate: (url: string) => void }) {
+  const g = CDB_GROUPS.find((x) => x.key === groupe);
+  const root = '/dashboard?realm=work&dossier=site-cdb';
+  const crumb = "inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full glass text-sm text-white/80 hover:text-white transition-colors";
+  return (
+    <section>
+      <div className="flex flex-wrap items-center gap-2 mb-6">
+        <button type="button" className={crumb} onClick={() => onNavigate('/dashboard?realm=work')}>
+          <FontAwesomeIcon icon={UI.back} className="text-xs" /> Travail
+        </button>
+        {g && (
+          <button type="button" className={crumb} onClick={() => onNavigate(root)}>
+            <FontAwesomeIcon icon={UI.back} className="text-xs" /> Nouveau site
+          </button>
+        )}
+      </div>
+      {!g ? (
+        <>
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold mb-1">Nouveau site · Centre dentaire Blanchette</h2>
+          <p className="text-white/50 mb-6">{CDB_COUNT} versions. Dans chaque version, le bouton Retour te ramène ici.</p>
+          <p className="text-white/40 text-xs uppercase tracking-wider mb-3">La version de base</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 mb-8">
+            <AppCard app={cdbApp(CDB_BASE)} delay={0} realm="WORK" />
+          </div>
+          <p className="text-white/40 text-xs uppercase tracking-wider mb-3">Les autres versions, par style</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
+            {CDB_GROUPS.map((x, i) => (
+              <button
+                key={x.key}
+                type="button"
+                onClick={() => onNavigate(`${root}&groupe=${x.key}`)}
+                className="group relative text-left rounded-2xl overflow-hidden glass p-4 sm:p-6 transition-all hover:scale-[1.02] hover:shadow-2xl animate-fade-up block"
+                style={{ animationDelay: `${(i + 1) * 80}ms` }}
+              >
+                <div className="absolute inset-0 opacity-20 transition-opacity group-hover:opacity-35" style={{ background: 'radial-gradient(circle at 30% 20%, #0F4C44, transparent 70%)' }} />
+                <div className="relative">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-3xl" aria-hidden="true">📁</span>
+                    <span className="text-xs text-white/50">{x.versions.length} versions</span>
+                  </div>
+                  <h3 className="font-display text-base sm:text-xl font-semibold mb-1">{x.name}</h3>
+                  <p className="text-white/50 text-xs sm:text-sm mb-3">{x.description}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {x.versions.map(([n]) => (
+                      <span key={n} className="text-[11px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-white/60">V{n}</span>
+                    ))}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+          <p className="mt-6">
+            <a className="text-sm text-sky-300 hover:text-sky-200 underline-offset-4 hover:underline" href="/nouveau-site-cdb/comparer/?v=3&mc=1">Comparer toutes les versions côte à côte →</a>
+          </p>
+        </>
+      ) : (
+        <>
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold mb-1">{g.name}</h2>
+          <p className="text-white/50 mb-6">{g.description}</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+            {g.versions.map((v, idx) => (
+              <AppCard key={v[0]} app={cdbApp(v)} delay={idx * 80} realm="WORK" />
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
