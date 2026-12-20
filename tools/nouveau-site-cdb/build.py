@@ -170,7 +170,7 @@ for k, b in enumerate(blocks):
 # ------------------------------------------------------------------ Gabarits
 def rel(depth): return '../' * depth
 
-# ---- Versions : V3 = version de base (inchangée, à la racine). V4 à V15 = variantes dans /v4/ … /v15/.
+# ---- Versions : V3 = version de base (inchangée, à la racine). V4 à V20 = variantes dans /v4/ … /v20/.
 # V11 à V15 = la série « cinéma » (scènes collées au défilement, versions/cine.css + cine.js).
 VAR = None
 VARIANTS = {
@@ -186,8 +186,14 @@ VARIANTS = {
     'v13': ('Documentaire', 'family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600', '#1b1d1e'),
     'v14': ('Clair-obscur', 'family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Jost:wght@400;500;600', '#0a0a0a'),
     'v15': ('Pellicule', 'family=DM+Serif+Display:ital@0;1&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600', '#efe4d2'),
+    'v16': ('Grand titre', 'family=Italiana&family=Outfit:wght@300;400;500;600', '#eef3f1'),
+    'v17': ('Vitrine', 'family=Space+Grotesk:wght@400;500;600;700&family=Geist:wght@400;500;600', '#0a1413'),
+    'v18': ('Galerie', 'family=Lexend+Exa:wght@200;300;400&family=Lexend:wght@300;400;500;600', '#fdfaf5'),
+    'v19': ('Diagonale', 'family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600', '#0e4544'),
+    'v20': ('Monochrome', 'family=Marcellus&family=Mulish:wght@400;500;600;700', '#0f3e3c'),
 }
-CINE = ('v11', 'v12', 'v13', 'v14', 'v15')
+CINE = ('v11', 'v12', 'v13', 'v14', 'v15', 'v16')
+INSP = ('v16', 'v17', 'v18', 'v19', 'v20')  # série inspirée des gabarits (2026-12-20)
 PHRASE = 'Une équipe professionnelle, passionnée et attentionnée'
 
 ICON = {
@@ -386,6 +392,7 @@ def footer(depth):
         extra = f'<script src="{r}assets/versions.js?v=1" defer></script>'
         if VAR == 'v6': extra += f'\n<script src="{r}assets/fx-v6.js?v=1" defer></script>'
         if VAR in CINE: extra += f'\n<script src="{r}assets/cine.js?v=1" defer></script>'
+        if VAR in INSP: extra += f'\n<script src="{r}assets/fx-insp.js?v=1" defer></script>'
         s = s.replace('</body>', extra + '\n</body>', 1)
     return s
 
@@ -427,6 +434,7 @@ def art_card(a, i, prefix, minutes=False):
 # Les versions 7 à 10 ont chacune leur propre accueil (fichier voisin : « python -I » n'importe pas les voisins, d'où exec).
 exec(compile(open(os.path.join(HERE, 'accueils_v7_v10.py'), encoding='utf-8').read(), 'accueils_v7_v10.py', 'exec'))
 exec(compile(open(os.path.join(HERE, 'accueils_v11_v15.py'), encoding='utf-8').read(), 'accueils_v11_v15.py', 'exec'))
+exec(compile(open(os.path.join(HERE, 'accueils_v16_v20.py'), encoding='utf-8').read(), 'accueils_v16_v20.py', 'exec'))
 
 def build_home():
     d = 0
@@ -890,7 +898,7 @@ def build_assets():
     write('assets/favicon.svg', f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 180 180"><image width="180" height="180" href="data:image/png;base64,{b64}"/></svg>')
 
 def build_compare():
-    # Page « Comparer les versions » : barre du haut (retour à Mission Control + V3 à V15) et le site dessous
+    # Page « Comparer les versions » : barre du haut (retour à Mission Control + V3 à V20) et le site dessous
     write('comparer/index.html', open(os.path.join(HERE, 'comparer.html'), encoding='utf-8').read())
 
 if __name__ == '__main__':

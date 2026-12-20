@@ -34,7 +34,7 @@ Toutes les pages portent `noindex` (maquette). À la mise en ligne : retirer `no
 - Textes d’accueil V7 à V10 : `accueils_v7_v10.py`. Toute phrase présentée comme celle de la clinique passe par `verbatim()`, qui bloque la génération si elle n’est pas mot pour mot dans `contenu/`. Les nouveaux textes (titres de section, papillons de la stagiaire, « pouvoirs » des cartes) sont à faire valider par la clinique.
 - Photos ajoutées pour V7 à V10 : `photos_v7_v10.py` (images de l’ancien site, en WebP dans `img/`).
 - Base commune V4 à V10 : `versions/versions.css`, `versions/versions.js` (bandeau adresse + courriel collant et transparent sur ordi; défile sur cellulaire, où la barre du bas les donne déjà).
-- Comparateur : `/nouveau-site-cdb/comparer/?v=4` (V3 à V15) (source `comparer.html`). Bouton Retour vers Mission Control seulement avec `?mc=1` (lien des tuiles). Sans `?mc=1` : lien public à envoyer, sans connexion, noindex.
+- Comparateur : `/nouveau-site-cdb/comparer/?v=4` (V3 à V20) (source `comparer.html`). Bouton Retour vers Mission Control seulement avec `?mc=1` (lien des tuiles). Sans `?mc=1` : lien public à envoyer, sans connexion, noindex.
 - Tests : `CDB_VERSION=v4 node tests.mjs` (37 tests par variante, 34 pour V3; variantes v4 à v10).
 
 ## Série « cinéma » V11 à V15 (2026-12-20)
@@ -50,3 +50,12 @@ Demande de Martin : 5 versions « cinematic AI website design ». C'est un style
 - V15 Pellicule (`theme-v15.css`) : film argentique qui défile de côté, planche contact des soins, tirages de l'équipe.
 - La photo de Dre Blanchette en tenue blanche n'ouvre aucune page (commentaire de Martin du 2026-12-17).
 - Tests : `CDB_VERSION=v11 node tests.mjs` (37 tests par variante).
+
+## Série « inspirée des gabarits » V16 à V20 et rangement en dossiers (2026-12-20)
+
+Martin a montré une page qui vend un paquet de gabarits animés (grigoletto-templates-pack.vercel.app). Idées reprises, sans copier code, images ni textes : grand mot fin sur la photo, cartes de verre givré, petites cartes d'info flottantes, rangées de photos qui glissent, chiffres empilés, FAQ, coupes en diagonale, photos teintées avec cadre incrusté.
+
+- Accueils : `accueils_v16_v20.py`; effets communs : `versions/fx-insp.js` (chiffres, anneau). V16 utilise aussi `cine.js`.
+- V16 Grand titre, V17 Vitrine, V18 Galerie, V19 Diagonale, V20 Monochrome (`theme-v16.css` à `theme-v20.css`).
+- Mission Control : une seule tuile-dossier dans Travail (`?realm=work&dossier=site-cdb`), la V3 en vedette, puis 4 sous-dossiers (`&groupe=sobres|spectacle|cinema|gabarits`). Définis dans `app/dashboard/page.tsx` (`CDB_GROUPS`).
+- Bouton Retour du comparateur : revient au sous-dossier de la version affichée dans Travail (plus dans Famille).

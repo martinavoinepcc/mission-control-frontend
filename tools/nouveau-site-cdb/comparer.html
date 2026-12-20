@@ -40,7 +40,7 @@
 </head>
 <body>
 <div class="bar">
-  <a class="back" href="/dashboard/" hidden aria-label="Retour à Mission Control"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Retour<span>&nbsp;à Mission Control</span></a>
+  <a class="back" href="/dashboard/?realm=work&amp;dossier=site-cdb" hidden aria-label="Retour aux versions du site dans Mission Control"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Retour<span>&nbsp;aux versions</span></a>
   <span class="tag">Maquette · versions</span>
   <nav class="seg" aria-label="Choisir une version"><div>
     <button type="button" data-v="v3">V3<small>Équilibrée</small></button>
@@ -56,6 +56,11 @@
     <button type="button" data-v="v13">V13<small>Documentaire</small></button>
     <button type="button" data-v="v14">V14<small>Clair-obscur</small></button>
     <button type="button" data-v="v15">V15<small>Pellicule</small></button>
+    <button type="button" data-v="v16">V16<small>Grand titre</small></button>
+    <button type="button" data-v="v17">V17<small>Vitrine</small></button>
+    <button type="button" data-v="v18">V18<small>Galerie</small></button>
+    <button type="button" data-v="v19">V19<small>Diagonale</small></button>
+    <button type="button" data-v="v20">V20<small>Monochrome</small></button>
   </div></nav>
   <a class="open" href="../" target="_blank" rel="noopener" title="Ouvrir cette version seule"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Ouvrir seule</span></a>
 </div>
@@ -63,12 +68,15 @@
 <script>
 (() => {
   const base = location.pathname.replace(/comparer\/?(index\.html)?$/, '');   // …/nouveau-site-cdb/
-  const VERS = { v3: '', v4: 'v4/', v5: 'v5/', v6: 'v6/', v7: 'v7/', v8: 'v8/', v9: 'v9/', v10: 'v10/', v11: 'v11/', v12: 'v12/', v13: 'v13/', v14: 'v14/', v15: 'v15/' };
+  const VERS = { v3: '', v4: 'v4/', v5: 'v5/', v6: 'v6/', v7: 'v7/', v8: 'v8/', v9: 'v9/', v10: 'v10/', v11: 'v11/', v12: 'v12/', v13: 'v13/', v14: 'v14/', v15: 'v15/', v16: 'v16/', v17: 'v17/', v18: 'v18/', v19: 'v19/', v20: 'v20/' };
+  // Retour : on revient au dossier du site dans Mission Control (Travail), sur le sous-dossier de la version affichée
+  const GROUPE = { v3: '', v4: 'sobres', v7: 'sobres', v8: 'sobres', v5: 'spectacle', v6: 'spectacle', v9: 'spectacle', v10: 'spectacle', v11: 'cinema', v12: 'cinema', v13: 'cinema', v14: 'cinema', v15: 'cinema', v16: 'gabarits', v17: 'gabarits', v18: 'gabarits', v19: 'gabarits', v20: 'gabarits' };
+  const back = document.querySelector('.back');
   const q = new URLSearchParams(location.search);
   if (q.get('mc') === '1') { try { sessionStorage.setItem('cdb-mc', '1'); } catch (e) {} }
   let fromMC = q.get('mc') === '1';
   try { fromMC = fromMC || sessionStorage.getItem('cdb-mc') === '1'; } catch (e) {}
-  if (fromMC) document.querySelector('.back').hidden = false;
+  if (fromMC) back.hidden = false;
 
   const frame = document.querySelector('iframe');
   const open = document.querySelector('.open');
@@ -81,6 +89,7 @@
     btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
     const url = base + VERS[v] + page;
     open.href = url;
+    back.href = '/dashboard/?realm=work&dossier=site-cdb' + (GROUPE[v] ? '&groupe=' + GROUPE[v] : '');
     const nq = new URLSearchParams({ v: v.slice(1) });
     if (page) nq.set('p', page);
     history.replaceState(null, '', location.pathname + '?' + nq);
