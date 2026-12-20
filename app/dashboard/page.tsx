@@ -30,6 +30,11 @@ const CDB_VERSIONS: [number, string, string][] = [
   [8, 'V8 En douceur', 'Pour les patients nerveux : calme, lent, beaucoup d’air'],
   [9, 'V9 Techno 3D', 'Une dent 3D montre CEREC, Solea, EMS et la radio'],
   [10, 'V10 Zéro garde-fou', 'La stagiaire folle : on brosse le site, cartes, laser'],
+  [11, 'V11 Bande-annonce', 'Style cinéma : noir, bandes de film, cartons de titre'],
+  [12, 'V12 Plan-séquence', 'Style cinéma : une seule prise qui traverse la clinique'],
+  [13, 'V13 Documentaire', 'Style cinéma : entrevue de Dre Blanchette, sous-titres'],
+  [14, 'V14 Clair-obscur', 'Style cinéma : noir et blanc, projecteur, la couleur revient'],
+  [15, 'V15 Pellicule', 'Style cinéma : film argentique qui défile de côté'],
 ];
 const NOUVEAU_SITE_CDB: App[] = CDB_VERSIONS.map(([n, label, description]) => ({
   id: -1000 - n,
@@ -61,6 +66,11 @@ const APP_PRIORITY: Record<string, number> = {
   'nouveau-site-cdb-v8': -21.8,
   'nouveau-site-cdb-v9': -21.7,
   'nouveau-site-cdb-v10': -21.6,
+  'nouveau-site-cdb-v11': -21.5,
+  'nouveau-site-cdb-v12': -21.4,
+  'nouveau-site-cdb-v13': -21.3,
+  'nouveau-site-cdb-v14': -21.2,
+  'nouveau-site-cdb-v15': -21.1,
   'projet-chalet': -20, // 2026-10-01 : app unifiée (remplace Notre Chalet + Chantier Chalet) tout en haut
   pieces: -20, // demande Martin 2026-08-14 : Notre Chalet (pièce par pièce) tout en haut
   budget: -10, // demande Martin 2026-07-14 : Budget en premier (seuls les parents l'ont)

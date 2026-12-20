@@ -1,0 +1,91 @@
+/* Version 14 — Clair-obscur. Noir et blanc : un projecteur s'ouvre sur l'équipe pendant qu'on défile,
+   les mots du site actuel (Professionnel dévoué…) passent un à un, et la couleur revient à la fin.
+   Bodoni Moda (titres, très contrasté), Jost (texte). Une seule couleur : la sarcelle du logo. */
+.v14 {
+  --ink: #f5f5f2; --text: rgba(245,245,242,.78); --muted: rgba(245,245,242,.56);
+  --teal: #5cc9c1; --teal-2: #7fdcd5; --teal-d: #0e4544; --line: rgba(255,255,255,.12);
+  --mist: #101010; --mist-2: #1a1a1a; --sand: #0c0c0c;
+  --r: 0px; --r-lg: 0px;
+  --serif: 'Bodoni Moda', Didot, Georgia, serif; --sans: 'Jost', system-ui, sans-serif;
+  background: #0a0a0a; color: var(--text);
+}
+.v14 main { background: #0a0a0a; }
+.v14 h1, .v14 h2, .v14 .h-1, .v14 .h-2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; }
+.v14 .btn { border-radius: 0; letter-spacing: .08em; text-transform: uppercase; font-size: 14px; }
+.v14 .btn.outline { --fg: var(--ink); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
+.v14 .btn.outline:hover { --bg: #fff; --fg: #0a0a0a; }
+.v14 .link-arrow, .v14 .eyebrow { color: var(--teal); }
+.v14 img { filter: grayscale(1); }
+.v14 .header img, .v14 .footer .brand img { filter: none; }
+
+/* Ouverture : le projecteur */
+.c14-open .cine-stage { background: #000; color: #fff; }
+.c14-lit { position: absolute; inset: 0; --c: 0;
+  -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 calc(var(--r, 6) * 1vmax), transparent calc(var(--r, 6) * 1vmax + 14vmax));
+  mask-image: radial-gradient(circle at 50% 46%, #000 calc(var(--r, 6) * 1vmax), transparent calc(var(--r, 6) * 1vmax + 14vmax)); }
+.c14-lit .shot img { object-position: 50% 32%; filter: grayscale(calc(1 - var(--c))) contrast(calc(1.15 - var(--c) * .15)) brightness(calc(.82 + var(--c) * .1)); }
+.c14-pre { left: 0; right: 0; top: 50%; translate: 0 -50%; margin: 0; text-align: center; font: 500 13px/1 var(--sans); letter-spacing: .5em; text-transform: uppercase; color: rgba(255,255,255,.75); }
+.c14-word { left: 4vw; right: 4vw; top: 50%; translate: 0 -50%; margin: 0; text-align: center; font-family: var(--serif); font-style: italic; font-size: clamp(44px, 8.4vw, 140px); line-height: 1; color: #fff; text-shadow: 0 6px 60px rgba(0,0,0,.85); }
+.c14-end { left: 4vw; right: 4vw; bottom: 9vh; text-align: center; }
+.c14-end h1 { font-size: clamp(38px, 5.6vw, 88px); line-height: 1; margin: 0 0 14px; color: #fff; text-shadow: 0 6px 40px rgba(0,0,0,.7); }
+.c14-end p { font-family: var(--serif); font-style: italic; font-size: clamp(19px, 1.8vw, 26px); color: #fff; text-shadow: 0 2px 20px rgba(0,0,0,.8); }
+.c14-end .actions { justify-content: center; }
+.c14-end .status { color: rgba(255,255,255,.75); } .c14-end .status .st { color: #fff; }
+.c14-end::before { content: ""; position: absolute; z-index: -1; inset: -30vh -10vw -12vh; background: linear-gradient(0deg, rgba(0,0,0,.78), rgba(0,0,0,.4) 60%, transparent); }
+.c14-open .cine-scroll { color: #fff; }
+
+/* Projecteur qui balaie une photo de soin */
+.c14-spot .cine-stage { background: #000; display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; }
+.c14-spot.r .cine-stage { grid-template-columns: 1fr 1.4fr; }
+.c14-spot.r .c14-beam { order: 2; }
+.c14-beam { position: relative; height: 100%; overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 34% 60% at calc(var(--mx, 50) * 1%) 50%, #000 40%, rgba(0,0,0,.12) 100%);
+  mask-image: radial-gradient(ellipse 34% 60% at calc(var(--mx, 50) * 1%) 50%, #000 40%, rgba(0,0,0,.12) 100%); }
+.c14-beam img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.15); }
+.c14-txt { padding: 0 5vw; }
+.c14-txt h2 { color: #fff; font-size: clamp(32px, 3.6vw, 54px); line-height: 1.05; margin: 0 0 18px; }
+.c14-txt p { color: var(--text); }
+
+/* Sections */
+.c14-sec { padding: clamp(80px, 9vw, 140px) 0; border-top: 1px solid var(--line); }
+.c14-h { font-size: clamp(46px, 7vw, 108px); line-height: .95; margin: 0 0 18px; color: #fff; font-style: italic; }
+.c14-p { max-width: 640px; color: var(--muted); margin-bottom: 46px; }
+.c14-team { display: grid; grid-template-columns: repeat(5, 1fr); gap: 30px 18px; margin-bottom: 34px; }
+.c14-tm { text-decoration: none; color: var(--ink); }
+.c14-tm .ph img { filter: grayscale(1) contrast(1.1); }
+.c14-tm:hover .ph img, .c14-tm:focus-visible .ph img { filter: grayscale(0); }
+.c14-tm b { display: block; font-family: var(--serif); font-size: 21px; font-weight: 400; margin-top: 14px; }
+.c14-tm span { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); margin-top: 4px; }
+.c14-list { list-style: none; margin: 0; padding: 0; }
+.c14-list a { display: block; padding: 10px 0; min-height: 44px; border-bottom: 1px solid var(--line); text-decoration: none; font-family: var(--serif); font-size: clamp(26px, 3.4vw, 46px); line-height: 1.1; color: rgba(245,245,242,.4); transition: color .3s, padding .3s; }
+.c14-list a:hover, .c14-list a:focus-visible { color: #fff; padding-left: 18px; }
+.c14-arts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); }
+.c14-art { display: block; padding: 28px 26px 34px 0; text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line); }
+.c14-art span { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
+.c14-art h3 { font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1.2; margin: 12px 0 0; color: #fff; }
+.c14-art:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.v14 .cta-band { background: #fff; color: #333; }
+.v14 .cta-band h2, .v14 .cta-band .h-2 { color: #0a0a0a; }
+.v14 .cta-band .eyebrow { color: var(--teal-d); }
+.v14 .cta-band .btn.light { --bg: #0a0a0a; --fg: #fff; }
+.v14 .cta-band .btn.ghost-light { --fg: #0a0a0a; box-shadow: inset 0 0 0 1px rgba(0,0,0,.5); }
+.v14 .cta-band .hours-card { background: #f2f2f0; color: #333; }
+.v14 .cta-band .hours-card h3 { color: #0a0a0a; }
+
+@media (max-width: 1020px) { .c14-team { grid-template-columns: repeat(3, 1fr); } .c14-arts { grid-template-columns: 1fr; } }
+@media (max-width: 860px) {
+  .c14-spot .cine-stage, .c14-spot.r .cine-stage { grid-template-columns: 1fr; grid-template-rows: 42% 58%; }
+  .c14-spot.r .c14-beam { order: 0; }
+  .c14-beam { -webkit-mask-image: radial-gradient(ellipse 60% 50% at calc(var(--mx, 50) * 1%) 50%, #000 40%, rgba(0,0,0,.12) 100%); mask-image: radial-gradient(ellipse 60% 50% at calc(var(--mx, 50) * 1%) 50%, #000 40%, rgba(0,0,0,.12) 100%); }
+  .c14-txt { padding: 18px 6vw 84px; }
+  .c14-txt h2 { font-size: clamp(28px, 8vw, 36px); margin-bottom: 12px; }
+  .c14-txt p { font-size: 15.5px; }
+  .c14-team { grid-template-columns: repeat(2, 1fr); gap: 26px 14px; }
+  .c14-end .actions .btn { flex: 1 1 100%; }
+  .c14-end { bottom: 12vh; }
+}
+html:not(.cine-on) .c14-lit { -webkit-mask-image: none; mask-image: none; }
+html:not(.cine-on) .c14-open .cine-stage { padding: 30vh 6vw 50px; }
+html:not(.cine-on) .c14-word, html:not(.cine-on) .c14-pre { translate: none; font-size: clamp(30px, 6vw, 60px); }
+html:not(.cine-on) .c14-beam { -webkit-mask-image: none; mask-image: none; height: 50vh; }
+html:not(.cine-on) .c14-spot .cine-stage { padding: 0; }
