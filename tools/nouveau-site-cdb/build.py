@@ -170,7 +170,8 @@ for k, b in enumerate(blocks):
 # ------------------------------------------------------------------ Gabarits
 def rel(depth): return '../' * depth
 
-# ---- Versions : V3 = version de base (inchangée, à la racine). V4 à V10 = variantes dans /v4/ … /v10/.
+# ---- Versions : V3 = version de base (inchangée, à la racine). V4 à V15 = variantes dans /v4/ … /v15/.
+# V11 à V15 = la série « cinéma » (scènes collées au défilement, versions/cine.css + cine.js).
 VAR = None
 VARIANTS = {
     'v4': ('Sobre et professionnelle', 'family=Sora:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700', '#0b3b3a'),
@@ -180,7 +181,13 @@ VARIANTS = {
     'v8': ('En douceur', 'family=Nunito:wght@300;400;600;700', '#dfeeeb'),
     'v9': ('Techno 3D', 'family=Archivo:wdth,wght@62..125,400..700', '#0b7573'),
     'v10': ('Zéro garde-fou', 'family=Bagel+Fat+One&family=Figtree:wght@400;500;600;700;800&family=Gochi+Hand', '#0b2e2d'),
+    'v11': ('Bande-annonce', 'family=Anton&family=Inter+Tight:wght@400;500;600;700', '#000000'),
+    'v12': ('Plan-séquence', 'family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700', '#f4efe6'),
+    'v13': ('Documentaire', 'family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600', '#1b1d1e'),
+    'v14': ('Clair-obscur', 'family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Jost:wght@400;500;600', '#0a0a0a'),
+    'v15': ('Pellicule', 'family=DM+Serif+Display:ital@0;1&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600', '#efe4d2'),
 }
+CINE = ('v11', 'v12', 'v13', 'v14', 'v15')
 PHRASE = 'Une équipe professionnelle, passionnée et attentionnée'
 
 ICON = {
@@ -264,6 +271,9 @@ def head(title, desc, path, depth, og_img=OG, extra_ld=()):
         s = s.replace('content="#0e4544"', f'content="{color}"')
         s = s.replace(f'<link rel="stylesheet" href="{r}assets/site.css?v=3">',
                       f'<link rel="stylesheet" href="{r}assets/site.css?v=3">\n<link rel="stylesheet" href="{r}assets/versions.css?v=1">\n<link rel="stylesheet" href="{r}assets/theme-{VAR}.css?v=1">')
+        if VAR in CINE:  # la scène se met en place avant le premier affichage (sinon la page saute)
+            s = s.replace(f'<link rel="stylesheet" href="{r}assets/theme-{VAR}.css?v=1">',
+                          f'<link rel="stylesheet" href="{r}assets/cine.css?v=1">\n<link rel="stylesheet" href="{r}assets/theme-{VAR}.css?v=1">\n<script>if(!matchMedia(\'(prefers-reduced-motion: reduce)\').matches)document.documentElement.classList.add(\'cine-on\')</script>')
     return s
 
 def logo(r, h=128):
@@ -375,6 +385,7 @@ def footer(depth):
         s = re.sub(r'<div class="preview-pill".*?</div>\n', '', s, count=1)
         extra = f'<script src="{r}assets/versions.js?v=1" defer></script>'
         if VAR == 'v6': extra += f'\n<script src="{r}assets/fx-v6.js?v=1" defer></script>'
+        if VAR in CINE: extra += f'\n<script src="{r}assets/cine.js?v=1" defer></script>'
         s = s.replace('</body>', extra + '\n</body>', 1)
     return s
 
@@ -415,6 +426,7 @@ def art_card(a, i, prefix, minutes=False):
 # ================================================================== ACCUEIL
 # Les versions 7 à 10 ont chacune leur propre accueil (fichier voisin : « python -I » n'importe pas les voisins, d'où exec).
 exec(compile(open(os.path.join(HERE, 'accueils_v7_v10.py'), encoding='utf-8').read(), 'accueils_v7_v10.py', 'exec'))
+exec(compile(open(os.path.join(HERE, 'accueils_v11_v15.py'), encoding='utf-8').read(), 'accueils_v11_v15.py', 'exec'))
 
 def build_home():
     d = 0
@@ -878,7 +890,7 @@ def build_assets():
     write('assets/favicon.svg', f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 180 180"><image width="180" height="180" href="data:image/png;base64,{b64}"/></svg>')
 
 def build_compare():
-    # Page « Comparer les versions » : barre du haut (retour à Mission Control + V3 à V10) et le site dessous
+    # Page « Comparer les versions » : barre du haut (retour à Mission Control + V3 à V15) et le site dessous
     write('comparer/index.html', open(os.path.join(HERE, 'comparer.html'), encoding='utf-8').read())
 
 if __name__ == '__main__':

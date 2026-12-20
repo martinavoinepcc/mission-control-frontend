@@ -1,0 +1,51 @@
+/* Version 12 — Plan-séquence. Lumière de jour, une seule prise continue qui traverse la clinique.
+   Titres en Instrument Serif (grand, fin, italique), texte en Inter. Barre de lecture avec chapitres. */
+.v12 {
+  --ink: #1d2a28; --text: #3b4a47; --muted: #6b7774;
+  --teal: #136b67; --teal-2: #1d8a84; --teal-d: #0d4a47; --aqua: #8fd8d1;
+  --mist: #f4efe6; --mist-2: #ebe3d6; --sand: #faf6ef; --line: #e3d9c9;
+  --r: 14px; --r-lg: 20px;
+  --serif: 'Instrument Serif', Georgia, serif; --sans: 'Inter', system-ui, sans-serif;
+  background: #faf6ef;
+}
+.v12 h1, .v12 h2, .v12 .h-1, .v12 .h-2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; }
+.v12 .h-2 { font-size: clamp(38px, 4.6vw, 64px); line-height: 1.02; }
+.v12 .eyebrow { letter-spacing: .16em; font-size: 12px; }
+.v12 .section.mist { background: #f1eadf; }
+
+.c12-take .cine-stage { background: #e9e1d4; }
+.c12-take .shot img { object-position: 50% 35%; }
+.c12-veil { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(250,246,239,.9) 0%, rgba(250,246,239,.55) 34%, rgba(250,246,239,0) 58%), linear-gradient(0deg, rgba(20,24,23,.35), transparent 22%); }
+.c12-panel { left: max(4vw, calc((100vw - 1200px) / 2)); top: 50%; translate: 0 -46%; width: min(500px, 40vw); color: var(--ink); }
+.c12-panel h1, .c12-panel h2 { font-size: clamp(40px, 4.8vw, 72px); line-height: 1; margin: 16px 0 18px; color: var(--ink); }
+.c12-panel h2 { font-style: italic; }
+.c12-panel p { color: var(--text); font-size: 17.5px; }
+.c12-panel .actions { margin-top: 22px; }
+.c12-panel .status { justify-content: flex-start; }
+.c12-player { position: absolute; z-index: 4; left: max(4vw, calc((100vw - 1200px) / 2)); right: max(120px, calc((100vw - 1200px) / 2)); bottom: 26px; color: #fff; }
+.c12-player::before { content: ""; display: block; height: 3px; background: rgba(255,255,255,.35); border-radius: 3px; }
+.c12-bar { position: absolute; left: 0; top: 0; height: 3px; width: calc(var(--p) * 100%); background: #fff; border-radius: 3px; }
+.c12-bar::after { content: ""; position: absolute; right: -6px; top: -4.5px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.3); }
+.c12-player ol { list-style: none; margin: 0; padding: 0; position: relative; height: 26px; }
+.c12-player li { position: absolute; left: calc(var(--at) * 100%); top: 10px; translate: calc(var(--at) * -100%) 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-shadow: 0 1px 8px rgba(0,0,0,.4); white-space: nowrap; }
+.c12-tc { position: absolute; right: 0; top: -26px; font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: .1em; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
+.c12-take .cine-scroll { left: auto; right: 4vw; bottom: 80px; transform: none; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
+
+@media (max-width: 860px) {
+  .c12-veil { background: linear-gradient(0deg, rgba(250,246,239,.97) 0%, rgba(250,246,239,.9) 44%, rgba(250,246,239,0) 68%); }
+  .c12-panel { left: 5vw; right: 5vw; width: auto; top: auto; bottom: 80px; translate: none; }
+  .c12-panel h1, .c12-panel h2 { font-size: clamp(34px, 9vw, 46px); margin: 10px 0 12px; }
+  .c12-panel p { font-size: 16px; margin-bottom: 10px; }
+  .c12-panel .actions .btn { flex: 1 1 100%; min-height: 48px; }
+  .c12-player { color: var(--ink); }
+  .c12-player::before { background: rgba(29,42,40,.2); }
+  .c12-bar, .c12-bar::after { background: var(--teal); }
+  .c12-player li, .c12-tc { text-shadow: none; }
+  .c12-player li { display: none; }
+  .c12-tc { display: none; }
+  .c12-take .cine-scroll { display: none; }
+}
+html:not(.cine-on) .c12-take .cine-stage { padding: 0; min-height: 0; }
+html:not(.cine-on) .c12-take .shot { position: relative; height: 56vh; }
+html:not(.cine-on) .c12-veil, html:not(.cine-on) .c12-player { display: none; }
+html:not(.cine-on) .c12-panel { position: relative; left: auto; top: auto; translate: none; width: auto; max-width: 760px; margin: 40px auto; padding: 0 5vw; }

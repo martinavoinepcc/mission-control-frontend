@@ -1,0 +1,53 @@
+/* Versions 11 à 15 — base commune des scènes « cinéma » (voir cine.js). */
+.cine { position: relative; --p: 0; }
+.cine-on .cine { height: var(--len, 300vh); }
+.cine-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
+.cine .shot { position: absolute; inset: 0; will-change: transform, opacity; transform-origin: 50% 50%; }
+.cine .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cine-on .cine [data-show] { opacity: 0; will-change: opacity, transform; }
+.cine-on .cine .shot[data-show]:first-of-type { opacity: 1; }
+.cine-beat { position: absolute; z-index: 3; }
+.cine-grain { position: absolute; inset: -50%; z-index: 4; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: cine-grain 1.2s steps(6) infinite; }
+@keyframes cine-grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); } }
+.cine-scroll { position: absolute; z-index: 5; left: 50%; bottom: 22px; transform: translateX(-50%); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; opacity: calc(1 - var(--p) * 12); pointer-events: none; }
+.cine-scroll::after { content: ""; display: block; width: 1px; height: 34px; margin: 10px auto 0; background: currentColor; animation: cine-drop 1.8s ease-in-out infinite; transform-origin: top; }
+@keyframes cine-drop { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.cine .sr-all { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Sans animation (appareil qui demande moins d'animations, ou script absent) moins d'animations : tout à plat, lisible de haut en bas, aucune scène collée. */
+html:not(.cine-on) .cine { height: auto; }
+html:not(.cine-on) .cine-stage { position: relative; height: auto; min-height: 70vh; display: flex; flex-direction: column; justify-content: flex-end; }
+html:not(.cine-on) .cine .shot { position: absolute; transform: none !important; }
+html:not(.cine-on) .cine .shot ~ .shot { display: none; }
+html:not(.cine-on) .cine [data-show] { opacity: 1 !important; transform: none !important; }
+html:not(.cine-on) .cine-beat { position: relative; inset: auto !important; margin: 0 auto 18px; transform: none !important; }
+html:not(.cine-on) .cine-grain, html:not(.cine-on) .cine-scroll { display: none; }
+@media (prefers-reduced-motion: reduce) { .cine-grain, .cine-scroll::after { animation: none; } }
+.cine-on .cine [data-show]:not(.on) { pointer-events: none; }
+
+/* Portraits d'équipe dans les mises en page cinéma (même format 4:5, têtes alignées) */
+.c11-cast .ph, .c13-face .ph, .c14-tm .ph, .c15-print .ph { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #222; }
+.c11-cast .ph img, .c13-face .ph img, .c14-tm .ph img, .c15-print .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .45s, filter .6s, transform .8s; }
+.c11-cast .ph .alt, .c13-face .ph .alt, .c14-tm .ph .alt, .c15-print .ph .alt { opacity: 0; }
+@media (hover: hover) { .c11-cast:hover .ph .alt, .c13-face:hover .ph .alt, .c14-tm:hover .ph .alt, .c15-print:hover .ph .alt { opacity: 1; } }
+
+/* Versions sombres (V11 Bande-annonce, V14 Clair-obscur) : pages intérieures lisibles sur fond noir */
+:is(.v11, .v14) :is(.mmenu, .trust, .card, .tech, .ccard, .acard, .bio, .chat, .fin-card, .aside-card, .hours-box, .hours-card) { background: #111; color: var(--text); border-color: var(--line); }
+:is(.v11, .v14) :is(.card, .tech, .ccard, .acard, .bio, .fin-card, .aside-card, .hours-box, .hours-card, .member, .trust) :is(h2, h3, h4, b, strong) { color: var(--ink); }
+:is(.v11, .v14) :is(.field input, .field select, .field textarea) { background: #0b0b0b; color: var(--ink); border-color: rgba(255,255,255,.22); }
+:is(.v11, .v14) :is(.qr button, .qr a, .chat .av, .chat-fab .bub, .fin-card .seal, .mini, .chip) { background: #161616; color: var(--ink); border-color: rgba(255,255,255,.25); }
+:is(.v11, .v14) :is(.section, .page-hero, .section.mist, .section.sand) { background: transparent; }
+:is(.v11, .v14) .section.mist, :is(.v11, .v14) .section.sand { background: rgba(255,255,255,.03); }
+:is(.v11, .v14) :is(.prose, .muted, .lead) { color: var(--text); }
+:is(.v11, .v14) :is(h1, h2, h3, .h-1, .h-2) { color: var(--ink); }
+:is(.v11, .v14) .footer { background: #000; color: var(--muted); border-top: 1px solid var(--line); }
+:is(.v11, .v14) .footer a { color: var(--ink); }
+:is(.v11, .v14) .msg.bot { background: #1d1d1d; color: var(--ink); }
+:is(.v11, .v14) .mmenu nav a { color: var(--ink); }
+:is(.v11, .v14) .mbar { background: rgba(10,10,10,.94); border-color: var(--line); }
+:is(.v11, .v14) .mbar a:not(.pri) { background: #161616; color: var(--ink); border-color: rgba(255,255,255,.2); }
+
+/* L'en-tête reste clair (logo tel quel) : il garde les couleurs de base */
+:is(.v11, .v14) .header { --ink: #12302f; --text: #2f4746; --muted: #5b7170; --teal: #1a6666; --teal-2: #128a8a; --teal-d: #0e4544; --line: #d8e5e3; --mist: #f1f7f6; }
